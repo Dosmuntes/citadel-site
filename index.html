@@ -3,23 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CITADEL : chaque quartier devient une citadelle</title>
-  <meta name="description" content="CITADEL est une application gratuite d'alerte entre voisins, à Kinshasa et à Lubumbashi. Touchez SOS : votre groupe de quartier, votre famille et les personnes autour de vous sont prévenus en une seconde.">
-  <meta property="og:title" content="CITADEL : chaque quartier devient une citadelle">
-  <meta property="og:description" content="Application gratuite d'alerte entre voisins à Kinshasa et Lubumbashi. Un SOS, et votre quartier arrive.">
+  <title>CITADEL, application d’alerte SOS à Kinshasa et Lubumbashi</title>
+  <meta name="description" content="Touchez SOS : en une seconde, vos voisins, votre quartier et votre famille savent où vous êtes et viennent vous aider. Android, 1 $ par mois, en RDC.">
+  <link rel="canonical" href="https://dosmuntes.github.io/citadel-site/">
+  <meta property="og:title" content="CITADEL, application d’alerte SOS à Kinshasa et Lubumbashi">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dosmuntes.github.io/citadel-site/">
+  <meta property="og:locale" content="fr_CD">
+  <meta property="og:description" content="L’alerte SOS entre voisins, pour 1 $ par mois. Un toucher, et votre quartier arrive.">
+  <meta name="twitter:card" content="summary">
   <meta property="og:image" content="https://dosmuntes.github.io/citadel-site/favicon.png">
   <meta name="theme-color" content="#1A0F2E">
   <link rel="icon" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"CITADEL","operatingSystem":"Android","applicationCategory":"LifestyleApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"areaServed":["Kinshasa","Lubumbashi"],"inLanguage":["fr","ln","sw","lua","kg","en"]}</script>
+  <link rel="stylesheet" href="style.css?v=7">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"CITADEL","operatingSystem":"Android","applicationCategory":"LifestyleApplication","description":"Application Android d’alerte SOS entre voisins : un toucher prévient le quartier, la famille et les personnes autour, avec la position exacte.","url":"https://dosmuntes.github.io/citadel-site/","offers":{"@type":"Offer","price":"1.00","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"1.00","priceCurrency":"USD","referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitCode":"MON"}}},"areaServed":[{"@type":"City","name":"Kinshasa"},{"@type":"City","name":"Lubumbashi"}],"countriesSupported":"CD","author":{"@type":"Person","name":"Erick Luboya","url":"https://erickluboya.com"},"inLanguage":["fr","ln","sw","lua","kg","en"]}</script>
 </head>
 <body>
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="./"><img src="logo.svg" alt="">CITADEL</a>
+      <a class="brand" href="./"><img src="logo.svg" alt="" width="28" height="28">CITADEL</a>
       <nav aria-label="Menu principal">
         <a class="hide-sm" href="#pourquoi" data-t="nav.why">Pourquoi CITADEL</a>
         <a class="hide-sm" href="#fonctionnement" data-t="nav.how">Fonctionnement</a>
@@ -39,16 +44,16 @@
     <section class="hero">
       <div class="wrap">
         <div>
-          <p class="eyebrow" data-t="hero.eyebrow">Application gratuite d'alerte entre voisins</p>
-          <h1 data-t="hero.title">Ensemble, chaque quartier devient une citadelle.</h1>
+          <p class="eyebrow" data-t="hero.eyebrow">Application d’alerte SOS · Kinshasa et Lubumbashi</p>
+          <h1 data-t="hero.title">L’alerte SOS entre voisins&nbsp;: chaque quartier devient une citadelle.</h1>
           <p class="lead" data-t="hero.lead">Vous êtes agressé, un proche fait un malaise, le feu prend chez le voisin ? Touchez SOS. En une seconde, votre groupe de quartier, votre famille et les personnes autour de vous sont prévenus, avec l'endroit exact où vous êtes. Ils répondent « J'arrive » et viennent vous aider.</p>
           <div class="actions">
             <a class="btn btn-coral" href="#installer" data-t="hero.get">Télécharger l'application</a>
             <a class="btn btn-ghost" href="#pourquoi" data-t="hero.more">C'est quoi, CITADEL ?</a>
           </div>
-          <p class="where" data-t="hero.where">Gratuit, sans publicité. Projet pilote à Kinshasa et à Lubumbashi.</p>
+          <p class="where" data-t="hero.where">1 $ par mois, sans publicité. Projet pilote à Kinshasa et à Lubumbashi.</p>
         </div>
-        <svg class="radar" viewBox="0 0 400 400" role="img" aria-label="Une alerte au centre : les voisins autour la reçoivent.">
+        <svg class="radar" viewBox="0 0 400 400" role="img" aria-label="Une alerte SOS au centre : les voisins autour la reçoivent sur l’application CITADEL.">
           <g id="streets"></g>
           <circle class="ring" cx="200" cy="200" r="110"></circle>
           <g id="neighbours"></g>
@@ -76,7 +81,7 @@
 
     <section class="band" id="fonctionnement">
       <div class="wrap">
-        <h2 data-t="how.title">Trois gestes, une seconde.</h2>
+        <h2 data-t="how.title">Alerte SOS : trois gestes, une seconde.</h2>
         <ol class="steps">
           <li><span class="num">1</span><h3 data-t="how.s1.t">Touchez SOS</h3><p data-t="how.s1.p">Touchez la boule rouge, ou dites simplement « Au secours ». Vous avez cinq secondes pour annuler, puis l'alerte part toute seule.</p></li>
           <li><span class="num">2</span><h3 data-t="how.s2.t">Votre entourage est prévenu</h3><p data-t="how.s2.p">Votre groupe de quartier et votre famille, où qu'ils soient, et les personnes autour de vous (à 100 m, ou plus si elles l'ont choisi). Ils voient l'endroit où vous êtes, et votre position suit vos déplacements.</p></li>
@@ -161,7 +166,7 @@
       <div class="wrap pro-grid">
         <div>
           <p class="eyebrow" data-t="pro.eyebrow">Maisons de sécurité</p>
-          <h2 data-t="pro.title">Vos agents ne sont plus jamais seuls.</h2>
+          <h2 data-t="pro.title">Sociétés de gardiennage : vos agents ne sont plus jamais seuls.</h2>
           <p class="intro" data-t="pro.intro">Sociétés de gardiennage : équipez vos agents de CITADEL. Un toucher sur SOS, et votre bureau voit l’alerte sur la carte de la ville, en même temps que les habitants autour de l’agent.</p>
           <ul class="ticks">
             <li data-t="pro.1">Un gros bouton SOS, sans rien à choisir, sur le téléphone de chaque agent.</li>
@@ -221,7 +226,7 @@
 
     <section class="band" id="avantages">
       <div class="wrap">
-        <h2 data-t="feat.title">Tout ce qu'il faut pour veiller les uns sur les autres.</h2>
+        <h2 data-t="feat.title">Tout ce qu’il faut pour la sécurité de votre quartier.</h2>
         <div class="features">
           <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5"/></svg><div><h3 data-t="feat.group.t">Groupe de quartier</h3><p data-t="feat.group.p">Un habitant crée le groupe de son quartier et invite ses voisins inscrits. Chacun accepte l'invitation. Quand un membre lance un SOS, tout le groupe le reçoit : « Monsieur X a besoin d'aide ».</p></div></div>
           <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg><div><h3 data-t="feat.radius.t">Alerte autour de vous</h3><p data-t="feat.radius.p">Les inscrits tout près reçoivent aussi l'alerte. Chacun choisit sa distance : 50 m, 100 m, 500 m ou 1 km.</p></div></div>
@@ -239,7 +244,7 @@
 
     <section class="band" id="villes">
       <div class="wrap">
-        <h2 data-t="cities.title">Deux villes pilotes.</h2>
+        <h2 data-t="cities.title">Kinshasa et Lubumbashi, deux villes pilotes.</h2>
         <p class="intro" data-t="cities.intro">À l'inscription, on choisit sa ville, sa commune puis son quartier de résidence. Une alerte, elle, indique toujours l'endroit où l'on se trouve.</p>
         <div class="cities">
           <div class="city"><strong>Kinshasa</strong><span class="muted" data-t="cities.kin">24 communes</span>
@@ -255,14 +260,14 @@
     <section class="band">
       <div class="wrap promise">
         <div>
-          <h2 data-t="trust.title">Indépendante et gratuite.</h2>
+          <h2 data-t="trust.title">Indépendante, pour 1 $ par mois.</h2>
           <p class="intro" data-t="trust.intro">CITADEL appartient à ceux qui l'utilisent. Elle ne remplace pas les secours : elle prévient d'abord ceux qui sont le plus près.</p>
         </div>
         <ul>
           <li><strong data-t="trust.1.t">Pas d'e-mail.</strong> <span data-t="trust.1.p">Un numéro de téléphone et un mot de passe suffisent.</span></li>
           <li><strong data-t="trust.2.t">Votre numéro reste privé.</strong> <span data-t="trust.2.p">Seuls vous et l'administrateur le voient.</span></li>
           <li><strong data-t="trust.3.t">Votre position vous appartient.</strong> <span data-t="trust.3.p">Elle n'est montrée qu'avec une alerte, ou à votre famille si vous l'activez.</span></li>
-          <li><strong data-t="trust.4.t">Aucune publicité, aucun abonnement.</strong></li>
+          <li><strong data-t="trust.4.t">Aucune publicité, un seul abonnement de 1 $ par mois.</strong></li>
         </ul>
       </div>
     </section>
@@ -271,7 +276,7 @@
       <div class="wrap">
         <h2 data-t="faq.title">Vos questions.</h2>
         <div class="faq">
-          <details><summary data-t="faq.1.q">Combien ça coûte ?</summary><p data-t="faq.1.a">Rien. L'application est gratuite. Il faut seulement un peu de données internet (quelques mégaoctets par mois).</p></details>
+          <details><summary data-t="faq.1.q">Combien ça coûte ?</summary><p data-t="faq.1.a">1 $ par mois, sans publicité. L’abonnement se renouvelle chaque mois pour que votre compte reste actif. Il faut aussi un peu de données internet (quelques mégaoctets par mois).</p></details>
           <details><summary data-t="faq.2.q">Est-ce que CITADEL remplace la police ?</summary><p data-t="faq.2.a">Non. CITADEL prévient d'abord vos voisins et vos proches, qui sont les plus près. Les numéros 112, 126 et 164 restent à un geste dans l'application.</p></details>
           <details><summary data-t="faq.3.q">Comment rejoindre le groupe de mon quartier ?</summary><p data-t="faq.3.a">Inscrivez-vous en indiquant votre quartier. Le créateur du groupe vous voit dans la liste des habitants et vous invite : il vous suffit d'accepter. Vous pouvez aussi créer le groupe vous-même.</p></details>
           <details><summary data-t="faq.4.q">Et si je ne suis pas chez moi ?</summary><p data-t="faq.4.a">L'alerte part de l'endroit où vous êtes. Votre groupe de quartier et votre famille la reçoivent quand même, et les personnes autour de vous aussi.</p></details>
@@ -296,7 +301,7 @@
 
   <footer class="foot">
     <div class="wrap foot-grid">
-      <div class="foot-brand"><img src="logo.svg" alt=""><div><strong>CITADEL</strong><span data-t="foot.1">CITADEL, l'alerte entre voisins.</span></div></div>
+      <div class="foot-brand"><img src="logo.svg" alt="Logo de CITADEL, application d’alerte SOS" width="40" height="40"><div><strong>CITADEL</strong><span data-t="foot.1">CITADEL, l’application d’alerte SOS entre voisins.</span></div></div>
       <span class="foot-place" data-t="foot.2">Kinshasa et Lubumbashi, République démocratique du Congo</span>
       <a class="signature" href="https://erickluboya.com" target="_blank" rel="noopener">
         <span class="sig-label" data-t="foot.by">Conçu et réalisé par</span>

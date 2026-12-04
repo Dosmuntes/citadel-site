@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script src="config.js"></script>
   <style>
     #map { height: 460px; border-radius: var(--r-l); border: 1px solid var(--line); background: var(--deep); }
@@ -49,7 +49,7 @@
       <nav class="side" id="side" aria-label="Rubriques de la société">
           <button type="button" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg><span>Carte en direct</span></button>
           <button type="button" data-tab="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Agents</span></button>
-          <button type="button" data-tab="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg><span>Rapports</span></button>
+          <button type="button" data-tab="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Incidents</span></button>
           <button type="button" data-tab="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Messages</span><span class="count" id="c-msg" hidden></span></button>
           <button type="button" data-tab="notices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg><span>Communiqués</span></button>
       </nav>
@@ -82,12 +82,23 @@
             <button class="btn btn-coral" type="submit">Ajouter l'agent</button>
           </form>
         </div>
-<div class="box" data-panel="reports">
-          <h2>Rapports</h2>
-          <div class="seg" role="group" aria-label="Période" id="periods"></div>
-          <p id="total" style="font-weight:700;margin:16px 0 10px"></p>
-          <p class="sub">Où vos agents sont le plus en danger</p>
-          <div class="kinds" id="places"></div>
+<div class="pane" data-panel="reports">
+          <form class="filters box" onsubmit="return false">
+            <span class="pick"><label for="f-from">Du</label> <input type="date" id="f-from"> <label for="f-to">au</label> <input type="date" id="f-to"></span>
+          </form>
+          <div class="grid2">
+            <section class="box">
+              <h2 id="total">SOS de vos agents</h2>
+              <table>
+                <thead><tr><th>Date et heure</th><th>Agent</th><th>Lieu</th><th class="hide-sm">État</th></tr></thead>
+                <tbody id="inc"></tbody>
+              </table>
+            </section>
+            <section class="box">
+              <h2>Où vos agents sont le plus en danger</h2>
+              <div class="kinds" id="places"></div>
+            </section>
+          </div>
         </div>
 <section data-panel="messages">
           <p class="sub" style="margin:0 0 10px">La discussion de toute la société, chaque agent en privé, et CITADEL (super administrateur).</p>
@@ -106,6 +117,17 @@
     </div>
   </main>
 
+  <dialog class="pop" id="pop" aria-labelledby="pop-who">
+    <p class="pop-tag"><span class="live-dot">SOS en cours</span></p>
+    <h2 id="pop-who">SOS</h2>
+    <p id="pop-where" class="muted"></p>
+    <p>Votre agent a besoin d'aide. Prévenez l'équipe la plus proche ; il voit dans l'application quand vous répondez « J’arrive, j’interviens ».</p>
+    <div class="pop-actions">
+      <button class="btn btn-coral" type="button" id="pop-see">Voir sur la carte</button>
+      <button class="btn btn-ghost" type="button" onclick="this.closest('dialog').close()">Fermer</button>
+    </div>
+  </dialog>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module">
     import { createAccount, db, normalizePhone } from './db.js';
@@ -115,13 +137,13 @@
     const ago = (iso) => { const s = (Date.now() - new Date(iso)) / 1000; return s < 60 ? 'à l’instant' : s < 3600 ? `il y a ${Math.floor(s / 60)} min` : s < 86400 ? `il y a ${Math.floor(s / 3600)} h` : `il y a ${Math.floor(s / 86400)} j`; };
     const CENTER = { Kinshasa: [-4.33, 15.31], Lubumbashi: [-11.66, 27.48] };
     const DAY = 86400000, OFFSET = 3600000;
-    const PERIODS = [['7', '7 jours'], ['30', '30 jours'], ['month', 'Mois en cours'], ['lastMonth', 'Mois passé']];
-    function range(p, now = Date.now()) { // même calcul que l'application (src/stats.ts)
-      if (p === '7' || p === '30') return [now - Number(p) * DAY, now];
-      const d = new Date(now + OFFSET), y = d.getUTCFullYear(), m = d.getUTCMonth(), start = (mm) => Date.UTC(y, mm, 1) - OFFSET;
-      return p === 'month' ? [start(m), now] : [start(m - 1), start(m)];
-    }
-    let company, map, layer, period = '30', alerts = [], names = {};
+    // Les jours sont comptés à l'heure de Kinshasa (UTC+1).
+    const localDay = (t = Date.now()) => new Date(t + OFFSET).toISOString().slice(0, 10);
+    const dayStart = (ymd) => Date.parse(ymd + 'T00:00:00Z') - OFFSET;
+    const p2 = (n) => String(n).padStart(2, '0');
+    const dateFr = (iso) => { const d = new Date(new Date(iso).getTime() + OFFSET); return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
+    let company, map, layer, alerts = [], names = {}, from = localDay(Date.now() - 29 * DAY), to = localDay();
+    const seen = new Set(); // SOS déjà montrés en grand
 
     $('logout').onclick = async () => { await db.auth.signOut(); location.replace('./'); };
     const { data: s } = await db.auth.getSession();
@@ -141,8 +163,9 @@
     map = L.map('map', { zoomControl: true }).setView(CENTER[company.city] || CENTER.Kinshasa, 12);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
     layer = L.layerGroup().addTo(map);
-    $('periods').innerHTML = PERIODS.map(([v, l]) => `<button type="button" data-p="${v}" aria-pressed="${v === period}">${l}</button>`).join('');
-    $('periods').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; period = b.dataset.p; [...$('periods').children].forEach((x) => x.setAttribute('aria-pressed', x === b)); report(); };
+    $('f-from').value = from; $('f-to').value = to; $('f-from').max = $('f-to').max = localDay();
+    const setDates = () => { from = $('f-from').value || from; to = $('f-to').value || to; if (from > to) [from, to] = [to, from]; $('f-from').value = from; $('f-to').value = to; load(); };
+    $('f-from').onchange = setDates; $('f-to').onchange = setDates;
 
     function show(tab) {
       if (!['map', 'agents', 'reports', 'messages', 'notices'].includes(tab)) tab = 'map';
@@ -154,8 +177,20 @@
     $('side').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); });
     show(location.hash.slice(1));
 
+    /** Un SOS d'agent s'affiche en grand, avec un son, où que soit l'administrateur dans le tableau de bord. */
+    function alarm(x) {
+      $('pop-who').textContent = `SOS de ${names[x.user_id] || 'votre agent'}`;
+      $('pop-where').textContent = `${[x.quartier, x.commune].filter(Boolean).join(', ') || 'Position sur la carte'} · ${ago(x.created_at)}`;
+      $('pop-see').onclick = () => { $('pop').close(); show('map'); map.setView([x.lat, x.lng], 16); };
+      if (!$('pop').open) $('pop').showModal();
+      try { // trois bips courts
+        const ac = new AudioContext();
+        [0, .35, .7].forEach((t) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g).connect(ac.destination); g.gain.setValueAtTime(.25, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t + .25); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .26); });
+      } catch {}
+    }
+
     async function load() {
-      const since = new Date(Date.now() - 70 * DAY).toISOString();
+      const since = new Date(Math.min(dayStart(from), Date.now() - DAY)).toISOString();
       const [a, al, n] = await Promise.all([
         db.rpc('company_agents_live', { c: company.id }),
         db.from('alerts').select('*').eq('company_id', company.id).gt('created_at', since).order('created_at', { ascending: false }).limit(2000),
@@ -173,7 +208,10 @@
         .bindTooltip(label, { direction: 'top', permanent: cls === 'red' }).addTo(layer);
       active.forEach((x) => pin(x.lat, x.lng, x.away ? 'amber' : 'green', (x.away ? '⚠️ ' : '') + x.full_name, 16));
       sos.forEach((x) => pin(x.lat, x.lng, 'red', 'SOS · ' + (names[x.user_id] || ''), 24));
-      $('sos-list').innerHTML = sos.map((x) => `<div class="sosline"><b>🆘 SOS · ${esc(names[x.user_id] || '')}</b><br><small>${esc([x.quartier, x.commune].filter(Boolean).join(', '))} · ${ago(x.created_at)}. Répondez « On arrive » dans l'application.</small></div>`).join('')
+      const fresh = sos.find((x) => !seen.has(x.id));
+      sos.forEach((x) => seen.add(x.id));
+      if (fresh) alarm(fresh);
+      $('sos-list').innerHTML = sos.map((x) => `<div class="sosline"><b>🆘 SOS · ${esc(names[x.user_id] || '')}</b><br><small>${esc([x.quartier, x.commune].filter(Boolean).join(', '))} · ${ago(x.created_at)}. Répondez « J’arrive, j’interviens » dans l'application.</small></div>`).join('')
         + active.filter((x) => x.away).map((x) => `<div class="awayline"><b>⚠️ ${esc(x.full_name)} a quitté son poste</b><br><small>${esc(x.workplace || '')} · position vue ${ago(x.at)}</small></div>`).join('');
       $('agents').innerHTML = agents.length ? agents.map((x) => {
         const on = active.includes(x);
@@ -190,9 +228,10 @@
       ]);
     }
     function report() {
-      const [from, to] = range(period);
-      const list = alerts.filter((x) => { const t = new Date(x.created_at).getTime(); return t >= from && t < to; });
-      $('total').textContent = `${list.length} SOS d'agents sur la période`;
+      const list = alerts.filter((x) => { const t = new Date(x.created_at).getTime(); return t >= dayStart(from) && t < dayStart(to) + DAY; });
+      $('total').textContent = `${list.length} SOS de vos agents ${from === to ? 'le ' + from.split('-').reverse().join('/') : 'du ' + from.split('-').reverse().join('/') + ' au ' + to.split('-').reverse().join('/')}`;
+      $('inc').innerHTML = list.slice(0, 200).map((x) => `<tr><td class="num">${dateFr(x.created_at)}</td><td>${esc(names[x.user_id] || '…')}</td><td>${esc([x.quartier, x.commune].filter(Boolean).join(', ') || '?')}</td><td class="hide-sm">${x.status === 'active' ? '<span class="live-dot">En cours</span>' : '<span class="muted">Terminé</span>'}</td></tr>`).join('')
+        || '<tr><td colspan="4" class="empty">Aucun SOS sur cette période.</td></tr>';
       const by = {};
       list.forEach((x) => { const k = [x.quartier, x.commune].filter(Boolean).join(', ') || '?'; by[k] = (by[k] || 0) + 1; });
       const rows = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 10);
