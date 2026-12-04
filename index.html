@@ -3,24 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CITADEL : vos voisins veillent sur vous</title>
-  <meta name="description" content="CITADEL est une application gratuite d'alerte entre citoyens à Kinshasa et Lubumbashi. Touchez SOS : les personnes à moins de 100 mètres, votre quartier et votre famille sont prévenus.">
+  <title>CITADEL : chaque quartier devient une citadelle</title>
+  <meta name="description" content="CITADEL est une application gratuite d'alerte entre voisins, à Kinshasa et à Lubumbashi. Touchez SOS : votre groupe de quartier, votre famille et les personnes autour de vous sont prévenus en une seconde.">
+  <meta property="og:title" content="CITADEL : chaque quartier devient une citadelle">
+  <meta property="og:description" content="Application gratuite d'alerte entre voisins à Kinshasa et Lubumbashi. Un SOS, et votre quartier arrive.">
+  <meta property="og:image" content="https://dosmuntes.github.io/citadel-site/favicon.png">
   <meta name="theme-color" content="#1A0F2E">
   <link rel="icon" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"CITADEL","operatingSystem":"Android","applicationCategory":"LifestyleApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"areaServed":["Kinshasa","Lubumbashi"],"inLanguage":["fr","ln","sw","lua","kg","en"]}</script>
 </head>
 <body>
   <header class="top">
     <div class="wrap">
       <a class="brand" href="./"><img src="logo.svg" alt="">CITADEL</a>
       <nav aria-label="Menu principal">
-        <a class="hide-sm" href="#fonctionnement">Fonctionnement</a>
-        <a class="hide-sm" href="#avantages">Avantages</a>
-        <a class="hide-sm" href="#villes">Villes</a>
-        <a class="btn btn-ghost" href="connexion.html">Connexion</a>
+        <a class="hide-sm" href="#pourquoi" data-t="nav.why">Pourquoi CITADEL</a>
+        <a class="hide-sm" href="#fonctionnement" data-t="nav.how">Fonctionnement</a>
+        <label class="lang"><span class="sr" data-t="nav.lang">Langue</span>
+          <select id="lang" aria-label="Langue">
+            <option value="fr">Français</option><option value="ln">Lingála</option><option value="sw">Kiswahili</option>
+            <option value="lua">Tshiluba</option><option value="kg">Kikongo</option><option value="en">English</option>
+          </select>
+        </label>
+        <a class="btn btn-ghost" href="connexion.html" data-t="nav.login">Connexion</a>
       </nav>
     </div>
   </header>
@@ -29,63 +38,79 @@
     <section class="hero">
       <div class="wrap">
         <div>
-          <h1>Un cri, et vos voisins arrivent.</h1>
-          <p class="lead">CITADEL est une application d'alerte entre citoyens. Touchez SOS : toutes les personnes inscrites à moins de 100 mètres, votre groupe de quartier et votre famille sont prévenus en quelques secondes, avec votre position.</p>
+          <p class="eyebrow" data-t="hero.eyebrow">Application gratuite d'alerte entre voisins</p>
+          <h1 data-t="hero.title">Ensemble, chaque quartier devient une citadelle.</h1>
+          <p class="lead" data-t="hero.lead">Vous êtes agressé, un proche fait un malaise, le feu prend chez le voisin ? Touchez SOS. En une seconde, votre groupe de quartier, votre famille et les personnes autour de vous sont prévenus, avec l'endroit exact où vous êtes. Ils répondent « J'arrive » et viennent vous aider.</p>
           <div class="actions">
-            <a class="btn btn-coral" href="#installer">Obtenir l'application</a>
-            <a class="btn btn-ghost" href="#fonctionnement">Voir comment ça marche</a>
+            <a class="btn btn-coral" href="#installer" data-t="hero.get">Télécharger l'application</a>
+            <a class="btn btn-ghost" href="#pourquoi" data-t="hero.more">C'est quoi, CITADEL ?</a>
           </div>
-          <p class="where">Gratuit. Projet pilote à Kinshasa et à Lubumbashi.</p>
+          <p class="where" data-t="hero.where">Gratuit, sans publicité. Projet pilote à Kinshasa et à Lubumbashi.</p>
         </div>
-        <svg class="radar" viewBox="0 0 400 400" role="img" aria-label="Une alerte au centre : les voisins à moins de 100 mètres la reçoivent.">
+        <svg class="radar" viewBox="0 0 400 400" role="img" aria-label="Une alerte au centre : les voisins autour la reçoivent.">
           <g id="streets"></g>
           <circle class="ring" cx="200" cy="200" r="110"></circle>
           <g id="neighbours"></g>
           <circle class="pulse" cx="200" cy="200" r="10"></circle>
           <circle class="me" cx="200" cy="200" r="10"></circle>
-          <text class="tag coral" x="218" y="196">Alerte</text>
-          <text class="tag" x="236" y="106">100 m</text>
+          <text class="tag coral" x="218" y="196">SOS</text>
         </svg>
+      </div>
+    </section>
+
+    <section class="band" id="pourquoi">
+      <div class="wrap story">
+        <div>
+          <p class="eyebrow" data-t="why.eyebrow">Pourquoi ce nom</p>
+          <h2 data-t="why.title">Une citadelle, c'est le refuge de tout un peuple.</h2>
+        </div>
+        <div class="story-text">
+          <p data-t="why.p1">Autrefois, au cœur des villes, on bâtissait une citadelle : une forteresse aux murs solides. Quand le danger arrivait, les habitants s'y réfugiaient et se défendaient ensemble. Personne n'y était seul.</p>
+          <p data-t="why.p2">Aujourd'hui, à Kinshasa comme à Lubumbashi, la police et les secours sont souvent loin quand un malheur arrive. Mais il y a toujours quelqu'un tout près : un voisin, un habitant du quartier, un parent.</p>
+          <p data-t="why.p3">CITADEL relie ces personnes. Chaque quartier qui s'organise devient une citadelle : des voisins qui se connaissent, qui sont prévenus tout de suite et qui savent comment réagir. Appeler la police, faire du bruit pour faire fuir les voleurs, conduire un malade à l'hôpital : ensemble, on est plus forts.</p>
+          <p class="quote" data-t="why.quote">« Aucun habitant ne doit rester seul face au danger. »</p>
+        </div>
       </div>
     </section>
 
     <section class="band" id="fonctionnement">
       <div class="wrap">
-        <h2>Trois gestes, quelques secondes.</h2>
-        <p class="intro">Quand on se fait agresser, quand un proche fait un malaise ou qu'un feu se déclare, les secours sont souvent loin. Les voisins, eux, sont là.</p>
+        <h2 data-t="how.title">Trois gestes, une seconde.</h2>
         <ol class="steps">
-          <li><span class="num">1</span><h3>Touchez SOS</h3><p>Ou dites « Au secours ». Vous avez cinq secondes pour annuler, puis l'alerte part toute seule.</p></li>
-          <li><span class="num">2</span><h3>Les plus proches sont prévenus</h3><p>Les inscrits à moins de 100 m, votre groupe de quartier et vos proches reçoivent l'alerte et voient où vous êtes.</p></li>
-          <li><span class="num">3</span><h3>Ils répondent « J'arrive »</h3><p>Vous voyez qui vient vous aider et à quelle distance. Une discussion s'ouvre avec eux.</p></li>
+          <li><span class="num">1</span><h3 data-t="how.s1.t">Touchez SOS</h3><p data-t="how.s1.p">Touchez la boule rouge, ou dites simplement « Au secours ». Vous avez cinq secondes pour annuler, puis l'alerte part toute seule.</p></li>
+          <li><span class="num">2</span><h3 data-t="how.s2.t">Votre entourage est prévenu</h3><p data-t="how.s2.p">Votre groupe de quartier et votre famille, où qu'ils soient, et les personnes autour de vous (à 100 m, ou plus si elles l'ont choisi). Ils voient l'endroit où vous êtes, et votre position suit vos déplacements.</p></li>
+          <li><span class="num">3</span><h3 data-t="how.s3.t">Ils répondent « J'arrive »</h3><p data-t="how.s3.p">Vous voyez qui vient vous aider et à quelle distance. Une discussion s'ouvre pour s'organiser.</p></li>
         </ol>
       </div>
     </section>
 
     <section class="band" id="avantages">
       <div class="wrap">
-        <h2>Tout ce qu'il faut pour veiller les uns sur les autres.</h2>
+        <h2 data-t="feat.title">Tout ce qu'il faut pour veiller les uns sur les autres.</h2>
         <div class="features">
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg><div><h3>Alerte à 100 mètres</h3><p>Ceux qui sont tout près la reçoivent, avec votre position qui se met à jour.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div><h3>À la voix</h3><p>Dites « on m'agresse » ou « il y a le feu » : l'application comprend et prépare la bonne alerte.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-5h4v5"/></svg><div><h3>Famille</h3><p>Vos proches sont prévenus où qu'ils soient et peuvent voir votre position, si vous le décidez.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5"/></svg><div><h3>Groupe de quartier</h3><p>Le chef de quartier crée le groupe, les habitants le rejoignent avec un code. Une alerte prévient tout le groupe.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3M17 21V3M12 6v2M12 11v2M12 16v2"/></svg><div><h3>Embouteillages</h3><p>Signalez une route bouchée, évitez celles que les autres ont signalées dans les trois dernières heures.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><div><h3>Messagerie</h3><p>Une discussion par commune, par groupe de quartier et par alerte.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg><div><h3>Secours qualifiés</h3><p>Médecins, infirmiers et secouristes peuvent se signaler : quand quelqu'un cherche un médecin, ils sont reconnus.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><div><h3>Six langues</h3><p>Français, lingala, swahili, tshiluba, kikongo et anglais.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5"/></svg><div><h3 data-t="feat.group.t">Groupe de quartier</h3><p data-t="feat.group.p">Un habitant crée le groupe de son quartier et invite ses voisins inscrits. Chacun accepte l'invitation. Quand un membre lance un SOS, tout le groupe le reçoit : « Monsieur X a besoin d'aide ».</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg><div><h3 data-t="feat.radius.t">Alerte autour de vous</h3><p data-t="feat.radius.p">Les inscrits tout près reçoivent aussi l'alerte. Chacun choisit sa distance : 50 m, 100 m, 500 m ou 1 km.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-5h4v5"/></svg><div><h3 data-t="feat.family.t">Famille</h3><p data-t="feat.family.p">Vos proches reçoivent vos alertes où qu'ils soient. Si vous le décidez, ils voient aussi votre position sur une carte : un parent peut savoir où sont ses enfants.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div><h3 data-t="feat.voice.t">À la voix</h3><p data-t="feat.voice.p">Dites « on m'agresse », « il y a le feu » ou « on vole ma voiture » : l'application comprend et prépare la bonne alerte, en français, lingala ou swahili.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg><div><h3 data-t="feat.ia.t">Prévention</h3><p data-t="feat.ia.p">L'application apprend des alertes passées et prévient la veille : « Demain soir, risque d'agression à Kampemba : soyez prudents ».</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3M17 21V3M12 6v2M12 11v2M12 16v2"/></svg><div><h3 data-t="feat.traffic.t">Embouteillages</h3><p data-t="feat.traffic.p">Signalez une route bouchée, évitez celles que les autres ont signalées dans les trois dernières heures.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><div><h3 data-t="feat.chat.t">Discussions en direct</h3><p data-t="feat.chat.p">Une discussion pour votre commune, votre groupe de quartier et chaque alerte. On voit qui est en ligne et qui écrit.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg><div><h3 data-t="feat.pro.t">Secours qualifiés</h3><p data-t="feat.pro.p">Médecins, infirmiers et secouristes peuvent se signaler : quand quelqu'un cherche un médecin, ils sont reconnus.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><div><h3 data-t="feat.lines.t">112, 126, 164</h3><p data-t="feat.lines.p">Les numéros des urgences, de la police et des pompiers, à un seul geste.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><div><h3 data-t="feat.lang.t">Six langues</h3><p data-t="feat.lang.p">Français, lingala, swahili, tshiluba, kikongo et anglais.</p></div></div>
         </div>
       </div>
     </section>
 
     <section class="band" id="villes">
       <div class="wrap">
-        <h2>Deux villes pilotes.</h2>
-        <p class="intro">À l'inscription, on choisit sa ville puis sa commune. L'application peut aussi la trouver toute seule à partir de votre position.</p>
+        <h2 data-t="cities.title">Deux villes pilotes.</h2>
+        <p class="intro" data-t="cities.intro">À l'inscription, on choisit sa ville, sa commune puis son quartier de résidence. Une alerte, elle, indique toujours l'endroit où l'on se trouve.</p>
         <div class="cities">
-          <div class="city"><strong>Kinshasa</strong><span class="muted">24 communes</span>
+          <div class="city"><strong>Kinshasa</strong><span class="muted" data-t="cities.kin">24 communes</span>
             <ul><li>Bandalungwa</li><li>Barumbu</li><li>Bumbu</li><li>Gombe</li><li>Kalamu</li><li>Kasa-Vubu</li><li>Kimbanseke</li><li>Kinshasa</li><li>Kintambo</li><li>Kisenso</li><li>Lemba</li><li>Limete</li><li>Lingwala</li><li>Makala</li><li>Maluku</li><li>Masina</li><li>Matete</li><li>Mont Ngafula</li><li>N'djili</li><li>Ngaba</li><li>Ngaliema</li><li>Ngiri-Ngiri</li><li>Nsele</li><li>Selembao</li></ul>
           </div>
-          <div class="city"><strong>Lubumbashi</strong><span class="muted">Haut-Katanga, 7 communes</span>
+          <div class="city"><strong>Lubumbashi</strong><span class="muted" data-t="cities.lub">Haut-Katanga, 7 communes</span>
             <ul><li>Annexe</li><li>Kamalondo</li><li>Kampemba</li><li>Katuba</li><li>Kenya</li><li>Lubumbashi</li><li>Rwashi</li></ul>
           </div>
         </div>
@@ -95,32 +120,74 @@
     <section class="band">
       <div class="wrap promise">
         <div>
-          <h2>Indépendante et gratuite.</h2>
-          <p class="intro">CITADEL appartient à ceux qui l'utilisent. Elle ne remplace pas les secours : les numéros 112, 126 et 164 sont toujours à un geste dans l'application.</p>
+          <h2 data-t="trust.title">Indépendante et gratuite.</h2>
+          <p class="intro" data-t="trust.intro">CITADEL appartient à ceux qui l'utilisent. Elle ne remplace pas les secours : elle prévient d'abord ceux qui sont le plus près.</p>
         </div>
         <ul>
-          <li><strong>Pas d'e-mail.</strong> Un numéro de téléphone et un mot de passe suffisent.</li>
-          <li><strong>Votre numéro reste privé.</strong> Seuls vous et l'administrateur le voient.</li>
-          <li><strong>Votre position vous appartient.</strong> Elle n'est montrée qu'avec une alerte, ou à votre famille si vous l'activez.</li>
-          <li><strong>Aucune publicité, aucun abonnement.</strong></li>
+          <li><strong data-t="trust.1.t">Pas d'e-mail.</strong> <span data-t="trust.1.p">Un numéro de téléphone et un mot de passe suffisent.</span></li>
+          <li><strong data-t="trust.2.t">Votre numéro reste privé.</strong> <span data-t="trust.2.p">Seuls vous et l'administrateur le voient.</span></li>
+          <li><strong data-t="trust.3.t">Votre position vous appartient.</strong> <span data-t="trust.3.p">Elle n'est montrée qu'avec une alerte, ou à votre famille si vous l'activez.</span></li>
+          <li><strong data-t="trust.4.t">Aucune publicité, aucun abonnement.</strong></li>
         </ul>
+      </div>
+    </section>
+
+    <section class="band" id="questions">
+      <div class="wrap">
+        <h2 data-t="faq.title">Vos questions.</h2>
+        <div class="faq">
+          <details><summary data-t="faq.1.q">Combien ça coûte ?</summary><p data-t="faq.1.a">Rien. L'application est gratuite. Il faut seulement un peu de données internet (quelques mégaoctets par mois).</p></details>
+          <details><summary data-t="faq.2.q">Est-ce que CITADEL remplace la police ?</summary><p data-t="faq.2.a">Non. CITADEL prévient d'abord vos voisins et vos proches, qui sont les plus près. Les numéros 112, 126 et 164 restent à un geste dans l'application.</p></details>
+          <details><summary data-t="faq.3.q">Comment rejoindre le groupe de mon quartier ?</summary><p data-t="faq.3.a">Inscrivez-vous en indiquant votre quartier. Le créateur du groupe vous voit dans la liste des habitants et vous invite : il vous suffit d'accepter. Vous pouvez aussi créer le groupe vous-même.</p></details>
+          <details><summary data-t="faq.4.q">Et si je ne suis pas chez moi ?</summary><p data-t="faq.4.a">L'alerte part de l'endroit où vous êtes. Votre groupe de quartier et votre famille la reçoivent quand même, et les personnes autour de vous aussi.</p></details>
+          <details><summary data-t="faq.5.q">Faut-il un smartphone ?</summary><p data-t="faq.5.a">Oui, un téléphone Android avec internet et la position activée. La version iPhone viendra plus tard.</p></details>
+        </div>
       </div>
     </section>
 
     <section class="cta" id="installer">
       <div class="wrap">
-        <h2>Veillons les uns sur les autres.</h2>
-        <p>Pendant le projet pilote, l'application Android est remise directement par l'équipe CITADEL à Kinshasa et à Lubumbashi.</p>
-        <a class="btn btn-ghost" href="connexion.html">Connexion</a>
+        <h2 data-t="cta.title">Faites de votre quartier une citadelle.</h2>
+        <p data-t="cta.p">Téléchargez l'application Android, installez-la, puis invitez vos voisins.</p>
+        <a class="btn btn-coral" id="apk" href="https://github.com/Dosmuntes/citadel-site/releases/latest" data-t="cta.btn">Télécharger pour Android</a>
+        <ol class="install">
+          <li data-t="cta.s1">Touchez « Télécharger pour Android », puis le fichier CITADEL.</li>
+          <li data-t="cta.s2">Si le téléphone le demande, autorisez l'installation depuis le navigateur.</li>
+          <li data-t="cta.s3">Touchez « Installer », ouvrez CITADEL et créez votre compte.</li>
+        </ol>
       </div>
     </section>
   </main>
 
   <footer class="foot">
-    <div class="wrap"><span>CITADEL, l'alerte entre citoyens.</span><span>Kinshasa et Lubumbashi, République démocratique du Congo</span></div>
+    <div class="wrap"><span data-t="foot.1">CITADEL, l'alerte entre voisins.</span><span data-t="foot.2">Kinshasa et Lubumbashi, République démocratique du Congo</span></div>
   </footer>
 
+  <script src="textes.js"></script>
   <script>
+    // Langue : choisie dans la liste, gardée pour la prochaine visite. Le français est le texte d'origine de la page.
+    (function () {
+      const sel = document.getElementById('lang');
+      const nodes = [...document.querySelectorAll('[data-t]')];
+      const fr = Object.fromEntries(nodes.map((n) => [n.dataset.t, n.textContent]));
+      const pick = () => {
+        try { return localStorage.getItem('citadel-lang') || 'fr'; } catch (e) { return 'fr'; }
+      };
+      function apply(l) {
+        const d = (window.TEXTES || {})[l] || {};
+        nodes.forEach((n) => { n.textContent = d[n.dataset.t] || fr[n.dataset.t]; });
+        document.documentElement.lang = l;
+        sel.value = l;
+      }
+      sel.addEventListener('change', () => { try { localStorage.setItem('citadel-lang', sel.value); } catch (e) {} apply(sel.value); });
+      apply(pick());
+      // Lien direct vers le dernier APK quand GitHub répond ; sinon la page des versions.
+      fetch('https://api.github.com/repos/Dosmuntes/citadel-site/releases/latest').then((r) => r.json()).then((r) => {
+        const a = (r.assets || []).find((x) => /\.apk$/.test(x.name));
+        if (a) document.getElementById('apk').href = a.browser_download_url;
+      }).catch(() => {});
+    })();
+
     // Plan du quartier : rues et voisins placés une fois pour toutes (graine fixe).
     (function () {
       const ns = 'http://www.w3.org/2000/svg';

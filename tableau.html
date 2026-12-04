@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
   <script src="config.js"></script>
 </head>
 <body>
@@ -34,10 +34,12 @@
           <h1>Tableau de bord</h1>
           <p id="sub">Mis à jour en direct.</p>
         </div>
-        <div class="filters">
-          <div class="seg" role="group" aria-label="Ville" id="cities"></div>
-          <div class="seg" role="group" aria-label="Période" id="periods"></div>
-        </div>
+      </div>
+      <div class="filters box">
+        <div class="seg" role="group" aria-label="Ville" id="cities"></div>
+        <label class="pick">Commune <select id="commune"></select></label>
+        <label class="pick" id="q-wrap" hidden>Quartier <select id="quartier"></select></label>
+        <div class="seg" role="group" aria-label="Période" id="periods"></div>
       </div>
 
       <div class="kpis">
@@ -48,17 +50,28 @@
 
       <div class="grid2">
         <section class="box">
-          <h2>Par commune</h2>
-          <p class="sub">Touchez une commune pour voir ses inscrits.</p>
-          <div class="legend"><span><i style="background:var(--cream)"></i>Inscrits</span><span><i style="background:var(--coral)"></i>Alertes</span></div>
+          <h2 id="places-title">Par commune</h2>
+          <p class="sub" id="places-sub">Nombre d'alertes et part du total. Cliquez une commune pour voir ses quartiers.</p>
           <div class="rows" id="rows"></div>
         </section>
         <div style="display:grid;gap:12px;align-content:start;min-width:0">
+          <section class="box"><h2>Nature des alertes</h2><p class="sub" id="kinds-sub"></p><div class="kinds" id="kinds"></div></section>
           <section class="box ia"><h2>Résumé de l'IA</h2><div id="ia"></div></section>
-          <section class="box"><h2>Nature des alertes</h2><div class="kinds" id="kinds"></div></section>
-          <section class="box"><h2>Nouveaux inscrits</h2><ul class="feed" id="feed"></ul></section>
+          <section class="box ia"><h2>Prévisions de l'IA</h2><div id="warn"></div>
+            <p class="sub" style="margin:12px 0">Méthode : sur les 12 dernières semaines, l'IA compte les jours où des kuluna, une agression, un vol, un carjacking, un incendie ou un accident a eu lieu, par quartier, commune et tranche horaire. La probabilité mélange les mêmes jours de la semaine et tous les jours. Elle prévient la veille à 16 h quand il y a au moins 3 alertes et une probabilité d'au moins 10 %.</p>
+            <button class="btn btn-ghost" id="recompute" type="button">Recalculer maintenant</button>
+          </section>
         </div>
       </div>
+
+      <section class="box" style="margin-top:12px">
+        <h2>Détail des alertes</h2>
+        <table>
+          <thead><tr><th>Date et heure</th><th>Nature</th><th>Lieu</th><th class="hide-sm">Auteur et message</th><th class="hide-sm">Ont répondu</th></tr></thead>
+          <tbody id="alerts"></tbody>
+        </table>
+        <button class="btn btn-ghost" id="more" type="button" hidden style="margin-top:12px">Voir plus</button>
+      </section>
 
       <section class="box" style="margin-top:12px">
         <div class="users-head">
@@ -66,7 +79,7 @@
           <input class="search" id="q" type="search" placeholder="Chercher un nom ou un numéro" aria-label="Chercher un nom ou un numéro">
         </div>
         <table>
-          <thead><tr><th>Nom</th><th>Commune</th><th class="hide-sm">Téléphone</th><th class="hide-sm">Secours</th><th>Inscrit</th></tr></thead>
+          <thead><tr><th>Nom</th><th>Quartier, commune</th><th class="hide-sm">Téléphone</th><th class="hide-sm">Secours</th><th>Inscrit</th></tr></thead>
           <tbody id="users"></tbody>
         </table>
       </section>
@@ -77,15 +90,19 @@
   <script type="module">
     import { db } from './db.js';
     const $ = (id) => document.getElementById(id);
-    const DAY = 86400000;
-    const KINDS = { sos: 'SOS', agression: 'Agression', vol: 'Vol', malaise: 'Malaise', medecin: 'On cherche un médecin', incendie: 'Incendie', accident: 'Accident', autre: 'Autre danger' };
+    const DAY = 86400000, OFFSET = 3600000;
+    const KINDS = { sos: 'SOS', kuluna: 'Kuluna', agression: 'Agression', vol: 'Vol', carjacking: 'Carjacking', malaise: 'Malaise', medecin: 'On cherche un médecin', incendie: 'Incendie', accident: 'Accident', autre: 'Autre danger' };
     const SKILLS = { medecin: 'Médecin', infirmier: 'Infirmier·ère', secouriste: 'Secouriste', pompier: 'Pompier', policier: 'Policier' };
-    const S = { users: [], alerts: [], communes: [], city: '', days: 30, commune: null, q: '', fresh: new Set() };
+    const PERIODS = [['7', '7 derniers jours'], ['30', '30 derniers jours'], ['month', 'Mois en cours'], ['lastMonth', 'Mois passé']];
+    const SLOTS = ['dans la nuit', 'matin', 'après-midi', 'soir'];
+    const S = { users: [], alerts: [], responses: [], warnings: [], names: {}, communes: [], city: '', commune: '', quartier: '', period: '30', q: '', shown: 50 };
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const count = (xs) => xs.reduce((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {});
     const top = (m) => Object.entries(m).sort((a, b) => b[1] - a[1])[0];
+    const pct = (n, t) => (t ? Math.round((n / t) * 100) : 0);
     const cityOf = (c) => S.communes.find((x) => x.name === c)?.city ?? null;
+    const sameQ = (a, b) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
     const phone = (p) => (p ? `+${p.slice(0, 3)} ${p.slice(3, 6)} ${p.slice(6, 9)} ${p.slice(9)}` : '');
     const ago = (iso) => {
       const s = Math.max(0, (Date.now() - new Date(iso)) / 1000);
@@ -95,6 +112,19 @@
       return `il y a ${Math.floor(s / 86400)} j`;
     };
     const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+    // Même calcul que l'application (src/stats.ts) : un mois commence à minuit à Kinshasa.
+    function range(p, now = Date.now()) {
+      if (p === '7' || p === '30') return [now - +p * DAY, now];
+      const d = new Date(now + OFFSET), y = d.getUTCFullYear(), m = d.getUTCMonth();
+      const start = (mm) => Date.UTC(y, mm, 1) - OFFSET;
+      return p === 'month' ? [start(m), now] : [start(m - 1), start(m)];
+    }
+    const localDay = (t = Date.now()) => new Date(t + OFFSET).toISOString().slice(0, 10);
+    function warnText(w) {
+      const today = localDay();
+      const when = w.day === today ? "Aujourd'hui" : w.day === new Date(Date.parse(today) + DAY).toISOString().slice(0, 10) ? 'Demain' : w.day.split('-').reverse().join('/');
+      return `${when} ${SLOTS[w.slot]}, à ${w.commune}${w.quartier ? `, quartier ${w.quartier}` : ''} : risque « ${KINDS[w.kind] ?? KINDS.autre} ». Soyez prudents.`;
+    }
 
     function toast(text) {
       $('toast').textContent = text;
@@ -104,40 +134,40 @@
     }
 
     async function load() {
-      const [u, a, c] = await Promise.all([
+      const since = new Date(Date.now() - 70 * DAY).toISOString(); // couvre « mois passé » en entier
+      const [u, a, c, r, w] = await Promise.all([
         db.rpc('admin_users'),
-        db.from('alerts').select('id, kind, commune, created_at').gt('created_at', new Date(Date.now() - 60 * DAY).toISOString()).order('created_at', { ascending: false }).limit(5000),
+        db.from('alerts').select('id, user_id, kind, message, commune, quartier, status, created_at').gt('created_at', since).order('created_at', { ascending: false }).limit(5000),
         db.from('communes').select('name, city').order('name'),
+        db.from('alert_responses').select('alert_id, user_id').gt('created_at', since).limit(10000),
+        db.from('warnings').select('*').gte('day', localDay()).order('day').order('probability', { ascending: false }),
       ]);
       if (u.error) return false;
-      S.users = u.data; S.alerts = a.data ?? []; S.communes = c.data ?? [];
+      S.users = u.data; S.alerts = a.data ?? []; S.communes = c.data ?? []; S.responses = r.data ?? []; S.warnings = w.data ?? [];
+      S.names = Object.fromEntries(S.users.map((x) => [x.id, x.full_name]));
       render();
       return true;
     }
 
     /** Résumé en phrases simples, calculé ici à partir des chiffres : aucune donnée ne part ailleurs. */
-    function summary(users, alerts, communes) {
+    function summary(users, alerts, communes, [from, to]) {
       const out = [];
       const today = users.filter((u) => Date.now() - new Date(u.created_at) < DAY).length;
       const byC = count(users.map((u) => u.commune));
       const t = top(byC);
       out.push(`${plural(users.length, 'inscrit', 'inscrits')}, dont ${today} aujourd'hui.` + (t ? ` La commune la plus inscrite est ${t[0]} (${t[1]}).` : ''));
-      if (!S.city && users.length) {
-        const byCity = count(users.map((u) => u.city ?? cityOf(u.commune) ?? '?'));
-        out.push(['Kinshasa', 'Lubumbashi'].map((v) => `${v} : ${plural(byCity[v] ?? 0, 'inscrit', 'inscrits')}`).join(', ') + '.');
-      }
       const empty = communes.filter((c) => !byC[c]);
       if (empty.length) out.push(`${plural(empty.length, 'commune n’a', 'communes n’ont')} encore aucun inscrit : ${empty.slice(0, 6).join(', ')}${empty.length > 6 ? '…' : ''}.`);
-      const since = Date.now() - S.days * DAY;
-      const recent = alerts.filter((a) => new Date(a.created_at) > since);
-      const before = alerts.filter((a) => { const x = +new Date(a.created_at); return x <= since && x > since - S.days * DAY; });
-      if (!recent.length) { out.push(`Aucune alerte ces ${S.days} derniers jours.`); return out; }
-      const [worst, wn] = top(count(recent.map((a) => a.commune ?? 'commune inconnue')));
-      const [k] = top(count(recent.filter((a) => (a.commune ?? 'commune inconnue') === worst).map((a) => a.kind)));
-      out.push(`${plural(recent.length, 'alerte', 'alertes')} en ${S.days} jours. La commune la plus touchée est ${worst} (${wn}), surtout pour « ${KINDS[k] ?? KINDS.autre} ».`);
+      const at = (a) => +new Date(a.created_at);
+      const recent = alerts.filter((a) => at(a) >= from && at(a) < to);
+      const before = alerts.filter((a) => at(a) >= from - (to - from) && at(a) < from);
+      if (!recent.length) { out.push('Aucune alerte sur cette période.'); return out; }
+      const [worst, wn] = top(count(recent.map((a) => a.commune ?? 'hors des villes pilotes')));
+      const [k] = top(count(recent.filter((a) => (a.commune ?? 'hors des villes pilotes') === worst).map((a) => a.kind)));
+      out.push(`${plural(recent.length, 'alerte', 'alertes')} sur la période. La commune la plus touchée est ${worst} (${wn}), surtout pour « ${KINDS[k] ?? KINDS.autre} ».`);
       if (before.length) {
-        const pct = Math.round(((recent.length - before.length) / before.length) * 100);
-        out.push(pct >= 0 ? `Hausse de ${pct} % par rapport à la période d'avant.` : `Baisse de ${-pct} % par rapport à la période d'avant.`);
+        const p = Math.round(((recent.length - before.length) / before.length) * 100);
+        out.push(p >= 0 ? `Hausse de ${p} % par rapport à la période d'avant.` : `Baisse de ${-p} % par rapport à la période d'avant.`);
       }
       const [h] = top(count(recent.map((a) => String(Math.floor(new Date(a.created_at).getHours() / 3) * 3))));
       out.push(`Heures les plus à risque : de ${h} h à ${+h + 3} h.`);
@@ -148,56 +178,74 @@
       el.innerHTML = items.map(([v, label]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(v) === String(current)}">${esc(label)}</button>`).join('');
       el.onclick = (e) => { const b = e.target.closest('button'); if (b) set(b.dataset.v); };
     }
-
-    function avatar(u) {
-      if (u.avatar_url && /^https:\/\//.test(u.avatar_url)) return `<img class="avatar" src="${esc(u.avatar_url)}" alt="">`;
-      const ini = u.full_name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
-      return `<span class="avatar" aria-hidden="true">${esc(ini || '?')}</span>`;
-    }
+    const options = (el, items, current, all) => {
+      el.innerHTML = `<option value="">${esc(all)}</option>` + items.map((x) => `<option ${x === current ? 'selected' : ''}>${esc(x)}</option>`).join('');
+    };
+    const line = (label, n, total, extra = '', attr = '') =>
+      `<button class="row" type="button" ${attr}><span class="name">${esc(label)}${extra ? `<small>${esc(extra)}</small>` : ''}</span><span class="bars"><span style="width:${pct(n, total)}%;background:var(--coral);${n ? 'min-width:4px' : ''}"></span></span><span class="n">${n}</span><span class="n" style="color:var(--coral)">${pct(n, total)} %</span></button>`;
 
     function render() {
-      const users = S.city ? S.users.filter((u) => (u.city ?? cityOf(u.commune)) === S.city) : S.users;
-      const alerts = S.city ? S.alerts.filter((a) => a.commune && cityOf(a.commune) === S.city) : S.alerts;
+      const inPlace = (c, q) => (!S.city || cityOf(c) === S.city) && (!S.commune || c === S.commune) && (!S.quartier || sameQ(q, S.quartier));
+      const users = S.users.filter((u) => inPlace(u.commune, u.quartier));
+      const placeAlerts = S.alerts.filter((a) => inPlace(a.commune, a.quartier));
+      const [from, to] = range(S.period);
+      const recent = placeAlerts.filter((a) => { const x = +new Date(a.created_at); return x >= from && x < to; });
       const communes = S.communes.filter((c) => !S.city || c.city === S.city).map((c) => c.name);
-      const recent = alerts.filter((a) => new Date(a.created_at) > Date.now() - S.days * DAY);
+      const quartiers = S.commune ? [...new Set([...S.users, ...S.alerts].filter((x) => x.commune === S.commune && x.quartier).map((x) => x.quartier.trim()))].sort((a, b) => a.localeCompare(b, 'fr')) : [];
+      const periodLabel = PERIODS.find((p) => p[0] === S.period)[1].toLowerCase();
 
-      seg($('cities'), [['', 'Toutes les villes'], ['Kinshasa', 'Kinshasa'], ['Lubumbashi', 'Lubumbashi']], S.city, (v) => { S.city = v; S.commune = null; render(); });
-      seg($('periods'), [[7, '7 jours'], [30, '30 jours']], S.days, (v) => { S.days = +v; render(); });
-      $('sub').textContent = `${S.city || 'Kinshasa et Lubumbashi'}. Mis à jour en direct.`;
+      seg($('cities'), [['', 'Toutes les villes'], ['Kinshasa', 'Kinshasa'], ['Lubumbashi', 'Lubumbashi']], S.city, (v) => { S.city = v; S.commune = S.quartier = ''; render(); });
+      seg($('periods'), PERIODS, S.period, (v) => { S.period = v; render(); });
+      options($('commune'), communes, S.commune, 'Toutes les communes');
+      options($('quartier'), quartiers, S.quartier, 'Tous les quartiers');
+      $('q-wrap').hidden = !S.commune;
+      $('sub').textContent = `${[S.quartier, S.commune, S.city].filter(Boolean).join(', ') || 'Kinshasa et Lubumbashi'}. Mis à jour en direct.`;
 
       $('k-users').textContent = users.length;
       $('k-today').textContent = users.filter((u) => Date.now() - new Date(u.created_at) < DAY).length;
       $('k-alerts').textContent = recent.length;
-      $('k-alerts-label').textContent = `Alertes sur ${S.days} jours`;
+      $('k-alerts-label').textContent = `Alertes (${periodLabel})`;
 
-      $('ia').innerHTML = summary(users, alerts, communes).map((p) => `<p>${esc(p)}</p>`).join('');
+      $('ia').innerHTML = summary(users, placeAlerts, S.commune ? [S.commune] : communes, [from, to]).map((p) => `<p>${esc(p)}</p>`).join('');
+      const warns = S.warnings.filter((w) => inPlace(w.commune, w.quartier ?? S.quartier));
+      $('warn').innerHTML = warns.length ? warns.map((w) => `<p>${esc(warnText(w))} <span class="muted">(${Math.round(w.probability * 100)} %, ${w.n} alertes en 12 semaines)</span></p>`).join('') : '<p class="empty">Aucun risque particulier prévu pour demain.</p>';
 
+      // Lieux : toutes les communes de la ville (ou tous les quartiers de la commune), alignées.
       const uBy = count(users.map((u) => u.commune));
-      const aBy = count(recent.map((a) => a.commune ?? ''));
-      const maxU = Math.max(1, ...Object.values(uBy)), maxA = Math.max(1, ...Object.values(aBy));
-      const shown = communes.filter((c) => S.city || uBy[c] || aBy[c]).sort((x, y) => (uBy[y] ?? 0) + (aBy[y] ?? 0) - (uBy[x] ?? 0) - (aBy[x] ?? 0) || x.localeCompare(y, 'fr'));
-      $('rows').innerHTML = shown.length ? shown.map((c) => {
-        const u = uBy[c] ?? 0, a = aBy[c] ?? 0;
-        return `<button class="row" type="button" data-c="${esc(c)}" aria-pressed="${S.commune === c}">
-          <span class="name">${esc(c)}${S.city ? '' : `<small>${esc(cityOf(c))}</small>`}</span>
-          <span class="bars"><span style="width:${(u / maxU) * 100}%;background:var(--cream);${u ? 'min-width:4px' : ''}"></span><span style="width:${(a / maxA) * 100}%;background:var(--coral);${a ? 'min-width:4px' : ''}"></span></span>
-          <span class="n">${u}</span><span class="n" style="color:var(--coral)">${a}</span></button>`;
-      }).join('') : '<p class="empty">Aucun inscrit ni alerte pour le moment.</p>';
-      $('rows').onclick = (e) => { const b = e.target.closest('.row'); if (b) { S.commune = S.commune === b.dataset.c ? null : b.dataset.c; render(); } };
+      if (!S.commune) {
+        const aBy = count(recent.map((a) => a.commune ?? ''));
+        $('places-title').textContent = 'Par commune';
+        $('places-sub').textContent = "Nombre d'alertes et part du total. Cliquez une commune pour voir ses quartiers.";
+        $('rows').innerHTML = communes.map((c) => line(c, aBy[c] ?? 0, recent.length, `${S.city ? '' : (cityOf(c) ?? '') + ' · '}${plural(uBy[c] ?? 0, 'inscrit', 'inscrits')}`, `data-c="${esc(c)}"`)).join('');
+      } else {
+        const qBy = count(recent.filter((a) => a.quartier).map((a) => a.quartier.trim()));
+        $('places-title').textContent = `Quartiers de ${S.commune}`;
+        $('places-sub').textContent = "Nombre d'alertes et part du total de la commune.";
+        $('rows').innerHTML = quartiers.length ? quartiers.map((q) => line(q, qBy[q] ?? 0, recent.length, '', `data-q="${esc(q)}" aria-pressed="${S.quartier === q}"`)).join('') : '<p class="empty">Aucun quartier connu pour le moment.</p>';
+      }
+      $('rows').onclick = (e) => { const b = e.target.closest('.row'); if (!b) return; if (b.dataset.c) { S.commune = b.dataset.c; S.quartier = ''; } else S.quartier = S.quartier === b.dataset.q ? '' : b.dataset.q; render(); };
 
-      const kinds = Object.entries(count(recent.map((a) => a.kind))).sort((a, b) => b[1] - a[1]);
-      const maxK = Math.max(1, ...kinds.map((k) => k[1]));
-      $('kinds').innerHTML = kinds.length ? kinds.map(([k, n]) => `<div class="kind"><span>${esc(KINDS[k] ?? KINDS.autre)}</span><span class="n">${n}</span><span class="track"><span style="width:${(n / maxK) * 100}%"></span></span></div>`).join('') : `<p class="empty">Aucune alerte ces ${S.days} derniers jours.</p>`;
+      const kinds = count(recent.map((a) => a.kind));
+      $('kinds-sub').textContent = `${plural(recent.length, 'alerte', 'alertes')}, ${periodLabel}.`;
+      $('kinds').innerHTML = Object.keys(KINDS).map((k) => { const n = kinds[k] ?? 0; return `<div class="kind"><span>${esc(KINDS[k])}</span><span class="n">${n} · ${pct(n, recent.length)} %</span><span class="track"><span style="width:${pct(n, recent.length)}%"></span></span></div>`; }).join('');
 
-      $('feed').innerHTML = users.slice(0, 6).map((u) => `<li class="${S.fresh.has(u.id) ? 'fresh' : ''}">${avatar(u)}<span class="who">${esc(u.full_name)}<small>${esc(u.commune)}, ${esc(u.city ?? cityOf(u.commune) ?? '')}</small></span><time datetime="${esc(u.created_at)}">${ago(u.created_at)}</time></li>`).join('') || '<li class="empty">Personne pour le moment.</li>';
-      S.fresh.clear();
+      const helpers = (id) => S.responses.filter((r) => r.alert_id === id).map((r) => S.names[r.user_id] ?? '…');
+      $('alerts').innerHTML = recent.slice(0, S.shown).map((a) => {
+        const d = new Date(a.created_at), h = helpers(a.id);
+        return `<tr><td class="num">${d.toLocaleDateString('fr-FR')} ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(KINDS[a.kind] ?? KINDS.autre)}${a.status === 'active' ? ' <span style="color:var(--coral)">● en cours</span>' : ''}</td><td>${esc([a.quartier, a.commune].filter(Boolean).join(', ') || 'Hors des villes pilotes')}</td><td class="hide-sm">${esc(S.names[a.user_id] ?? '…')}${a.message ? `<br><span class="muted">« ${esc(a.message)} »</span>` : ''}</td><td class="hide-sm">${h.length ? esc(h.join(', ')) : '<span class="muted">Personne</span>'}</td></tr>`;
+      }).join('') || '<tr><td colspan="5" class="empty">Aucune alerte sur cette période.</td></tr>';
+      $('more').hidden = recent.length <= S.shown;
 
       const q = S.q.toLowerCase();
-      const list = users.filter((u) => (!S.commune || u.commune === S.commune) && (!q || `${u.full_name} ${u.phone ?? ''}`.toLowerCase().includes(q)));
-      $('users-title').textContent = S.commune ? `Inscrits de ${S.commune}` : 'Inscrits';
-      $('users').innerHTML = list.slice(0, 300).map((u) => `<tr><td>${esc(u.full_name)}</td><td>${esc(u.commune)}</td><td class="num hide-sm">${esc(phone(u.phone))}</td><td class="hide-sm">${esc(SKILLS[u.skill] ?? '')}</td><td class="num">${ago(u.created_at)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Aucun inscrit.</td></tr>';
+      const list = users.filter((u) => !q || `${u.full_name} ${u.phone ?? ''}`.toLowerCase().includes(q));
+      $('users-title').textContent = `Inscrits (${list.length})`;
+      $('users').innerHTML = list.slice(0, 300).map((u) => `<tr><td>${esc(u.full_name)}</td><td>${esc([u.quartier, u.commune].filter(Boolean).join(', '))}</td><td class="num hide-sm">${esc(phone(u.phone))}</td><td class="hide-sm">${esc(SKILLS[u.skill] ?? '')}</td><td class="num">${ago(u.created_at)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Aucun inscrit.</td></tr>';
     }
 
+    $('commune').addEventListener('change', (e) => { S.commune = e.target.value; S.quartier = ''; render(); });
+    $('quartier').addEventListener('change', (e) => { S.quartier = e.target.value; render(); });
+    $('more').addEventListener('click', () => { S.shown += 50; render(); });
+    $('recompute').addEventListener('click', async (e) => { e.target.disabled = true; await db.rpc('compute_warnings'); await load(); e.target.disabled = false; });
     $('q').addEventListener('input', (e) => { S.q = e.target.value; render(); });
     $('logout').addEventListener('click', async () => { await db.auth.signOut(); location.replace('connexion.html'); });
 
@@ -207,12 +255,8 @@
     else {
       $('board').hidden = false;
       db.channel('tableau')
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'profiles' }, (m) => {
-          S.fresh.add(m.new.id);
-          toast(`Nouvel inscrit : ${m.new.full_name} (${m.new.commune})`);
-          load();
-        })
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'alerts' }, () => load())
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'profiles' }, (m) => { toast(`Nouvel inscrit : ${m.new.full_name} (${m.new.commune})`); load(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'alerts' }, () => load())
         .subscribe();
       setInterval(render, 60000); // « il y a … » reste juste
     }
