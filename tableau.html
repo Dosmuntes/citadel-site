@@ -10,92 +10,145 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script src="config.js"></script>
 </head>
 <body>
   <header class="top">
-    <div class="wrap">
+    <div class="wrap wide">
       <a class="brand" href="./"><img src="logo.svg" alt="">CITADEL</a>
       <nav aria-label="Compte"><button class="btn btn-ghost" id="logout" type="button">Se déconnecter</button></nav>
     </div>
   </header>
 
-  <main class="wrap dash" id="app" aria-busy="true">
+  <main class="wrap wide dash" id="app" aria-busy="true">
     <div class="denied" id="denied" hidden>
       <h1>Accès réservé</h1>
       <p>Le tableau de bord est réservé au super administrateur. Les autres comptes utilisent l'application sur leur téléphone.</p>
       <a class="btn btn-ghost" href="./">Retour à l'accueil</a>
     </div>
 
-    <div id="board" hidden>
-      <div class="dash-head">
-        <div>
-          <h1>Tableau de bord</h1>
-          <p id="sub">Mis à jour en direct.</p>
+    <div class="shell" id="board" hidden>
+      <nav class="side" id="side" aria-label="Rubriques du tableau de bord">
+          <button type="button" data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Vue d’ensemble</span></button>
+          <button type="button" data-tab="places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Rapports</span></button>
+          <button type="button" data-tab="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Alertes</span></button>
+          <button type="button" data-tab="forecast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9Z"/></svg><span>Prévisions de l’IA</span></button>
+          <button type="button" data-tab="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Inscrits</span></button>
+          <button type="button" data-tab="houses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><span>Maisons de sécurité</span></button>
+          <button type="button" data-tab="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Messages</span><span class="count" id="c-msg" hidden></span></button>
+          <button type="button" data-tab="ratings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/></svg><span>Notes de l’application</span></button>
+      </nav>
+
+      <div class="pane">
+        <div class="dash-head" style="margin-bottom:4px">
+          <div>
+            <h1 id="title">Vue d’ensemble</h1>
+            <p id="sub">Mis à jour en direct.</p>
+          </div>
         </div>
-      </div>
-      <div class="filters box">
-        <div class="seg" role="group" aria-label="Ville" id="cities"></div>
-        <label class="pick">Commune <select id="commune"></select></label>
-        <label class="pick" id="q-wrap" hidden>Quartier <select id="quartier"></select></label>
-        <div class="seg" role="group" aria-label="Période" id="periods"></div>
-      </div>
+        <div class="filters box" id="filters">
+          <div class="seg" role="group" aria-label="Ville" id="cities"></div>
+          <label class="pick">Commune <select id="commune"></select></label>
+          <label class="pick" id="q-wrap" hidden>Quartier <select id="quartier"></select></label>
+          <div class="seg" role="group" aria-label="Période" id="periods"></div>
+        </div>
 
-      <div class="kpis">
-        <div class="kpi"><b id="k-users">0</b><span>Inscrits</span></div>
-        <div class="kpi"><b id="k-today">0</b><span>Nouveaux aujourd'hui</span></div>
-        <div class="kpi coral"><b id="k-alerts">0</b><span id="k-alerts-label">Alertes</span></div>
-      </div>
+        <section class="pane" data-panel="overview">
+          <div class="kpis">
+            <div class="kpi"><b id="k-users">0</b><span>Inscrits</span></div>
+            <div class="kpi"><b id="k-today">0</b><span>Nouveaux aujourd'hui</span></div>
+            <div class="kpi coral"><b id="k-alerts">0</b><span id="k-alerts-label">Alertes</span></div>
+          </div>
+          <div class="grid2">
+            <section class="box ia"><h2>Résumé de l'IA</h2><div id="ia"></div></section>
+            <section class="box"><h2>Nature des alertes</h2><p class="sub" id="kinds-sub"></p><div class="kinds" id="kinds"></div></section>
+          </div>
+        </section>
 
-      <div class="grid2">
-        <section class="box">
+        <section class="box" data-panel="places">
           <h2 id="places-title">Par commune</h2>
           <p class="sub" id="places-sub">Nombre d'alertes et part du total. Cliquez une commune pour voir ses quartiers.</p>
           <div class="rows" id="rows"></div>
         </section>
-        <div style="display:grid;gap:12px;align-content:start;min-width:0">
-          <section class="box"><h2>Nature des alertes</h2><p class="sub" id="kinds-sub"></p><div class="kinds" id="kinds"></div></section>
-          <section class="box ia"><h2>Résumé de l'IA</h2><div id="ia"></div></section>
-          <section class="box ia"><h2>Prévisions de l'IA</h2><div id="warn"></div>
-            <p class="sub" style="margin:12px 0">Méthode : sur les 12 dernières semaines, l'IA compte les jours où des kuluna, une agression, un vol, un carjacking, un incendie ou un accident a eu lieu, par quartier, commune et tranche horaire. La probabilité mélange les mêmes jours de la semaine et tous les jours. Elle prévient la veille à 16 h quand il y a au moins 3 alertes et une probabilité d'au moins 10 %.</p>
-            <button class="btn btn-ghost" id="recompute" type="button">Recalculer maintenant</button>
+
+        <section class="box" data-panel="alerts">
+          <h2>Détail des alertes</h2>
+          <table>
+            <thead><tr><th>Date et heure</th><th>Nature</th><th>Lieu</th><th class="hide-sm">Auteur et message</th><th class="hide-sm">Ont répondu</th></tr></thead>
+            <tbody id="alerts"></tbody>
+          </table>
+          <button class="btn btn-ghost" id="more" type="button" hidden style="margin-top:12px">Voir plus</button>
+        </section>
+
+        <section class="box ia" data-panel="forecast">
+          <h2>Risques prévus</h2><div id="warn"></div>
+          <p class="sub" style="margin:12px 0">Méthode : sur les 12 dernières semaines, l'IA compte les jours où des kuluna, une agression, un vol, un carjacking, un incendie ou un accident a eu lieu, par quartier, commune et tranche horaire. La probabilité mélange les mêmes jours de la semaine et tous les jours. Elle prévient la veille à 16 h quand il y a au moins 3 alertes et une probabilité d'au moins 10 %.</p>
+          <button class="btn btn-ghost" id="recompute" type="button">Recalculer maintenant</button>
+        </section>
+
+        <section class="box" data-panel="users">
+          <div class="users-head">
+            <h2 id="users-title">Inscrits</h2>
+            <input class="search" id="q" type="search" placeholder="Chercher un nom ou un numéro" aria-label="Chercher un nom ou un numéro">
+          </div>
+          <table>
+            <thead><tr><th>Nom</th><th>Quartier, commune</th><th class="hide-sm">Téléphone</th><th class="hide-sm">Secours</th><th>Inscrit</th></tr></thead>
+            <tbody id="users"></tbody>
+          </table>
+        </section>
+
+        <div class="grid2" data-panel="houses">
+          <section class="box">
+            <h2 id="houses-title">Sociétés</h2>
+            <p class="sub">Chaque société ne voit que ses agents, pendant leur service ; jamais les habitants.</p>
+            <div id="houses"></div>
+          </section>
+          <section class="box">
+            <h2>Créer une maison de sécurité</h2>
+            <form class="form" id="h-form" novalidate style="margin-top:0">
+              <input id="h-name" placeholder="Nom de la société, ex. Gardiennage Kivu" aria-label="Nom de la société" autocomplete="off">
+              <div class="seg" role="group" aria-label="Ville de la société" id="h-city"></div>
+              <input id="h-admin" placeholder="Nom de son administrateur" aria-label="Nom de l'administrateur" autocomplete="off">
+              <input id="h-phone" type="tel" placeholder="Numéro de l'administrateur, ex. 081 234 5678" aria-label="Numéro de l'administrateur" autocomplete="off">
+              <p class="sub" style="margin:0">S'il n'a pas encore de compte, CITADEL le crée et vous montre un mot de passe provisoire à lui donner. Il se connecte ensuite sur ce site (bouton « Connexion ») ou dans l'application, et crée lui-même les comptes de ses agents.</p>
+              <p class="msg" id="h-msg" role="status"></p>
+              <div class="cred" id="h-cred" hidden></div>
+              <button class="btn btn-coral" type="submit" id="h-go">Créer la société</button>
+            </form>
           </section>
         </div>
+
+        <section data-panel="messages">
+          <p class="sub" style="margin:0 0 10px">Une discussion par maison de sécurité, avec son administrateur. Il vous répond depuis son tableau de bord ou depuis l'application.</p>
+          <div id="chat"></div>
+        </section>
+
+        <section class="box" data-panel="ratings">
+          <h2>Moyenne</h2>
+          <p style="font-size:34px;font-weight:800;margin:0;color:#F4B860" id="r-avg">–</p>
+          <p class="sub" id="r-count" style="margin:4px 0 16px"></p>
+          <div id="ratings"></div>
+        </section>
       </div>
-
-      <section class="box" style="margin-top:12px">
-        <h2>Détail des alertes</h2>
-        <table>
-          <thead><tr><th>Date et heure</th><th>Nature</th><th>Lieu</th><th class="hide-sm">Auteur et message</th><th class="hide-sm">Ont répondu</th></tr></thead>
-          <tbody id="alerts"></tbody>
-        </table>
-        <button class="btn btn-ghost" id="more" type="button" hidden style="margin-top:12px">Voir plus</button>
-      </section>
-
-      <section class="box" style="margin-top:12px">
-        <div class="users-head">
-          <h2 id="users-title">Inscrits</h2>
-          <input class="search" id="q" type="search" placeholder="Chercher un nom ou un numéro" aria-label="Chercher un nom ou un numéro">
-        </div>
-        <table>
-          <thead><tr><th>Nom</th><th>Quartier, commune</th><th class="hide-sm">Téléphone</th><th class="hide-sm">Secours</th><th>Inscrit</th></tr></thead>
-          <tbody id="users"></tbody>
-        </table>
-      </section>
     </div>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module">
-    import { db } from './db.js';
+    import { createAccount, db, normalizePhone } from './db.js';
+    import { dmRoom, mountChat } from './chat.js';
     const $ = (id) => document.getElementById(id);
     const DAY = 86400000, OFFSET = 3600000;
     const KINDS = { sos: 'SOS', kuluna: 'Kuluna', agression: 'Agression', vol: 'Vol', carjacking: 'Carjacking', malaise: 'Malaise', medecin: 'On cherche un médecin', incendie: 'Incendie', accident: 'Accident', autre: 'Autre danger' };
     const SKILLS = { medecin: 'Médecin', infirmier: 'Infirmier·ère', secouriste: 'Secouriste', pompier: 'Pompier', policier: 'Policier' };
     const PERIODS = [['7', '7 derniers jours'], ['30', '30 derniers jours'], ['month', 'Mois en cours'], ['lastMonth', 'Mois passé']];
     const SLOTS = ['dans la nuit', 'matin', 'après-midi', 'soir'];
-    const S = { users: [], alerts: [], responses: [], warnings: [], names: {}, communes: [], city: '', commune: '', quartier: '', period: '30', q: '', shown: 50 };
+    const S = { users: [], alerts: [], responses: [], warnings: [], houses: [], agents: [], ratings: [], names: {}, communes: [], city: '', commune: '', quartier: '', period: '30', q: '', shown: 50, hCity: 'Kinshasa' };
+    // Rubriques du menu de gauche ; les filtres ne servent qu'aux rubriques de chiffres.
+    const TABS = ['overview', 'places', 'alerts', 'forecast', 'users', 'houses', 'messages', 'ratings'];
+    const NO_FILTERS = ['houses', 'messages', 'ratings'];
+    let chat, me;
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const count = (xs) => xs.reduce((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {});
@@ -135,15 +188,19 @@
 
     async function load() {
       const since = new Date(Date.now() - 70 * DAY).toISOString(); // couvre « mois passé » en entier
-      const [u, a, c, r, w] = await Promise.all([
+      const [u, a, c, r, w, h, ag, rt] = await Promise.all([
         db.rpc('admin_users'),
         db.from('alerts').select('id, user_id, kind, message, commune, quartier, status, created_at').gt('created_at', since).order('created_at', { ascending: false }).limit(5000),
         db.from('communes').select('name, city').order('name'),
         db.from('alert_responses').select('alert_id, user_id').gt('created_at', since).limit(10000),
         db.from('warnings').select('*').gte('day', localDay()).order('day').order('probability', { ascending: false }),
+        db.from('companies').select('id, name, city, admin_id, created_at').order('created_at', { ascending: false }),
+        db.from('company_agents').select('company_id'),
+        db.from('app_ratings').select('user_id, stars, comment, updated_at').order('updated_at', { ascending: false }).limit(500),
       ]);
       if (u.error) return false;
       S.users = u.data; S.alerts = a.data ?? []; S.communes = c.data ?? []; S.responses = r.data ?? []; S.warnings = w.data ?? [];
+      S.houses = h.data ?? []; S.agents = ag.data ?? []; S.ratings = rt.data ?? [];
       S.names = Object.fromEntries(S.users.map((x) => [x.id, x.full_name]));
       render();
       return true;
@@ -239,8 +296,68 @@
       const q = S.q.toLowerCase();
       const list = users.filter((u) => !q || `${u.full_name} ${u.phone ?? ''}`.toLowerCase().includes(q));
       $('users-title').textContent = `Inscrits (${list.length})`;
+      renderHouses(); renderRatings();
       $('users').innerHTML = list.slice(0, 300).map((u) => `<tr><td>${esc(u.full_name)}</td><td>${esc([u.quartier, u.commune].filter(Boolean).join(', '))}</td><td class="num hide-sm">${esc(phone(u.phone))}</td><td class="hide-sm">${esc(SKILLS[u.skill] ?? '')}</td><td class="num">${ago(u.created_at)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Aucun inscrit.</td></tr>';
     }
+
+    function renderHouses() {
+      const byId = Object.fromEntries(S.users.map((u) => [u.id, u]));
+      const n = count(S.agents.map((x) => x.company_id));
+      $('houses-title').textContent = `Sociétés (${S.houses.length})`;
+      $('houses').innerHTML = S.houses.map((h) => {
+        const a = byId[h.admin_id];
+        return `<div class="item"><div><b>${esc(h.name)}</b><small>${esc(h.city)} · ${plural(n[h.id] ?? 0, 'agent', 'agents')}</small><small>Administrateur : ${a ? `${esc(a.full_name)}, ${esc(phone(a.phone))}` : 'aucun'}</small></div><span class="muted" style="font-size:13px">${ago(h.created_at)}</span></div>`;
+      }).join('') || '<p class="empty">Aucune maison de sécurité pour le moment. Créez la première avec le formulaire.</p>';
+      chat?.setRooms(S.houses.filter((h) => h.admin_id && h.admin_id !== me).map((h) => ({ room: dmRoom(me, h.admin_id), title: h.name, sub: `Administrateur : ${byId[h.admin_id]?.full_name ?? '…'}` })));
+      seg($('h-city'), [['Kinshasa', 'Kinshasa'], ['Lubumbashi', 'Lubumbashi']], S.hCity, (v) => { S.hCity = v; renderHouses(); });
+    }
+
+    function renderRatings() {
+      const list = S.ratings, avg = list.length ? list.reduce((t, r) => t + r.stars, 0) / list.length : 0;
+      $('r-avg').textContent = list.length ? `${avg.toFixed(1).replace('.', ',')} / 5` : '–';
+      $('r-count').textContent = list.length ? plural(list.length, 'note donnée', 'notes données') : 'Personne n’a encore noté l’application.';
+      $('ratings').innerHTML = list.filter((r) => r.comment).slice(0, 50).map((r) => `<div class="item"><div><b style="color:#F4B860">${'★'.repeat(r.stars)}</b> <span class="muted" style="font-size:13px">${esc(S.names[r.user_id] ?? '…')}</span><p style="margin:4px 0 0;font-size:15px">${esc(r.comment)}</p></div><span class="muted" style="font-size:13px">${ago(r.updated_at)}</span></div>`).join('');
+    }
+
+    function show(tab) {
+      if (!TABS.includes(tab)) tab = 'overview';
+      document.querySelectorAll('[data-panel]').forEach((el) => { el.hidden = el.dataset.panel !== tab; });
+      document.querySelectorAll('#side button').forEach((b) => (b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+      $('title').textContent = document.querySelector(`#side [data-tab="${tab}"] span`).textContent;
+      $('filters').hidden = $('sub').hidden = NO_FILTERS.includes(tab);
+      history.replaceState(null, '', '#' + tab);
+    }
+    $('side').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { show(b.dataset.tab); window.scrollTo({ top: 0 }); } });
+
+    $('h-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = $('h-name').value.trim(), admin = $('h-admin').value.trim(), p = normalizePhone($('h-phone').value);
+      const say = (t) => ($('h-msg').textContent = t);
+      if (name.length < 2) return say('Écrivez le nom de la société.');
+      if (!p) return say('Numéro congolais attendu, par exemple 081 234 5678.');
+      $('h-go').disabled = true; $('h-cred').hidden = true; say('');
+      try {
+        let { data, error } = await db.rpc('create_company', { n: name, c: S.hCity, admin_phone: p });
+        if (!error && data !== 'ok') {
+          // Pas encore de compte à ce numéro : on le crée avec un mot de passe provisoire, puis on recommence.
+          if (admin.length < 2) throw new Error("Ce numéro n'a pas encore de compte : écrivez aussi le nom de l'administrateur.");
+          const password = await createAccount(p, admin, S.hCity === 'Lubumbashi' ? 'Lubumbashi' : 'Gombe');
+          if (password) {
+            $('h-cred').hidden = false;
+            $('h-cred').innerHTML = `Identifiants de ${esc(admin)}, à lui donner :<br><b>Numéro : ${esc(phone(p))}<br>Mot de passe provisoire : ${esc(password)}</b><br><small>Il se connecte avec, puis choisit son propre mot de passe.</small>`;
+          }
+          ({ data, error } = await db.rpc('create_company', { n: name, c: S.hCity, admin_phone: p }));
+        }
+        if (error) throw new Error('Une erreur est survenue. Réessayez.');
+        if (data !== 'ok') throw new Error("Le compte de l'administrateur n'a pas pu être créé. Réessayez dans quelques minutes.");
+        say(`« ${name} » est créée.`);
+        $('h-form').reset();
+        await load();
+      } catch (err) {
+        say(err.message);
+      }
+      $('h-go').disabled = false;
+    });
 
     $('commune').addEventListener('change', (e) => { S.commune = e.target.value; S.quartier = ''; render(); });
     $('quartier').addEventListener('change', (e) => { S.quartier = e.target.value; render(); });
@@ -254,6 +371,10 @@
     else if (!(await load())) { $('denied').hidden = false; $('logout').hidden = false; }
     else {
       $('board').hidden = false;
+      me = data.session.user.id;
+      chat = mountChat($('chat'), me, () => S.names, (n) => { $('c-msg').hidden = !n; $('c-msg').textContent = n; });
+      renderHouses();
+      show(location.hash.slice(1));
       db.channel('tableau')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'profiles' }, (m) => { toast(`Nouvel inscrit : ${m.new.full_name} (${m.new.commune})`); load(); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'alerts' }, () => load())
