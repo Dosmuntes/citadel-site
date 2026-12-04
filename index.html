@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"CITADEL","operatingSystem":"Android","applicationCategory":"LifestyleApplication","description":"Application Android d’alerte SOS entre voisins : un toucher prévient le quartier, la famille et les personnes autour, avec la position exacte.","url":"https://dosmuntes.github.io/citadel-site/","offers":{"@type":"Offer","price":"1.00","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"1.00","priceCurrency":"USD","referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitCode":"MON"}}},"areaServed":[{"@type":"City","name":"Kinshasa"},{"@type":"City","name":"Lubumbashi"}],"countriesSupported":"CD","author":{"@type":"Person","name":"Erick Luboya","url":"https://erickluboya.com"},"inLanguage":["fr","ln","sw","lua","kg","en"]}</script>
 </head>
 <body>
@@ -64,7 +64,7 @@
       </div>
     </section>
 
-    <section class="band" id="pourquoi">
+    <section class="band photo" id="pourquoi" style="--img:url(img/citadelle.webp)">
       <div class="wrap story">
         <div>
           <p class="eyebrow" data-t="why.eyebrow">Pourquoi ce nom</p>
@@ -90,7 +90,7 @@
       </div>
     </section>
 
-    <section class="band" id="en-vrai">
+    <section class="band photo" id="en-vrai" style="--img:url(img/intervention.webp)">
       <div class="wrap">
         <p class="eyebrow" data-t="live.eyebrow">En vrai</p>
         <h2 data-t="live.title">Voyez comment ça se passe.</h2>
@@ -100,28 +100,26 @@
           <button role="tab" aria-selected="false" data-scene="route" data-t="live.tab3">Un embouteillage</button>
         </div>
 
-        <div class="scene" id="voisins" data-steps="3">
+        <div class="scene demo" id="voisins" data-steps="5">
           <div class="duo">
             <figure class="phone"><div class="screen">
               <div class="bar"><b>CITADEL</b><span>14:32</span></div>
-              <div class="ui s1"><p class="hi" data-t="live.v.a.hi">Bonjour Marie</p><div class="ball press">SOS</div><p class="small" data-t="live.v.a.sent">Alerte envoyée à vos voisins</p></div>
-              <div class="ui s2"><div class="mine-alert">🔴 <span data-t="live.v.a.live">Votre alerte est en cours</span></div><div class="mini-map"><i class="dot red pulse" style="left:50%;top:50%"></i></div><p class="small" data-t="live.v.a.wait">Les inscrits autour de vous sont prévenus…</p></div>
-              <div class="ui s3"><div class="mine-alert">🔴 <span data-t="live.v.a.live">Votre alerte est en cours</span></div><div class="mini-map"><i class="dot red" style="left:50%;top:50%"></i><i class="dot green move" style="left:22%;top:30%"></i></div><div class="coming">🟢 <b>Jean</b> <span data-t="live.v.a.coming">arrive · 80 m</span></div></div>
+              <div class="ui s1"><p class="hi" data-t="live.v.a.hi">Bonjour Marie</p><div class="ball press">SOS<i class="tap"></i></div><p class="small" data-t="live.v.a.touch">Touchez SOS, ou dites « Au secours »</p></div>
+              <div class="ui s2 s3"><div class="mine-alert">🔴 <span data-t="live.v.a.live">Votre alerte est en cours</span></div><div class="mini-map"><i class="dot red pulse" style="left:50%;top:50%"></i><i class="ring"></i></div><p class="small" data-t="live.v.a.wait">Les inscrits autour de vous sont prévenus…</p></div>
+              <div class="ui s4"><div class="mine-alert">🔴 <span data-t="live.v.a.live">Votre alerte est en cours</span></div><div class="mini-map"><i class="dot red" style="left:50%;top:50%"></i><i class="dot green" style="left:20%;top:24%"></i></div><div class="coming">🟢 <b>Jean</b> <span data-t="live.v.a.coming">arrive · 80 m</span></div></div>
+              <div class="ui s5"><div class="mine-alert">🔴 <span data-t="live.v.a.live">Votre alerte est en cours</span></div><div class="mini-map"><i class="dot red" style="left:50%;top:50%"></i><i class="dot green" style="left:42%;top:42%"></i></div><div class="coming">🟢 <b>Jean</b> <span data-t="live.v.a.coming2">arrive · 20 m</span></div></div>
             </div><figcaption data-t="live.v.a.cap">Marie, Kalamu</figcaption></figure>
             <figure class="phone"><div class="screen">
               <div class="bar"><b>CITADEL</b><span>14:32</span></div>
               <div class="ui s1"><p class="hi" data-t="live.v.b.hi">Bonjour Jean</p><div class="ball idle">SOS</div><p class="small" data-t="live.v.b.calm">Rien à signaler autour de vous.</p></div>
-              <div class="ui s2 s3"><div class="incoming"><span class="badge" data-t="live.v.b.badge">Alerte tout près</span><div class="av">M</div><b data-t="live.v.b.title">🆘 Marie se fait agresser</b><span data-t="live.v.b.dist">À 80 m de vous · avenue Kasa-Vubu</span><span class="btn-mock coral" data-t="live.v.b.go">J’arrive, j’interviens</span></div></div>
+              <div class="ui s2 s3"><div class="incoming"><span class="badge" data-t="live.v.b.badge">Alerte tout près</span><div class="av">M</div><b data-t="live.v.b.title">🆘 Marie se fait agresser</b><span data-t="live.v.b.dist">À 80 m de vous · avenue Kasa-Vubu</span><span class="btn-mock coral go" data-t="live.v.b.go">J’arrive, j’interviens</span><i class="tap s3"></i></div></div>
+              <div class="ui s4 s5"><div class="gps-head"><b data-t="live.v.b.route">Vous allez vers Marie</b><span class="s4" data-t="live.v.b.eta">80 m · environ 1 minute à pied</span><span class="s5" data-t="live.v.b.eta2">20 m · Marie vous voit arriver</span></div><div class="mini-map gps"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 24 L20 50 L50 50"/></svg><i class="dot red" style="left:50%;top:50%"></i><i class="dot green walker"></i></div></div>
             </div><figcaption data-t="live.v.b.cap">Jean, voisin à 80 m</figcaption></figure>
           </div>
-          <ol class="captions" aria-live="polite">
-            <li class="s1" data-t="live.v.1">Marie touche SOS. En une seconde, l’alerte part avec l’endroit exact où elle se trouve.</li>
-            <li class="s2" data-t="live.v.2">Jean, inscrit à 80 m, la reçoit tout de suite, comme son groupe de quartier et sa famille.</li>
-            <li class="s3" data-t="live.v.3">Jean répond « J’arrive ». Marie le voit approcher sur la carte.</li>
-          </ol>
+          <ol class="walk"><li class="s1"><button type="button" data-go="1"><span class="n">1</span><span data-t="live.w.1">Marie se fait agresser. Elle touche SOS, ou dit simplement « Au secours ».</span></button></li><li class="s2"><button type="button" data-go="2"><span class="n">2</span><span data-t="live.w.2">En une seconde, l’alerte part avec sa position. Jean, inscrit à 80 m, reçoit : « Marie se fait agresser ».</span></button></li><li class="s3"><button type="button" data-go="3"><span class="n">3</span><span data-t="live.w.3">Jean appuie sur « J’arrive, j’interviens ».</span></button></li><li class="s4"><button type="button" data-go="4"><span class="n">4</span><span data-t="live.w.4">Le GPS montre à Jean le chemin jusqu’à Marie.</span></button></li><li class="s5"><button type="button" data-go="5"><span class="n">5</span><span data-t="live.w.5">Marie voit que Jean arrive, et à quelle distance. Elle n’est plus seule.</span></button></li></ol>
         </div>
 
-        <div class="scene" id="medecin" data-steps="3" hidden>
+        <div class="scene demo" id="medecin" data-steps="3" hidden>
           <div class="duo">
             <figure class="phone"><div class="screen">
               <div class="bar"><b>CITADEL</b><span>21:05</span></div>
@@ -134,14 +132,10 @@
               <div class="ui s2 s3"><div class="incoming"><span class="badge" data-t="live.m.b.badge">On cherche un médecin</span><div class="av">A</div><b data-t="live.m.b.title">🩺 Aline cherche un médecin</b><span data-t="live.m.b.dist">À 150 m · « Mon père est tombé »</span><span class="btn-mock coral" data-t="live.v.b.go">J’arrive, j’interviens</span></div></div>
             </div><figcaption data-t="live.m.b.cap">Dr Kalala, médecin du quartier</figcaption></figure>
           </div>
-          <ol class="captions" aria-live="polite">
-            <li class="s1" data-t="live.m.1">Le père d’Aline fait un malaise. Elle choisit « On cherche un médecin » et décrit la situation.</li>
-            <li class="s2" data-t="live.m.2">Les médecins, infirmiers et secouristes inscrits autour d’elle sont prévenus.</li>
-            <li class="s3" data-t="live.m.3">Le Dr Kalala, à 150 m, arrive en premier. Aline sait qui vient et à quelle distance.</li>
-          </ol>
+          <ol class="walk"><li class="s1"><button type="button" data-go="1"><span class="n">1</span><span data-t="live.m.1">Le père d’Aline fait un malaise. Elle choisit « On cherche un médecin » et décrit la situation.</span></button></li><li class="s2"><button type="button" data-go="2"><span class="n">2</span><span data-t="live.m.2">Les médecins, infirmiers et secouristes inscrits autour d’elle sont prévenus.</span></button></li><li class="s3"><button type="button" data-go="3"><span class="n">3</span><span data-t="live.m.3">Le Dr Kalala, à 150 m, arrive en premier. Aline sait qui vient et à quelle distance.</span></button></li></ol>
         </div>
 
-        <div class="scene" id="route" data-steps="3" hidden>
+        <div class="scene demo" id="route" data-steps="3" hidden>
           <div class="duo">
             <figure class="phone"><div class="screen">
               <div class="bar"><b>CITADEL</b><span>07:48</span></div>
@@ -153,25 +147,47 @@
               <div class="ui s2 s3"><div class="toast-mock">🚗 <b data-t="live.r.b.title">Embouteillage signalé</b><span data-t="live.r.b.text">Rond-point Ngaba bouché · passez par l’avenue de l’Université</span></div><div class="road-map"><i class="road"></i><i class="road v"></i><i class="jam"></i></div></div>
             </div><figcaption data-t="live.r.b.cap">Grâce, qui part au travail</figcaption></figure>
           </div>
-          <ol class="captions" aria-live="polite">
-            <li class="s1" data-t="live.r.1">Patrick est bloqué au rond-point Ngaba. Il le signale en deux touches.</li>
-            <li class="s2" data-t="live.r.2">Les habitants de la ville sont prévenus tout de suite, avec le chemin conseillé.</li>
-            <li class="s3" data-t="live.r.3">Sur la carte, la route bouchée reste en rouge pendant trois heures. Grâce passe ailleurs.</li>
-          </ol>
+          <ol class="walk"><li class="s1"><button type="button" data-go="1"><span class="n">1</span><span data-t="live.r.1">Patrick est bloqué au rond-point Ngaba. Il le signale en deux touches.</span></button></li><li class="s2"><button type="button" data-go="2"><span class="n">2</span><span data-t="live.r.2">Les habitants de la ville sont prévenus tout de suite, avec le chemin conseillé.</span></button></li><li class="s3"><button type="button" data-go="3"><span class="n">3</span><span data-t="live.r.3">Sur la carte, la route bouchée reste en rouge pendant trois heures. Grâce passe ailleurs.</span></button></li></ol>
         </div>
       </div>
     </section>
 
     <section class="band pro" id="societes">
-      <div class="wrap pro-grid">
-        <div>
-          <p class="eyebrow" data-t="pro.eyebrow">Maisons de sécurité</p>
-          <h2 data-t="pro.title">Sociétés de gardiennage : vos agents ne sont plus jamais seuls.</h2>
-          <p class="intro" data-t="pro.intro">Sociétés de gardiennage : équipez vos agents de CITADEL. Un toucher sur SOS, et votre bureau voit l’alerte sur la carte de la ville, en même temps que les habitants autour de l’agent.</p>
+      <div class="wrap">
+        <p class="eyebrow" data-t="pro.eyebrow">Maisons de sécurité</p>
+        <h2 data-t="pro.title">Sociétés de gardiennage : vos agents ne sont plus jamais seuls.</h2>
+        <p class="intro" data-t="pro.intro">Sociétés de gardiennage : équipez vos agents de CITADEL. Un toucher sur SOS, et votre bureau voit l’alerte sur la carte de la ville, en même temps que les habitants autour de l’agent.</p>
+        <div class="scene demo flip" id="bureau" data-steps="5">
+          <div class="desk">
+            <figure class="tablet"><div class="screen">
+              <div class="bar"><b>🛡️ Gardiennage Katanga</b><span data-t="pro.t.city">Lubumbashi · en direct</span></div>
+              <div class="city-map">
+                <svg viewBox="0 0 400 240" aria-hidden="true"><path class="river" d="M-10 190 C80 160 140 210 220 180 S350 150 410 170"/><g class="streets"><path d="M0 60H400M0 120H400M60 0V240M150 0V240M250 0V240M340 0V240M0 20L400 230"/></g><text x="16" y="230">Lubumbashi</text></svg>
+                <i class="dot green" style="left:8%;top:52%"><b class="tip">Jules M. · <span data-t="pro.t.on">en service</span></b></i>
+                <i class="dot green" style="left:40%;top:72%"><b class="tip">Didier K. · <span data-t="pro.t.on">en service</span></b></i>
+                <i class="dot green" style="left:78%;top:22%"><b class="tip">Ruth B. · <span data-t="pro.t.on">en service</span></b></i>
+                <i class="dot green" style="left:86%;top:70%"><b class="tip">Arsène T. · <span data-t="pro.t.on">en service</span></b></i>
+                <i class="dot green agent s1"><b class="tip">Patrick K. · <span data-t="pro.t.on">en service</span></b></i><i class="dot red pulse agent s2 s3 s4 s5"><svg class="cursor c3 s3" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 11-7 1-4 7z"/></svg></i>
+                <div class="sos-banner s2"><b data-t="pro.t.sos">🆘 SOS · Patrick K.</b></div>
+                <div class="sos-card s3 s4 s5"><b><span>Patrick K.</span> · <em data-t="pro.t.danger">en danger</em></b><span data-t="pro.t.where">Kampemba, avenue Kasaï · à l’instant</span><span class="btn-mock coral s3" data-t="pro.t.go2">J’arrive, j’interviens</span><span class="btn-mock green s4 s5" data-t="pro.t.sent">✓ Équipe envoyée</span><svg class="cursor c4 s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 11-7 1-4 7z"/></svg></div>
+              </div>
+              <div class="kpi-row"><span><b>5</b> <i data-t="pro.t.k1">agents en service</i></span><span class="s1"><b>0</b> <i data-t="pro.t.k2">SOS</i></span><span class="s2 s3 s4 s5 hot"><b>1</b> <i data-t="pro.t.k2">SOS</i></span></div>
+            </div><figcaption data-t="pro.t.cap">Le bureau, sur une tablette</figcaption></figure>
+            <figure class="phone small-phone"><div class="screen">
+              <div class="bar"><b>CITADEL</b><span>22:10</span></div>
+              <div class="ui s1"><p class="duty">🟢 <span data-t="pro.p.duty">En service</span></p><div class="ball">SOS</div></div>
+              <div class="ui s2"><p class="duty">🟢 <span data-t="pro.p.duty">En service</span></p><div class="ball press">SOS<i class="tap"></i></div><p class="small" data-t="pro.p.sent">Alerte envoyée au bureau et aux habitants autour</p></div>
+              <div class="ui s3"><div class="mine-alert">🔴 <span data-t="pro.p.live">SOS en cours</span></div><p class="small" data-t="pro.p.wait">Le bureau a reçu votre alerte…</p></div>
+              <div class="ui s4 s5"><div class="mine-alert">🔴 <span data-t="pro.p.live">SOS en cours</span></div><div class="coming office">✓ <b data-t="pro.p.office2">Le bureau arrive</b></div><div class="coming">🟢 <b>Jules</b> <span data-t="pro.p.neighbour">habitant · arrive · 60 m</span></div></div>
+            </div><figcaption data-t="pro.p.cap">Patrick, agent</figcaption></figure>
+          </div>
+          <ol class="walk"><li class="s1"><button type="button" data-go="1"><span class="n">1</span><span data-t="pro.w.1">Au bureau, la carte de Lubumbashi montre vos agents en service : un point vert par agent.</span></button></li><li class="s2"><button type="button" data-go="2"><span class="n">2</span><span data-t="pro.w.2">Patrick, agent à Kampemba, touche SOS. Son point devient rouge et l’alerte s’affiche en grand au bureau.</span></button></li><li class="s3"><button type="button" data-go="3"><span class="n">3</span><span data-t="pro.w.3">Vous passez la souris sur le point rouge : « Patrick K. · en danger », avec l’endroit exact.</span></button></li><li class="s4"><button type="button" data-go="4"><span class="n">4</span><span data-t="pro.w.4">Vous cliquez sur « J’arrive, j’interviens » : votre équipe part.</span></button></li><li class="s5"><button type="button" data-go="5"><span class="n">5</span><span data-t="pro.w.5">Sur son téléphone, Patrick voit tout de suite « Le bureau arrive », avec les habitants qui viennent aussi.</span></button></li></ol>
+        </div>
+        <div class="pro-more">
           <ul class="ticks">
             <li data-t="pro.1">Un gros bouton SOS, sans rien à choisir, sur le téléphone de chaque agent.</li>
             <li data-t="pro.2">La carte de votre ville au bureau : un point vert par agent en service, un point rouge au SOS.</li>
-            <li data-t="pro.3">Vous répondez « On arrive » : l’agent le voit sur son téléphone.</li>
+            <li data-t="pro.3b">Vous répondez « J’arrive, j’interviens » : l’agent le voit sur son téléphone.</li>
             <li data-t="pro.8">Vous créez les comptes de vos agents : ils reçoivent leur numéro et leur mot de passe.</li>
             <li data-t="pro.7">Chaque agent épingle son poste : s’il s’en éloigne de plus de 500 m, le bureau est prévenu.</li>
             <li data-t="pro.4">Communiqués, discussion de la société et messages privés avec chaque agent.</li>
@@ -180,31 +196,6 @@
           </ul>
           <a class="btn btn-coral" href="https://erickluboya.com/#contact" target="_blank" rel="noopener" data-t="pro.cta">Équiper ma société</a>
         </div>
-        <div class="scene" id="bureau" data-steps="3">
-          <div class="desk">
-            <figure class="tablet"><div class="screen">
-              <div class="bar"><b>🛡️ Gardiennage Katanga</b><span data-t="pro.t.city">Lubumbashi · en direct</span></div>
-              <div class="city-map">
-                <svg viewBox="0 0 400 240" aria-hidden="true"><path class="river" d="M-10 190 C80 160 140 210 220 180 S350 150 410 170"/><g class="streets"><path d="M0 60H400M0 120H400M60 0V240M150 0V240M250 0V240M340 0V240M0 20L400 230"/></g><text x="16" y="230">Lubumbashi</text></svg>
-                <i class="dot green" style="left:18%;top:30%"></i><i class="dot green" style="left:40%;top:62%"></i><i class="dot green" style="left:72%;top:22%"></i><i class="dot green" style="left:84%;top:70%"></i>
-                <i class="dot green agent s1"></i><i class="dot red pulse agent s2 s3"></i>
-                <div class="sos-card s2 s3"><b data-t="pro.t.sos">🆘 SOS · Patrick K.</b><span data-t="pro.t.where">Kampemba, avenue Kasaï · à l’instant</span><span class="btn-mock coral s2" data-t="pro.t.go">On arrive</span><span class="btn-mock green s3" data-t="pro.t.sent">✓ Équipe envoyée</span></div>
-              </div>
-              <div class="kpi-row"><span><b>5</b> <i data-t="pro.t.k1">agents en service</i></span><span class="s1"><b>0</b> <i data-t="pro.t.k2">SOS</i></span><span class="s2 s3 hot"><b>1</b> <i data-t="pro.t.k2">SOS</i></span></div>
-            </div><figcaption data-t="pro.t.cap">Le bureau, sur une tablette</figcaption></figure>
-            <figure class="phone small-phone"><div class="screen">
-              <div class="bar"><b>CITADEL</b><span>22:10</span></div>
-              <div class="ui s1"><p class="duty">🟢 <span data-t="pro.p.duty">En service</span></p><div class="ball">SOS</div></div>
-              <div class="ui s2"><p class="duty">🟢 <span data-t="pro.p.duty">En service</span></p><div class="ball press">SOS</div><p class="small" data-t="pro.p.sent">Alerte envoyée au bureau et aux habitants autour</p></div>
-              <div class="ui s3"><div class="mine-alert">🔴 <span data-t="pro.p.live">SOS en cours</span></div><div class="coming office">✓ <b data-t="pro.p.office">Bureau : on arrive</b></div><div class="coming">🟢 <b>Jules</b> <span data-t="pro.p.neighbour">habitant · arrive · 60 m</span></div></div>
-            </div><figcaption data-t="pro.p.cap">Patrick, agent</figcaption></figure>
-          </div>
-          <ol class="captions" aria-live="polite">
-            <li class="s1" data-t="pro.c1">Au bureau, la carte de Lubumbashi montre les agents en service.</li>
-            <li class="s2" data-t="pro.c2">Patrick touche SOS : un point rouge s’allume au bureau, et les habitants autour de lui sont prévenus.</li>
-            <li class="s3" data-t="pro.c3">Le bureau répond « On arrive » : Patrick le voit tout de suite, avec les voisins qui viennent aussi.</li>
-          </ol>
-        </div>
       </div>
     </section>
 
@@ -212,19 +203,13 @@
       <div class="wrap">
         <p class="eyebrow" data-t="tem.eyebrow">Témoignages</p>
         <h2 data-t="tem.title">Ils racontent.</h2>
-        <p class="intro" id="tem-intro" data-t="tem.intro">Les témoignages écrits dans l’application paraissent ici tout seuls. En attendant les premiers, voici des exemples de ce que CITADEL permet.</p>
-        <div class="tem-grid" id="tem-grid">
-          <article class="tem example"><p data-t="tem.e1">Des kuluna ont encerclé ma boutique vers 20 h. J’ai touché SOS : trois voisins de mon groupe sont arrivés en quelques minutes et ils sont partis.</p><footer><span class="ini" style="--h:330">P</span><span><b>Pierrot</b> Lubumbashi</span><em data-t="tem.ex">Exemple</em></footer></article>
-          <article class="tem example"><p data-t="tem.e2">Ma mère a fait un malaise pendant la nuit. Une infirmière qui habite deux rues plus loin a reçu l’alerte et elle est venue tout de suite.</p><footer><span class="ini" style="--h:270">N</span><span><b>Nadine</b> Kinshasa</span><em data-t="tem.ex">Exemple</em></footer></article>
-          <article class="tem example"><p data-t="tem.e3">Je travaille loin de la maison. Je vois sur la carte que mes enfants sont bien rentrés de l’école. Je suis plus tranquille.</p><footer><span class="ini" style="--h:10">J</span><span><b>Josué</b> Kinshasa</span><em data-t="tem.ex">Exemple</em></footer></article>
-          <article class="tem example"><p data-t="tem.e4">Chaque matin, je regarde la carte avant de partir. J’évite le rond-point bouché et j’arrive à l’heure.</p><footer><span class="ini" style="--h:200">G</span><span><b>Grâce</b> Lubumbashi</span><em data-t="tem.ex">Exemple</em></footer></article>
-          <article class="tem example"><p data-t="tem.e5">Notre groupe de quartier compte quarante voisins. On se connaît enfin, et les voleurs savent que la rue veille.</p><footer><span class="ini" style="--h:150">F</span><span><b>Fiston</b> Kinshasa</span><em data-t="tem.ex">Exemple</em></footer></article>
-          <article class="tem example"><p data-t="tem.e6">Je suis agent de gardiennage. La nuit où j’ai été attaqué, le bureau et deux habitants sont arrivés avant que ça tourne mal.</p><footer><span class="ini" style="--h:30">D</span><span><b>Dieudonné</b> Lubumbashi</span><em data-t="tem.ex">Exemple</em></footer></article>
-        </div>
+        <p class="intro" id="tem-intro" data-t="tem.intro2">Écrits par les habitants dans l’application.</p>
+        <div class="tem-grid" id="tem-grid"></div>
+        <p class="tem-empty" id="tem-empty" data-t="tem.empty">Racontez votre histoire dans l’application : elle paraîtra ici.</p>
       </div>
     </section>
 
-    <section class="band" id="avantages">
+    <section class="band photo" id="avantages" style="--img:url(img/quartier.webp)">
       <div class="wrap">
         <h2 data-t="feat.title">Tout ce qu’il faut pour la sécurité de votre quartier.</h2>
         <div class="features">
@@ -247,17 +232,29 @@
         <h2 data-t="cities.title">Kinshasa et Lubumbashi, deux villes pilotes.</h2>
         <p class="intro" data-t="cities.intro">À l'inscription, on choisit sa ville, sa commune puis son quartier de résidence. Une alerte, elle, indique toujours l'endroit où l'on se trouve.</p>
         <div class="cities">
-          <div class="city"><strong>Kinshasa</strong><span class="muted" data-t="cities.kin">24 communes</span>
-            <ul><li>Bandalungwa</li><li>Barumbu</li><li>Bumbu</li><li>Gombe</li><li>Kalamu</li><li>Kasa-Vubu</li><li>Kimbanseke</li><li>Kinshasa</li><li>Kintambo</li><li>Kisenso</li><li>Lemba</li><li>Limete</li><li>Lingwala</li><li>Makala</li><li>Maluku</li><li>Masina</li><li>Matete</li><li>Mont Ngafula</li><li>N'djili</li><li>Ngaba</li><li>Ngaliema</li><li>Ngiri-Ngiri</li><li>Nsele</li><li>Selembao</li></ul>
-          </div>
-          <div class="city"><strong>Lubumbashi</strong><span class="muted" data-t="cities.lub">Haut-Katanga, 7 communes</span>
-            <ul><li>Annexe</li><li>Kamalondo</li><li>Kampemba</li><li>Katuba</li><li>Kenya</li><li>Lubumbashi</li><li>Rwashi</li></ul>
-          </div>
+          <article class="city">
+            <div class="city-pic"><img src="img/kinshasa.webp" alt="Boulevard du centre de Kinshasa, capitale de la RDC" width="1200" height="797" loading="lazy"></div>
+            <div class="city-body">
+              <span class="pilot" data-t="cities.badge">Ville pilote</span>
+              <strong>Kinshasa</strong>
+              <span class="count"><b>24</b> <span data-t="cities.kin2">communes couvertes</span></span>
+              <ul><li>Bandalungwa</li><li>Barumbu</li><li>Bumbu</li><li>Gombe</li><li>Kalamu</li><li>Kasa-Vubu</li><li>Kimbanseke</li><li>Kinshasa</li><li>Kintambo</li><li>Kisenso</li><li>Lemba</li><li>Limete</li><li>Lingwala</li><li>Makala</li><li>Maluku</li><li>Masina</li><li>Matete</li><li>Mont Ngafula</li><li>N'djili</li><li>Ngaba</li><li>Ngaliema</li><li>Ngiri-Ngiri</li><li>Nsele</li><li>Selembao</li></ul>
+            </div>
+          </article>
+          <article class="city">
+            <div class="city-pic"><img src="img/lubumbashi.webp" alt="Immeuble moderne et drapeau de la RDC à Lubumbashi" width="1200" height="800" loading="lazy"></div>
+            <div class="city-body">
+              <span class="pilot" data-t="cities.badge">Ville pilote</span>
+              <strong>Lubumbashi</strong>
+              <span class="count"><b>7</b> <span data-t="cities.lub2">communes couvertes · Haut-Katanga</span></span>
+              <ul><li>Annexe</li><li>Kamalondo</li><li>Kampemba</li><li>Katuba</li><li>Kenya</li><li>Lubumbashi</li><li>Rwashi</li></ul>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="band">
+    <section class="band photo parallax" style="--img:url(img/nuit.webp)">
       <div class="wrap promise">
         <div>
           <h2 data-t="trust.title">Indépendante, pour 1 $ par mois.</h2>
@@ -288,8 +285,12 @@
     <section class="cta" id="installer">
       <div class="wrap">
         <h2 data-t="cta.title">Faites de votre quartier une citadelle.</h2>
-        <p data-t="cta.p">Téléchargez l'application Android, installez-la, puis invitez vos voisins.</p>
-        <a class="btn btn-coral" id="apk" href="https://github.com/Dosmuntes/citadel-site/releases/latest" data-t="cta.btn">Télécharger pour Android</a>
+        <p data-t="cta.p2">Sur Android et sur iPhone. Installez-la, puis invitez vos voisins.</p>
+        <div class="stores">
+          <a class="store" id="apk" href="https://github.com/Dosmuntes/citadel-site/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0z" fill="currentColor" stroke="none"/><path d="M7 9.5 5.5 7M17 9.5l1.5-2.5"/><circle cx="8.5" cy="14.5" r="1" fill="var(--coral)" stroke="none"/><circle cx="15.5" cy="14.5" r="1" fill="var(--coral)" stroke="none"/></svg><span><small data-t="cta.for">Télécharger pour</small><b>Android</b></span></a>
+          <a class="store" id="ios" href="#installer" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12.6c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.6.8-3.3.8s-1.7-.8-2.9-.8C7.5 7.7 6 8.6 5.2 10c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.8 2.3s1.6-.7 2.9-.7 1.7.7 2.9.7 1.9-1.1 2.7-2.2c.8-1.2 1.2-2.4 1.2-2.5 0 0-2.3-.9-2.4-4.1zM14.3 6c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.6.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/></svg><span><small data-t="cta.for">Télécharger pour</small><b>iPhone</b></span><em data-t="cta.soon">Bientôt</em></a>
+        </div>
+        <p class="install-t" data-t="cta.android">Installer sur Android</p>
         <ol class="install">
           <li data-t="cta.s1">Touchez « Télécharger pour Android », puis le fichier CITADEL.</li>
           <li data-t="cta.s2">Si le téléphone le demande, autorisez l'installation depuis le navigateur.</li>
@@ -302,14 +303,8 @@
   <footer class="foot">
     <div class="wrap foot-grid">
       <div class="foot-brand"><img src="logo.svg" alt="Logo de CITADEL, application d’alerte SOS" width="40" height="40"><div><strong>CITADEL</strong><span data-t="foot.1">CITADEL, l’application d’alerte SOS entre voisins.</span></div></div>
-      <span class="foot-place" data-t="foot.2">Kinshasa et Lubumbashi, République démocratique du Congo</span>
-      <a class="signature" href="https://erickluboya.com" target="_blank" rel="noopener">
-        <span class="sig-label" data-t="foot.by">Conçu et réalisé par</span>
-        <span class="sig-name">Erick Luboya</span>
-        <span class="sig-arrow" aria-hidden="true">↗</span>
-      </a>
     </div>
-    <div class="wrap foot-legal"><span>© 2026 CITADEL</span><a href="https://erickluboya.com" target="_blank" rel="noopener">erickluboya.com</a></div>
+    <div class="wrap foot-legal"><span>© 2026 CITADEL</span><a class="made" href="https://erickluboya.com" target="_blank" rel="noopener"><span data-t="foot.by">Conçu et réalisé par</span> Erick Luboya</a></div>
   </footer>
 
   <script src="config.js"></script>
@@ -337,6 +332,9 @@
         const a = (r.assets || []).find((x) => /\.apk$/.test(x.name));
         if (a) document.getElementById('apk').href = a.browser_download_url;
       }).catch(() => {});
+      const ios = (window.CITADEL || {}).ios, el = document.getElementById('ios');
+      if (ios) { el.href = ios; el.removeAttribute('aria-disabled'); el.querySelector('em').remove(); }
+      else el.addEventListener('click', (e) => e.preventDefault());
     })();
 
     // Plan du quartier : rues et voisins placés une fois pour toutes (graine fixe).

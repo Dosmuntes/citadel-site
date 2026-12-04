@@ -2,20 +2,29 @@
 (function () {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Chaque scène passe par ses étapes (data-step = 1, 2, 3…) et recommence ; sans animation, on montre la fin.
+  // Chaque scène passe par ses étapes (data-step = 1, 2, 3…) et recommence ; un clic sur une étape y va.
+  // Sans animation, on montre la dernière étape et on avance seulement au clic.
+  const DUR = 3800;
   const timers = new Map();
-  function play(scene) {
+  function play(scene, from) {
     const n = Number(scene.dataset.steps) || 3;
     clearInterval(timers.get(scene));
-    let step = still ? n : 1;
+    let step = from || (still ? n : 1);
     scene.dataset.step = step;
-    if (still) return;
+    scene.style.setProperty('--dur', DUR + 'ms');
+    if (still) { scene.classList.add('paused'); return; }
     timers.set(scene, setInterval(() => {
       step = step >= n ? 1 : step + 1;
       scene.dataset.step = step;
-    }, 3200));
+    }, DUR));
   }
-  document.querySelectorAll('.scene').forEach((s) => { if (!s.hidden) play(s); });
+  document.querySelectorAll('.scene').forEach((s) => {
+    if (!s.hidden) play(s);
+    s.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-go]');
+      if (b) play(s, Number(b.dataset.go));
+    });
+  });
 
   // Onglets des scènes de quartier.
   const tabs = [...document.querySelectorAll('.tabs [data-scene]')];
@@ -29,7 +38,7 @@
     });
   }));
 
-  // Témoignages réels (prénom, ville, texte, photo) : ils remplacent les exemples dès qu'il y en a.
+  // Témoignages réels (prénom, ville, texte, photo), écrits dans l'application. Aucun exemple inventé.
   const cfg = window.CITADEL;
   if (!cfg || !cfg.url) return;
   fetch(cfg.url + '/rest/v1/rpc/public_testimonies', {
@@ -39,10 +48,7 @@
   }).then((r) => (r.ok ? r.json() : [])).then((list) => {
     if (!Array.isArray(list) || !list.length) return;
     const grid = document.getElementById('tem-grid');
-    const examples = [...grid.querySelectorAll('.example')];
-    // Les vrais d'abord ; les exemples complètent jusqu'à six, puis disparaissent.
-    examples.slice(0, Math.min(examples.length, list.length)).reverse().forEach((e) => e.remove());
-    if (list.length >= examples.length) document.getElementById('tem-intro').hidden = true;
+    document.getElementById('tem-empty').hidden = true;
     list.forEach((t, i) => {
       const a = document.createElement('article');
       a.className = 'tem';
@@ -74,7 +80,7 @@
         f.append(l);
       }
       a.append(p, f);
-      grid.insertBefore(a, grid.querySelector('.example'));
+      grid.append(a);
     });
   }).catch(() => {});
 })();
