@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion : CITADEL</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1A0F2E">
+  <link rel="icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <main class="login-page">
+    <form class="panel" id="form" novalidate>
+      <img class="logo" src="logo.svg" alt="CITADEL">
+      <h1>Connexion</h1>
+      <p>Avec le numéro et le mot de passe de votre compte CITADEL.</p>
+      <div class="alert" id="msg" role="alert" hidden></div>
+      <div class="field">
+        <label for="phone">Numéro de téléphone</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="081 234 5678" required>
+        <span class="err" id="phone-err"></span>
+      </div>
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <span class="err" id="pass-err"></span>
+      </div>
+      <button class="btn btn-coral" id="go" type="submit">Se connecter</button>
+      <a class="back" href="./">Retour à l'accueil</a>
+    </form>
+  </main>
+  <script type="module">
+    import { db, isAdmin, normalizePhone, phoneToEmail } from './db.js';
+    const $ = (id) => document.getElementById(id);
+    const show = (text) => { $('msg').textContent = text; $('msg').hidden = !text; };
+
+    async function route() {
+      if (await isAdmin()) return location.replace('tableau.html');
+      await db.auth.signOut();
+      show("Ce compte n'a pas accès au tableau de bord : il est réservé au super administrateur. Utilisez l'application sur votre téléphone.");
+    }
+    db.auth.getSession().then(({ data }) => data.session && route());
+
+    $('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      show('');
+      const p = normalizePhone($('phone').value);
+      const pass = $('password').value;
+      $('phone-err').textContent = p ? '' : 'Numéro congolais attendu, par exemple 081 234 5678.';
+      $('pass-err').textContent = pass.length >= 6 ? '' : 'Au moins 6 caractères.';
+      if (!p || pass.length < 6) return;
+      $('go').disabled = true;
+      $('go').textContent = 'Connexion…';
+      const { error } = await db.auth.signInWithPassword({ email: phoneToEmail(p), password: pass });
+      $('go').disabled = false;
+      $('go').textContent = 'Se connecter';
+      if (error) return show(/invalid/i.test(error.message) ? 'Numéro ou mot de passe incorrect.' : 'Connexion impossible pour le moment. Vérifiez votre connexion internet et réessayez.');
+      route();
+    });
+  </script>
+</body>
+</html>

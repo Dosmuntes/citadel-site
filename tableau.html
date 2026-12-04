@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tableau de bord : CITADEL</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1A0F2E">
+  <link rel="icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="logo.svg" alt="">CITADEL</a>
+      <nav aria-label="Compte"><button class="btn btn-ghost" id="logout" type="button">Se déconnecter</button></nav>
+    </div>
+  </header>
+
+  <main class="wrap dash" id="app" aria-busy="true">
+    <div class="denied" id="denied" hidden>
+      <h1>Accès réservé</h1>
+      <p>Le tableau de bord est réservé au super administrateur. Les autres comptes utilisent l'application sur leur téléphone.</p>
+      <a class="btn btn-ghost" href="./">Retour à l'accueil</a>
+    </div>
+
+    <div id="board" hidden>
+      <div class="dash-head">
+        <div>
+          <h1>Tableau de bord</h1>
+          <p id="sub">Mis à jour en direct.</p>
+        </div>
+        <div class="filters">
+          <div class="seg" role="group" aria-label="Ville" id="cities"></div>
+          <div class="seg" role="group" aria-label="Période" id="periods"></div>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><b id="k-users">0</b><span>Inscrits</span></div>
+        <div class="kpi"><b id="k-today">0</b><span>Nouveaux aujourd'hui</span></div>
+        <div class="kpi coral"><b id="k-alerts">0</b><span id="k-alerts-label">Alertes</span></div>
+      </div>
+
+      <div class="grid2">
+        <section class="box">
+          <h2>Par commune</h2>
+          <p class="sub">Touchez une commune pour voir ses inscrits.</p>
+          <div class="legend"><span><i style="background:var(--cream)"></i>Inscrits</span><span><i style="background:var(--coral)"></i>Alertes</span></div>
+          <div class="rows" id="rows"></div>
+        </section>
+        <div style="display:grid;gap:12px;align-content:start;min-width:0">
+          <section class="box ia"><h2>Résumé de l'IA</h2><div id="ia"></div></section>
+          <section class="box"><h2>Nature des alertes</h2><div class="kinds" id="kinds"></div></section>
+          <section class="box"><h2>Nouveaux inscrits</h2><ul class="feed" id="feed"></ul></section>
+        </div>
+      </div>
+
+      <section class="box" style="margin-top:12px">
+        <div class="users-head">
+          <h2 id="users-title">Inscrits</h2>
+          <input class="search" id="q" type="search" placeholder="Chercher un nom ou un numéro" aria-label="Chercher un nom ou un numéro">
+        </div>
+        <table>
+          <thead><tr><th>Nom</th><th>Commune</th><th class="hide-sm">Téléphone</th><th class="hide-sm">Secours</th><th>Inscrit</th></tr></thead>
+          <tbody id="users"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { db } from './db.js';
+    const $ = (id) => document.getElementById(id);
+    const DAY = 86400000;
+    const KINDS = { sos: 'SOS', agression: 'Agression', vol: 'Vol', malaise: 'Malaise', medecin: 'On cherche un médecin', incendie: 'Incendie', accident: 'Accident', autre: 'Autre danger' };
+    const SKILLS = { medecin: 'Médecin', infirmier: 'Infirmier·ère', secouriste: 'Secouriste', pompier: 'Pompier', policier: 'Policier' };
+    const S = { users: [], alerts: [], communes: [], city: '', days: 30, commune: null, q: '', fresh: new Set() };
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const count = (xs) => xs.reduce((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {});
+    const top = (m) => Object.entries(m).sort((a, b) => b[1] - a[1])[0];
+    const cityOf = (c) => S.communes.find((x) => x.name === c)?.city ?? null;
+    const phone = (p) => (p ? `+${p.slice(0, 3)} ${p.slice(3, 6)} ${p.slice(6, 9)} ${p.slice(9)}` : '');
+    const ago = (iso) => {
+      const s = Math.max(0, (Date.now() - new Date(iso)) / 1000);
+      if (s < 60) return "à l'instant";
+      if (s < 3600) return `il y a ${Math.floor(s / 60)} min`;
+      if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`;
+      return `il y a ${Math.floor(s / 86400)} j`;
+    };
+    const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+
+    function toast(text) {
+      $('toast').textContent = text;
+      $('toast').classList.add('on');
+      clearTimeout(toast.t);
+      toast.t = setTimeout(() => $('toast').classList.remove('on'), 6000);
+    }
+
+    async function load() {
+      const [u, a, c] = await Promise.all([
+        db.rpc('admin_users'),
+        db.from('alerts').select('id, kind, commune, created_at').gt('created_at', new Date(Date.now() - 60 * DAY).toISOString()).order('created_at', { ascending: false }).limit(5000),
+        db.from('communes').select('name, city').order('name'),
+      ]);
+      if (u.error) return false;
+      S.users = u.data; S.alerts = a.data ?? []; S.communes = c.data ?? [];
+      render();
+      return true;
+    }
+
+    /** Résumé en phrases simples, calculé ici à partir des chiffres : aucune donnée ne part ailleurs. */
+    function summary(users, alerts, communes) {
+      const out = [];
+      const today = users.filter((u) => Date.now() - new Date(u.created_at) < DAY).length;
+      const byC = count(users.map((u) => u.commune));
+      const t = top(byC);
+      out.push(`${plural(users.length, 'inscrit', 'inscrits')}, dont ${today} aujourd'hui.` + (t ? ` La commune la plus inscrite est ${t[0]} (${t[1]}).` : ''));
+      if (!S.city && users.length) {
+        const byCity = count(users.map((u) => u.city ?? cityOf(u.commune) ?? '?'));
+        out.push(['Kinshasa', 'Lubumbashi'].map((v) => `${v} : ${plural(byCity[v] ?? 0, 'inscrit', 'inscrits')}`).join(', ') + '.');
+      }
+      const empty = communes.filter((c) => !byC[c]);
+      if (empty.length) out.push(`${plural(empty.length, 'commune n’a', 'communes n’ont')} encore aucun inscrit : ${empty.slice(0, 6).join(', ')}${empty.length > 6 ? '…' : ''}.`);
+      const since = Date.now() - S.days * DAY;
+      const recent = alerts.filter((a) => new Date(a.created_at) > since);
+      const before = alerts.filter((a) => { const x = +new Date(a.created_at); return x <= since && x > since - S.days * DAY; });
+      if (!recent.length) { out.push(`Aucune alerte ces ${S.days} derniers jours.`); return out; }
+      const [worst, wn] = top(count(recent.map((a) => a.commune ?? 'commune inconnue')));
+      const [k] = top(count(recent.filter((a) => (a.commune ?? 'commune inconnue') === worst).map((a) => a.kind)));
+      out.push(`${plural(recent.length, 'alerte', 'alertes')} en ${S.days} jours. La commune la plus touchée est ${worst} (${wn}), surtout pour « ${KINDS[k] ?? KINDS.autre} ».`);
+      if (before.length) {
+        const pct = Math.round(((recent.length - before.length) / before.length) * 100);
+        out.push(pct >= 0 ? `Hausse de ${pct} % par rapport à la période d'avant.` : `Baisse de ${-pct} % par rapport à la période d'avant.`);
+      }
+      const [h] = top(count(recent.map((a) => String(Math.floor(new Date(a.created_at).getHours() / 3) * 3))));
+      out.push(`Heures les plus à risque : de ${h} h à ${+h + 3} h.`);
+      return out;
+    }
+
+    function seg(el, items, current, set) {
+      el.innerHTML = items.map(([v, label]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(v) === String(current)}">${esc(label)}</button>`).join('');
+      el.onclick = (e) => { const b = e.target.closest('button'); if (b) set(b.dataset.v); };
+    }
+
+    function avatar(u) {
+      if (u.avatar_url && /^https:\/\//.test(u.avatar_url)) return `<img class="avatar" src="${esc(u.avatar_url)}" alt="">`;
+      const ini = u.full_name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+      return `<span class="avatar" aria-hidden="true">${esc(ini || '?')}</span>`;
+    }
+
+    function render() {
+      const users = S.city ? S.users.filter((u) => (u.city ?? cityOf(u.commune)) === S.city) : S.users;
+      const alerts = S.city ? S.alerts.filter((a) => a.commune && cityOf(a.commune) === S.city) : S.alerts;
+      const communes = S.communes.filter((c) => !S.city || c.city === S.city).map((c) => c.name);
+      const recent = alerts.filter((a) => new Date(a.created_at) > Date.now() - S.days * DAY);
+
+      seg($('cities'), [['', 'Toutes les villes'], ['Kinshasa', 'Kinshasa'], ['Lubumbashi', 'Lubumbashi']], S.city, (v) => { S.city = v; S.commune = null; render(); });
+      seg($('periods'), [[7, '7 jours'], [30, '30 jours']], S.days, (v) => { S.days = +v; render(); });
+      $('sub').textContent = `${S.city || 'Kinshasa et Lubumbashi'}. Mis à jour en direct.`;
+
+      $('k-users').textContent = users.length;
+      $('k-today').textContent = users.filter((u) => Date.now() - new Date(u.created_at) < DAY).length;
+      $('k-alerts').textContent = recent.length;
+      $('k-alerts-label').textContent = `Alertes sur ${S.days} jours`;
+
+      $('ia').innerHTML = summary(users, alerts, communes).map((p) => `<p>${esc(p)}</p>`).join('');
+
+      const uBy = count(users.map((u) => u.commune));
+      const aBy = count(recent.map((a) => a.commune ?? ''));
+      const maxU = Math.max(1, ...Object.values(uBy)), maxA = Math.max(1, ...Object.values(aBy));
+      const shown = communes.filter((c) => S.city || uBy[c] || aBy[c]).sort((x, y) => (uBy[y] ?? 0) + (aBy[y] ?? 0) - (uBy[x] ?? 0) - (aBy[x] ?? 0) || x.localeCompare(y, 'fr'));
+      $('rows').innerHTML = shown.length ? shown.map((c) => {
+        const u = uBy[c] ?? 0, a = aBy[c] ?? 0;
+        return `<button class="row" type="button" data-c="${esc(c)}" aria-pressed="${S.commune === c}">
+          <span class="name">${esc(c)}${S.city ? '' : `<small>${esc(cityOf(c))}</small>`}</span>
+          <span class="bars"><span style="width:${(u / maxU) * 100}%;background:var(--cream);${u ? 'min-width:4px' : ''}"></span><span style="width:${(a / maxA) * 100}%;background:var(--coral);${a ? 'min-width:4px' : ''}"></span></span>
+          <span class="n">${u}</span><span class="n" style="color:var(--coral)">${a}</span></button>`;
+      }).join('') : '<p class="empty">Aucun inscrit ni alerte pour le moment.</p>';
+      $('rows').onclick = (e) => { const b = e.target.closest('.row'); if (b) { S.commune = S.commune === b.dataset.c ? null : b.dataset.c; render(); } };
+
+      const kinds = Object.entries(count(recent.map((a) => a.kind))).sort((a, b) => b[1] - a[1]);
+      const maxK = Math.max(1, ...kinds.map((k) => k[1]));
+      $('kinds').innerHTML = kinds.length ? kinds.map(([k, n]) => `<div class="kind"><span>${esc(KINDS[k] ?? KINDS.autre)}</span><span class="n">${n}</span><span class="track"><span style="width:${(n / maxK) * 100}%"></span></span></div>`).join('') : `<p class="empty">Aucune alerte ces ${S.days} derniers jours.</p>`;
+
+      $('feed').innerHTML = users.slice(0, 6).map((u) => `<li class="${S.fresh.has(u.id) ? 'fresh' : ''}">${avatar(u)}<span class="who">${esc(u.full_name)}<small>${esc(u.commune)}, ${esc(u.city ?? cityOf(u.commune) ?? '')}</small></span><time datetime="${esc(u.created_at)}">${ago(u.created_at)}</time></li>`).join('') || '<li class="empty">Personne pour le moment.</li>';
+      S.fresh.clear();
+
+      const q = S.q.toLowerCase();
+      const list = users.filter((u) => (!S.commune || u.commune === S.commune) && (!q || `${u.full_name} ${u.phone ?? ''}`.toLowerCase().includes(q)));
+      $('users-title').textContent = S.commune ? `Inscrits de ${S.commune}` : 'Inscrits';
+      $('users').innerHTML = list.slice(0, 300).map((u) => `<tr><td>${esc(u.full_name)}</td><td>${esc(u.commune)}</td><td class="num hide-sm">${esc(phone(u.phone))}</td><td class="hide-sm">${esc(SKILLS[u.skill] ?? '')}</td><td class="num">${ago(u.created_at)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Aucun inscrit.</td></tr>';
+    }
+
+    $('q').addEventListener('input', (e) => { S.q = e.target.value; render(); });
+    $('logout').addEventListener('click', async () => { await db.auth.signOut(); location.replace('connexion.html'); });
+
+    const { data } = await db.auth.getSession();
+    if (!data.session) location.replace('connexion.html');
+    else if (!(await load())) { $('denied').hidden = false; $('logout').hidden = false; }
+    else {
+      $('board').hidden = false;
+      db.channel('tableau')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'profiles' }, (m) => {
+          S.fresh.add(m.new.id);
+          toast(`Nouvel inscrit : ${m.new.full_name} (${m.new.commune})`);
+          load();
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'alerts' }, () => load())
+        .subscribe();
+      setInterval(render, 60000); // « il y a … » reste juste
+    }
+    $('app').setAttribute('aria-busy', 'false');
+  </script>
+</body>
+</html>

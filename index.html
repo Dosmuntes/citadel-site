@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CITADEL : vos voisins veillent sur vous</title>
+  <meta name="description" content="CITADEL est une application gratuite d'alerte entre citoyens à Kinshasa et Lubumbashi. Touchez SOS : les personnes à moins de 100 mètres, votre quartier et votre famille sont prévenus.">
+  <meta name="theme-color" content="#1A0F2E">
+  <link rel="icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="logo.svg" alt="">CITADEL</a>
+      <nav aria-label="Menu principal">
+        <a class="hide-sm" href="#fonctionnement">Fonctionnement</a>
+        <a class="hide-sm" href="#avantages">Avantages</a>
+        <a class="hide-sm" href="#villes">Villes</a>
+        <a class="btn btn-ghost" href="connexion.html">Connexion</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <h1>Un cri, et vos voisins arrivent.</h1>
+          <p class="lead">CITADEL est une application d'alerte entre citoyens. Touchez SOS : toutes les personnes inscrites à moins de 100 mètres, votre groupe de quartier et votre famille sont prévenus en quelques secondes, avec votre position.</p>
+          <div class="actions">
+            <a class="btn btn-coral" href="#installer">Obtenir l'application</a>
+            <a class="btn btn-ghost" href="#fonctionnement">Voir comment ça marche</a>
+          </div>
+          <p class="where">Gratuit. Projet pilote à Kinshasa et à Lubumbashi.</p>
+        </div>
+        <svg class="radar" viewBox="0 0 400 400" role="img" aria-label="Une alerte au centre : les voisins à moins de 100 mètres la reçoivent.">
+          <g id="streets"></g>
+          <circle class="ring" cx="200" cy="200" r="110"></circle>
+          <g id="neighbours"></g>
+          <circle class="pulse" cx="200" cy="200" r="10"></circle>
+          <circle class="me" cx="200" cy="200" r="10"></circle>
+          <text class="tag coral" x="218" y="196">Alerte</text>
+          <text class="tag" x="236" y="106">100 m</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="band" id="fonctionnement">
+      <div class="wrap">
+        <h2>Trois gestes, quelques secondes.</h2>
+        <p class="intro">Quand on se fait agresser, quand un proche fait un malaise ou qu'un feu se déclare, les secours sont souvent loin. Les voisins, eux, sont là.</p>
+        <ol class="steps">
+          <li><span class="num">1</span><h3>Touchez SOS</h3><p>Ou dites « Au secours ». Vous avez cinq secondes pour annuler, puis l'alerte part toute seule.</p></li>
+          <li><span class="num">2</span><h3>Les plus proches sont prévenus</h3><p>Les inscrits à moins de 100 m, votre groupe de quartier et vos proches reçoivent l'alerte et voient où vous êtes.</p></li>
+          <li><span class="num">3</span><h3>Ils répondent « J'arrive »</h3><p>Vous voyez qui vient vous aider et à quelle distance. Une discussion s'ouvre avec eux.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band" id="avantages">
+      <div class="wrap">
+        <h2>Tout ce qu'il faut pour veiller les uns sur les autres.</h2>
+        <div class="features">
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg><div><h3>Alerte à 100 mètres</h3><p>Ceux qui sont tout près la reçoivent, avec votre position qui se met à jour.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div><h3>À la voix</h3><p>Dites « on m'agresse » ou « il y a le feu » : l'application comprend et prépare la bonne alerte.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-5h4v5"/></svg><div><h3>Famille</h3><p>Vos proches sont prévenus où qu'ils soient et peuvent voir votre position, si vous le décidez.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5"/></svg><div><h3>Groupe de quartier</h3><p>Le chef de quartier crée le groupe, les habitants le rejoignent avec un code. Une alerte prévient tout le groupe.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3M17 21V3M12 6v2M12 11v2M12 16v2"/></svg><div><h3>Embouteillages</h3><p>Signalez une route bouchée, évitez celles que les autres ont signalées dans les trois dernières heures.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><div><h3>Messagerie</h3><p>Une discussion par commune, par groupe de quartier et par alerte.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg><div><h3>Secours qualifiés</h3><p>Médecins, infirmiers et secouristes peuvent se signaler : quand quelqu'un cherche un médecin, ils sont reconnus.</p></div></div>
+          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><div><h3>Six langues</h3><p>Français, lingala, swahili, tshiluba, kikongo et anglais.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="villes">
+      <div class="wrap">
+        <h2>Deux villes pilotes.</h2>
+        <p class="intro">À l'inscription, on choisit sa ville puis sa commune. L'application peut aussi la trouver toute seule à partir de votre position.</p>
+        <div class="cities">
+          <div class="city"><strong>Kinshasa</strong><span class="muted">24 communes</span>
+            <ul><li>Bandalungwa</li><li>Barumbu</li><li>Bumbu</li><li>Gombe</li><li>Kalamu</li><li>Kasa-Vubu</li><li>Kimbanseke</li><li>Kinshasa</li><li>Kintambo</li><li>Kisenso</li><li>Lemba</li><li>Limete</li><li>Lingwala</li><li>Makala</li><li>Maluku</li><li>Masina</li><li>Matete</li><li>Mont Ngafula</li><li>N'djili</li><li>Ngaba</li><li>Ngaliema</li><li>Ngiri-Ngiri</li><li>Nsele</li><li>Selembao</li></ul>
+          </div>
+          <div class="city"><strong>Lubumbashi</strong><span class="muted">Haut-Katanga, 7 communes</span>
+            <ul><li>Annexe</li><li>Kamalondo</li><li>Kampemba</li><li>Katuba</li><li>Kenya</li><li>Lubumbashi</li><li>Rwashi</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap promise">
+        <div>
+          <h2>Indépendante et gratuite.</h2>
+          <p class="intro">CITADEL appartient à ceux qui l'utilisent. Elle ne remplace pas les secours : les numéros 112, 126 et 164 sont toujours à un geste dans l'application.</p>
+        </div>
+        <ul>
+          <li><strong>Pas d'e-mail.</strong> Un numéro de téléphone et un mot de passe suffisent.</li>
+          <li><strong>Votre numéro reste privé.</strong> Seuls vous et l'administrateur le voient.</li>
+          <li><strong>Votre position vous appartient.</strong> Elle n'est montrée qu'avec une alerte, ou à votre famille si vous l'activez.</li>
+          <li><strong>Aucune publicité, aucun abonnement.</strong></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="cta" id="installer">
+      <div class="wrap">
+        <h2>Veillons les uns sur les autres.</h2>
+        <p>Pendant le projet pilote, l'application Android est remise directement par l'équipe CITADEL à Kinshasa et à Lubumbashi.</p>
+        <a class="btn btn-ghost" href="connexion.html">Connexion</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap"><span>CITADEL, l'alerte entre citoyens.</span><span>Kinshasa et Lubumbashi, République démocratique du Congo</span></div>
+  </footer>
+
+  <script>
+    // Plan du quartier : rues et voisins placés une fois pour toutes (graine fixe).
+    (function () {
+      const ns = 'http://www.w3.org/2000/svg';
+      const streets = document.getElementById('streets');
+      for (let i = 1; i < 8; i++) {
+        for (const [x1, y1, x2, y2] of [[0, i * 50 + (i % 2) * 8, 400, i * 50 - (i % 3) * 6], [i * 50 - (i % 2) * 7, 0, i * 50 + (i % 3) * 5, 400]]) {
+          const l = document.createElementNS(ns, 'line');
+          Object.entries({ x1, y1, x2, y2, class: 'street' }).forEach(([k, v]) => l.setAttribute(k, v));
+          streets.appendChild(l);
+        }
+      }
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      const g = document.getElementById('neighbours');
+      let k = 0;
+      for (let i = 0; i < 46; i++) {
+        const x = 20 + rnd() * 360, y = 20 + rnd() * 360;
+        const d = Math.hypot(x - 200, y - 200);
+        if (d < 26) continue;
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 5);
+        c.setAttribute('class', d < 110 ? 'n in' : 'n');
+        if (d < 110) c.style.animationDelay = (1.2 + d / 140 + (k++) * 0.05).toFixed(2) + 's';
+        g.appendChild(c);
+      }
+    })();
+  </script>
+</body>
+</html>
