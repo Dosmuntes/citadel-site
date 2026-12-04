@@ -12,6 +12,25 @@
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=8">
   <script src="config.js"></script>
+  <style>
+    .heat { border-collapse: separate; border-spacing: 2px; width: 100%; table-layout: fixed; }
+    .heat th { font: 600 11px Sora, sans-serif; color: var(--muted); text-align: center; padding: 2px 0; }
+    .heat th.d { text-align: left; width: 74px; }
+    .heat td { height: 26px; border-radius: 3px; text-align: center; font: 700 11px Sora, sans-serif; color: #1A0F2E; background: rgba(244, 215, 212, .06); }
+    .report h3 { margin: 18px 0 6px; font-size: 16px; }
+    .report .big { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .report .big div { border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px; }
+    .report .big b { display: block; font-size: 26px; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12px; font-weight: 700; }
+    .tag.bad { background: rgba(255, 107, 107, .18); color: var(--coral); } .tag.good { background: rgba(95, 211, 162, .16); color: #5FD3A2; }
+    /* Impression du rapport mensuel : noir sur blanc, sans menus. */
+    @media print {
+      .top, .side, #filters, .no-print, .dash-head { display: none !important; }
+      body, .box, .report .big div { background: #fff !important; color: #000 !important; box-shadow: none !important; border-color: #bbb !important; }
+      .box *, .report * { color: #000 !important; }
+      .shell { display: block !important; }
+    }
+  </style>
 </head>
 <body>
   <header class="top">
@@ -33,6 +52,8 @@
         <button type="button" data-tab="situation"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Situation</span></button>
         <button type="button" data-tab="incidents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Incidents</span><span class="count" id="c-live" hidden></span></button>
         <button type="button" data-tab="forecast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9Z"/></svg><span>Prévisions de l’IA</span></button>
+        <button type="button" data-tab="hours"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Heures dangereuses</span></button>
+        <button type="button" data-tab="monthly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Rapport du mois</span></button>
         <button type="button" data-tab="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Utilisateurs</span></button>
         <button type="button" data-tab="houses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><span>Sociétés de sécurité</span></button>
         <button type="button" data-tab="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Messages</span><span class="count" id="c-msg" hidden></span></button>
@@ -104,6 +125,21 @@
           <button class="btn btn-ghost" id="recompute" type="button">Recalculer maintenant</button>
         </section>
 
+        <section class="box" data-panel="hours">
+          <h2 id="hours-title">Quand les incidents arrivent</h2>
+          <p class="sub" style="margin:0 0 10px">Chaque case compte les incidents d'un jour de la semaine à une heure donnée (heure locale). Plus la case est rouge, plus l'heure est dangereuse. Les fausses alertes ne comptent pas.</p>
+          <div id="heat"></div>
+          <p id="heat-top" style="margin:12px 0 0"></p>
+        </section>
+
+        <section class="box report" data-panel="monthly">
+          <p class="no-print" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px">
+            <label class="pick">Mois <input type="month" id="m-month"></label>
+            <button class="btn btn-coral" type="button" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
+          </p>
+          <div id="monthly"></div>
+        </section>
+
         <div class="grid2" data-panel="users">
           <section class="box">
             <div class="users-head">
@@ -111,7 +147,7 @@
               <input class="search" id="q" type="search" placeholder="Chercher un nom ou un numéro" aria-label="Chercher un nom ou un numéro">
             </div>
             <table>
-              <thead><tr><th>Nom</th><th>Quartier, commune</th><th class="hide-sm">Téléphone</th><th>Inscrit le</th></tr></thead>
+              <thead><tr><th>Nom</th><th>Quartier, commune</th><th class="hide-sm">Téléphone</th><th>Inscrit le</th><th>Alertes</th></tr></thead>
               <tbody id="users"></tbody>
             </table>
           </section>
@@ -163,7 +199,7 @@
     import { dmRoom, mountChat } from './chat.js';
     const $ = (id) => document.getElementById(id);
     const DAY = 86400000, OFFSET = 3600000; // les jours sont comptés à l'heure de Kinshasa (UTC+1)
-    const KINDS = { sos: 'SOS', kuluna: 'Kuluna', agression: 'Agression', vol: 'Vol', carjacking: 'Carjacking', malaise: 'Malaise', medecin: 'On cherche un médecin', incendie: 'Incendie', accident: 'Accident', autre: 'Autre danger' };
+    const KINDS = { sos: 'SOS', kuluna: 'Kuluna', agression: 'Agression', vol: 'Vol', carjacking: 'Carjacking', malaise: 'Malaise', medecin: 'On cherche un médecin', incendie: 'Incendie', accident: 'Accident', trajet: 'Trajet non terminé', autre: 'Autre danger' };
     const PROVINCES = [['', 'Toutes les provinces'], ['Kinshasa', 'Kinshasa'], ['Lubumbashi', 'Haut-Katanga (Lubumbashi)']];
     const SLOTS = ['dans la nuit', 'matin', 'après-midi', 'soir'];
     // Rubriques, et les filtres qui servent à chacune.
@@ -171,6 +207,8 @@
       situation: { title: 'Situation', f: ['place', 'dates'] },
       incidents: { title: 'Incidents', f: ['place', 'kind', 'dates'] },
       forecast: { title: 'Prévisions de l’IA', f: ['place'] },
+      hours: { title: 'Heures dangereuses', f: ['place', 'dates'] },
+      monthly: { title: 'Rapport du mois', f: [] },
       users: { title: 'Utilisateurs', f: ['place', 'dates'] },
       houses: { title: 'Sociétés de sécurité', f: [] },
       messages: { title: 'Messages', f: [] },
@@ -310,7 +348,7 @@
       const base = S.only === 'live' ? live : S.only === 'today' ? placed.filter((a) => isToday(a.created_at)) : period;
       const list = base.filter((a) => !S.kind || a.kind === S.kind);
       $('inc-title').textContent = `${plural(list.length, 'incident', 'incidents')}${S.only === 'live' ? ' en cours' : S.only === 'today' ? " aujourd'hui" : ''}`;
-      $('inc').innerHTML = list.slice(0, S.shown).map((a) => `<tr data-id="${a.id}" tabindex="0" ${S.sel === a.id ? 'aria-selected="true"' : ''}><td class="num">${dateFr(a.created_at)}</td><td>${esc(KINDS[a.kind] ?? KINDS.autre)}</td><td>${esc([a.quartier, a.commune].filter(Boolean).join(', ') || 'Hors des villes pilotes')}</td><td class="hide-sm">${a.status === 'active' ? '<span class="live-dot">En cours</span>' : '<span class="muted">Terminé</span>'}</td></tr>`).join('')
+      $('inc').innerHTML = list.slice(0, S.shown).map((a) => `<tr data-id="${a.id}" tabindex="0" ${S.sel === a.id ? 'aria-selected="true"' : ''}><td class="num">${dateFr(a.created_at)}</td><td>${esc(KINDS[a.kind] ?? KINDS.autre)}${a.doubtful ? ' <span class="tag bad">Fausse alerte</span>' : ''}</td><td>${esc([a.quartier, a.commune].filter(Boolean).join(', ') || 'Hors des villes pilotes')}</td><td class="hide-sm">${a.status === 'active' ? '<span class="live-dot">En cours</span>' : '<span class="muted">Terminé</span>'}</td></tr>`).join('')
         || '<tr><td colspan="4" class="empty">Aucun incident ne correspond à ces filtres.</td></tr>';
       $('more').hidden = list.length <= S.shown;
       drawDetail();
@@ -324,13 +362,67 @@
       const found = users.filter((u) => !q || `${u.full_name} ${u.phone ?? ''}`.toLowerCase().includes(q));
       const fresh = users.filter((u) => inPeriod(u.created_at)).length;
       $('users-title').textContent = `${plural(users.length, 'utilisateur', 'utilisateurs')}, dont ${fresh} ${fresh > 1 ? 'inscrits' : 'inscrit'} ${periodName()}`;
-      $('users').innerHTML = found.slice(0, 300).map((u) => `<tr><td>${esc(u.full_name)}</td><td>${esc([u.quartier, u.commune].filter(Boolean).join(', '))}</td><td class="num hide-sm">${esc(phone(u.phone))}</td><td class="num">${dateFr(u.created_at, false)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">Aucun utilisateur.</td></tr>';
+      $('users').innerHTML = found.slice(0, 300).map((u) => `<tr><td>${esc(u.full_name)}</td><td>${esc([u.quartier, u.commune].filter(Boolean).join(', '))}</td><td class="num hide-sm">${esc(phone(u.phone))}</td><td class="num">${dateFr(u.created_at, false)}</td><td>${u.suspended ? `<span class="tag bad">Suspendu : ${u.false_alerts} fausses alertes</span> <button class="btn btn-ghost" type="button" data-unsuspend="${u.id}">Réactiver</button>` : u.false_alerts ? `${plural(u.false_alerts, 'fausse alerte', 'fausses alertes')}` : u.trusted ? '<span class="tag good">Voisin fiable</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Aucun utilisateur.</td></tr>';
       const uBy = count(users.map((u) => (S.commune ? u.quartier?.trim() || 'Quartier non précisé' : u.commune)));
       $('ucount-title').textContent = S.commune ? `Par quartier de ${S.commune}` : 'Par commune';
       $('ucount').innerHTML = Object.entries(uBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => bar(k, v, users.length, S.commune ? 'tabindex="-1"' : `data-uc="${esc(k)}"`)).join('') || '<p class="empty">Aucun utilisateur.</p>';
 
       renderHouses(); renderRatings();
+      if (S.tab === 'hours') renderHours();
+      if (S.tab === 'monthly') renderMonthly();
     }
+
+    // ---------- Heures dangereuses ----------
+    const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    async function renderHours() {
+      const { data } = await db.rpc('danger_hours', { c: S.commune || null, d1: S.from || null, d2: S.to || null });
+      const rows = data ?? [];
+      const grid = Array.from({ length: 7 }, () => Array(24).fill(0));
+      rows.forEach((r) => { grid[r.dow - 1][r.hour] = r.n; });
+      const max = Math.max(1, ...rows.map((r) => r.n));
+      $('hours-title').textContent = `Quand les incidents arrivent ${S.commune ? 'à ' + S.commune : 'dans toutes les communes'}`;
+      $('heat').innerHTML = `<table class="heat" aria-label="Incidents par jour et par heure"><thead><tr><th class="d"></th>${Array.from({ length: 24 }, (_, h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${
+        grid.map((line, d) => `<tr><th class="d">${DAYS[d]}</th>${line.map((n, h) => `<td title="${DAYS[d]} ${h} h : ${plural(n, 'incident', 'incidents')}" style="${n ? `background:rgba(255,107,107,${(0.25 + 0.75 * n / max).toFixed(2)})` : ''}">${n || ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      const best = [...rows].sort((a, b) => b.n - a.n).slice(0, 3);
+      $('heat-top').textContent = best.length ? 'Les moments les plus dangereux : ' + best.map((r) => `${DAYS[r.dow - 1].toLowerCase()} vers ${r.hour} h (${r.n})`).join(', ') + '.' : 'Aucun incident sur cette période.';
+    }
+
+    // ---------- Rapport du mois ----------
+    const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    async function renderMonthly() {
+      if (!$('m-month').value) $('m-month').value = localDay().slice(0, 7);
+      const ym = $('m-month').value;
+      const { data: r } = await db.rpc('monthly_report', { m: ym + '-01' });
+      if (!r) return ($('monthly').innerHTML = '<p class="empty">Rapport indisponible. Réessayez.</p>');
+      const diff = r.total - r.previous;
+      const trend = !r.previous ? '' : diff === 0 ? ' (autant que le mois d’avant)' : ` (${diff > 0 ? '+' : ''}${Math.round(diff / r.previous * 100)} % par rapport au mois d’avant)`;
+      const wait = r.first_response_s == null ? 'aucune réponse' : r.first_response_s < 90 ? `${r.first_response_s} secondes` : `${Math.round(r.first_response_s / 60)} minutes`;
+      const up = r.communes.filter((c) => c.n > c.prev).slice(0, 5);
+      $('monthly').innerHTML = `
+        <h2 style="margin:0">CITADEL · rapport de ${MONTHS[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}</h2>
+        <p class="muted">Kinshasa et Lubumbashi · établi le ${dayFr(localDay())}</p>
+        <div class="big">
+          <div><b>${r.total}</b>incidents signalés${esc(trend)}</div>
+          <div><b>${r.helped}</b>incidents où un voisin ou un agent est venu</div>
+          <div><b>${esc(wait)}</b>avant la première réponse « J’arrive », en moyenne</div>
+          <div><b>${r.doubtful}</b>fausses alertes</div>
+          <div><b>${r.users}</b>inscrits, dont ${r.new_users} ce mois</div>
+          <div><b>${r.companies}</b>sociétés de sécurité, ${r.agents} agents, ${r.clients} clients</div>
+        </div>
+        <h3>Incidents par commune</h3>
+        ${r.communes.filter((c) => c.n).length ? `<table><thead><tr><th>Commune</th><th>Ville</th><th>Ce mois</th><th>Mois d’avant</th></tr></thead><tbody>${r.communes.filter((c) => c.n || c.prev).map((c) => `<tr><td>${esc(c.commune)}</td><td>${esc(c.city ?? '')}</td><td class="num">${c.n}</td><td class="num">${c.prev}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">Aucun incident ce mois.</p>'}
+        <h3>Communes en hausse</h3>
+        <p>${up.length ? up.map((c) => `${esc(c.commune)} (${c.prev} → ${c.n})`).join(', ') + '.' : 'Aucune commune en hausse ce mois.'}</p>
+        <h3>Incidents par nature</h3>
+        <p>${r.kinds.length ? r.kinds.map((k) => `${esc(KINDS[k.kind] ?? KINDS.autre)} : ${k.n}`).join(' · ') : 'Aucun incident ce mois.'}</p>`;
+    }
+    $('m-month').addEventListener('change', renderMonthly);
+    $('users').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-unsuspend]'); if (!b) return;
+      b.disabled = true;
+      await db.rpc('set_suspended', { u: b.dataset.unsuspend, s: false });
+      await loadAll(); render();
+    });
 
     /** Résumé en phrases simples, calculé ici à partir des chiffres : aucune donnée ne part ailleurs. */
     function summary(period) {

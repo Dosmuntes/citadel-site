@@ -49,6 +49,8 @@
       <nav class="side" id="side" aria-label="Rubriques de la société">
           <button type="button" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg><span>Carte en direct</span></button>
           <button type="button" data-tab="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Agents</span></button>
+          <button type="button" data-tab="clients"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Clients</span></button>
+          <button type="button" data-tab="rounds"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7M14 20h3"/></svg><span>Rondes</span></button>
           <button type="button" data-tab="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Incidents</span></button>
           <button type="button" data-tab="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Messages</span><span class="count" id="c-msg" hidden></span></button>
           <button type="button" data-tab="notices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg><span>Communiqués</span></button>
@@ -82,23 +84,59 @@
             <button class="btn btn-coral" type="submit">Ajouter l'agent</button>
           </form>
         </div>
+<div class="box" data-panel="clients">
+          <h2>Clients protégés</h2>
+          <p class="sub" style="margin:0 0 6px">Le SOS d'un client arrive ici en grand, et chez tous vos agents en service. Le client doit avoir un compte CITADEL avec ce numéro.</p>
+          <div id="clients"></div>
+          <form class="form" id="c-add" novalidate>
+            <strong>Ajouter un client</strong>
+            <input id="c-name" placeholder="Nom du client" aria-label="Nom du client" autocomplete="off">
+            <input id="c-phone" type="tel" placeholder="Numéro, ex. 081 234 5678" aria-label="Numéro du client" autocomplete="off">
+            <input id="c-address" placeholder="Adresse, ex. 12 avenue Lumumba, Gombe" aria-label="Adresse du client" autocomplete="off" maxlength="120">
+            <p class="msg" id="c-msg" role="status"></p>
+            <button class="btn btn-coral" type="submit">Ajouter le client</button>
+          </form>
+        </div>
+<div class="pane" data-panel="rounds">
+          <section class="box">
+            <h2>Points de ronde</h2>
+            <p class="sub" style="margin:0 0 6px">Créez un point, imprimez son QR code et collez-le sur le site. L'agent le scanne dans l'application à chaque passage.</p>
+            <div id="points"></div>
+            <form class="form" id="p-add" novalidate>
+              <input id="p-name" placeholder="Nom du point, ex. Entrée principale, Banque X" aria-label="Nom du point de ronde" autocomplete="off" maxlength="80">
+              <p class="msg" id="p-msg" role="status"></p>
+              <button class="btn btn-coral" type="submit">Créer le point</button>
+            </form>
+          </section>
+          <section class="box">
+            <h2>Derniers passages</h2>
+            <table>
+              <thead><tr><th>Date et heure</th><th>Agent</th><th>Point</th></tr></thead>
+              <tbody id="scans"></tbody>
+            </table>
+          </section>
+        </div>
 <div class="pane" data-panel="reports">
           <form class="filters box" onsubmit="return false">
             <span class="pick"><label for="f-from">Du</label> <input type="date" id="f-from"> <label for="f-to">au</label> <input type="date" id="f-to"></span>
           </form>
           <div class="grid2">
             <section class="box">
-              <h2 id="total">SOS de vos agents</h2>
+              <h2 id="total">SOS de vos agents et clients</h2>
               <table>
-                <thead><tr><th>Date et heure</th><th>Agent</th><th>Lieu</th><th class="hide-sm">État</th></tr></thead>
+                <thead><tr><th>Date et heure</th><th>Qui</th><th>Lieu</th><th class="hide-sm">État</th></tr></thead>
                 <tbody id="inc"></tbody>
               </table>
             </section>
             <section class="box">
-              <h2>Où vos agents sont le plus en danger</h2>
+              <h2>Lieux les plus touchés</h2>
               <div class="kinds" id="places"></div>
             </section>
           </div>
+          <section class="box">
+            <h2>Rapports d'intervention</h2>
+            <div id="interventions"></div>
+          </section>
         </div>
 <section data-panel="messages">
           <p class="sub" style="margin:0 0 10px">La discussion de toute la société, chaque agent en privé, et CITADEL (super administrateur).</p>
@@ -121,7 +159,7 @@
     <p class="pop-tag"><span class="live-dot">SOS en cours</span></p>
     <h2 id="pop-who">SOS</h2>
     <p id="pop-where" class="muted"></p>
-    <p>Votre agent a besoin d'aide. Prévenez l'équipe la plus proche ; il voit dans l'application quand vous répondez « J’arrive, j’interviens ».</p>
+    <p>Cette personne a besoin d'aide. Prévenez l'équipe la plus proche ; elle voit dans l'application quand vous répondez « J’arrive, j’interviens ».</p>
     <div class="pop-actions">
       <button class="btn btn-coral" type="button" id="pop-see">Voir sur la carte</button>
       <button class="btn btn-ghost" type="button" onclick="this.closest('dialog').close()">Fermer</button>
@@ -142,7 +180,7 @@
     const dayStart = (ymd) => Date.parse(ymd + 'T00:00:00Z') - OFFSET;
     const p2 = (n) => String(n).padStart(2, '0');
     const dateFr = (iso) => { const d = new Date(new Date(iso).getTime() + OFFSET); return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
-    let company, map, layer, alerts = [], names = {}, from = localDay(Date.now() - 29 * DAY), to = localDay();
+    let company, map, layer, alerts = [], reports = [], points = [], names = {}, from = localDay(Date.now() - 29 * DAY), to = localDay();
     const seen = new Set(); // SOS déjà montrés en grand
 
     $('logout').onclick = async () => { await db.auth.signOut(); location.replace('./'); };
@@ -168,7 +206,7 @@
     $('f-from').onchange = setDates; $('f-to').onchange = setDates;
 
     function show(tab) {
-      if (!['map', 'agents', 'reports', 'messages', 'notices'].includes(tab)) tab = 'map';
+      if (!['map', 'agents', 'clients', 'rounds', 'reports', 'messages', 'notices'].includes(tab)) tab = 'map';
       document.querySelectorAll('[data-panel]').forEach((el) => { el.hidden = el.dataset.panel !== tab; });
       document.querySelectorAll('#side button').forEach((b) => (b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
       history.replaceState(null, '', '#' + tab);
@@ -179,7 +217,7 @@
 
     /** Un SOS d'agent s'affiche en grand, avec un son, où que soit l'administrateur dans le tableau de bord. */
     function alarm(x) {
-      $('pop-who').textContent = `SOS de ${names[x.user_id] || 'votre agent'}`;
+      $('pop-who').textContent = `SOS de ${names[x.user_id] || 'votre agent'}${x.client_company_id === company.id ? ' (client)' : ''}`;
       $('pop-where').textContent = `${[x.quartier, x.commune].filter(Boolean).join(', ') || 'Position sur la carte'} · ${ago(x.created_at)}`;
       $('pop-see').onclick = () => { $('pop').close(); show('map'); map.setView([x.lat, x.lng], 16); };
       if (!$('pop').open) $('pop').showModal();
@@ -191,14 +229,27 @@
 
     async function load() {
       const since = new Date(Math.min(dayStart(from), Date.now() - DAY)).toISOString();
-      const [a, al, n] = await Promise.all([
+      const [a, al, n, cl, cp, sc, iv] = await Promise.all([
         db.rpc('company_agents_live', { c: company.id }),
-        db.from('alerts').select('*').eq('company_id', company.id).gt('created_at', since).order('created_at', { ascending: false }).limit(2000),
+        db.from('alerts').select('*').or(`company_id.eq.${company.id},client_company_id.eq.${company.id}`).gt('created_at', since).order('created_at', { ascending: false }).limit(2000),
         db.from('company_notices').select('id,body,created_at').eq('company_id', company.id).order('created_at', { ascending: false }).limit(20),
+        db.from('company_clients').select('phone,full_name,address').eq('company_id', company.id).order('full_name'),
+        db.from('checkpoints').select('id,name').eq('company_id', company.id).order('name'),
+        db.from('checkpoint_scans').select('id,checkpoint_id,user_id,at').order('at', { ascending: false }).limit(200),
+        db.from('interventions').select('*').eq('company_id', company.id).gt('created_at', since).order('created_at', { ascending: false }).limit(200),
       ]);
       const agents = a.data || [];
       alerts = al.data || [];
+      reports = iv.data || [];
       for (const x of agents) if (x.user_id) names[x.user_id] = x.full_name;
+      // Noms des clients qui ont lancé un SOS (les agents sont déjà connus).
+      const unknown = [...new Set(alerts.map((x) => x.user_id).filter((id) => !names[id]))];
+      if (unknown.length) (await db.from('profiles').select('id,full_name').in('id', unknown)).data?.forEach((x) => { names[x.id] = x.full_name; });
+      points = cp.data || [];
+      $('clients').innerHTML = (cl.data || []).length ? cl.data.map((x) => `<div class="agent"><div><b>${esc(x.full_name)}</b><small>${esc(['+' + x.phone, x.address].filter(Boolean).join(' · '))}</small></div><button class="x" data-client="${x.phone}" aria-label="Retirer ${esc(x.full_name)}">✕</button></div>`).join('') : '<p class="empty">Aucun client. Ajoutez le premier ci-dessous.</p>';
+      $('points').innerHTML = points.length ? points.map((x) => `<div class="agent"><div><b>${esc(x.name)}</b></div><span><button class="btn btn-ghost" type="button" data-qr="${x.id}">Imprimer le QR code</button> <button class="x" data-point="${x.id}" aria-label="Supprimer ${esc(x.name)}">✕</button></span></div>`).join('') : '<p class="empty">Aucun point de ronde. Créez le premier ci-dessous.</p>';
+      const pname = Object.fromEntries(points.map((x) => [x.id, x.name]));
+      $('scans').innerHTML = (sc.data || []).map((x) => `<tr><td class="num">${dateFr(x.at)}</td><td>${esc(names[x.user_id] || '…')}</td><td>${esc(pname[x.checkpoint_id] || '…')}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">Aucun passage enregistré.</td></tr>';
       const now = Date.now();
       const active = agents.filter((x) => x.on_duty && x.lat != null && now - new Date(x.at) < 15 * 60000);
       const sos = alerts.filter((x) => x.status === 'active' && now - new Date(x.created_at) < 6 * 3600000);
@@ -207,11 +258,11 @@
       const pin = (lat, lng, cls, label, size) => L.marker([lat, lng], { icon: L.divIcon({ className: '', html: `<div class="pin ${cls}" style="width:${size}px;height:${size}px"></div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }) })
         .bindTooltip(label, { direction: 'top', permanent: cls === 'red' }).addTo(layer);
       active.forEach((x) => pin(x.lat, x.lng, x.away ? 'amber' : 'green', (x.away ? '⚠️ ' : '') + x.full_name, 16));
-      sos.forEach((x) => pin(x.lat, x.lng, 'red', 'SOS · ' + (names[x.user_id] || ''), 24));
+      sos.forEach((x) => pin(x.lat, x.lng, 'red', 'SOS · ' + (names[x.user_id] || '') + (x.client_company_id === company.id ? ' (client)' : ''), 24));
       const fresh = sos.find((x) => !seen.has(x.id));
       sos.forEach((x) => seen.add(x.id));
       if (fresh) alarm(fresh);
-      $('sos-list').innerHTML = sos.map((x) => `<div class="sosline"><b>🆘 SOS · ${esc(names[x.user_id] || '')}</b><br><small>${esc([x.quartier, x.commune].filter(Boolean).join(', '))} · ${ago(x.created_at)}. Répondez « J’arrive, j’interviens » dans l'application.</small></div>`).join('')
+      $('sos-list').innerHTML = sos.map((x) => `<div class="sosline"><b>🆘 SOS · ${esc(names[x.user_id] || '')}${x.client_company_id === company.id ? ' (client)' : ''}</b><br><small>${esc([x.quartier, x.commune].filter(Boolean).join(', '))} · ${ago(x.created_at)}. Répondez « J’arrive, j’interviens » dans l'application.</small></div>`).join('')
         + active.filter((x) => x.away).map((x) => `<div class="awayline"><b>⚠️ ${esc(x.full_name)} a quitté son poste</b><br><small>${esc(x.workplace || '')} · position vue ${ago(x.at)}</small></div>`).join('');
       $('agents').innerHTML = agents.length ? agents.map((x) => {
         const on = active.includes(x);
@@ -229,14 +280,59 @@
     }
     function report() {
       const list = alerts.filter((x) => { const t = new Date(x.created_at).getTime(); return t >= dayStart(from) && t < dayStart(to) + DAY; });
-      $('total').textContent = `${list.length} SOS de vos agents ${from === to ? 'le ' + from.split('-').reverse().join('/') : 'du ' + from.split('-').reverse().join('/') + ' au ' + to.split('-').reverse().join('/')}`;
-      $('inc').innerHTML = list.slice(0, 200).map((x) => `<tr><td class="num">${dateFr(x.created_at)}</td><td>${esc(names[x.user_id] || '…')}</td><td>${esc([x.quartier, x.commune].filter(Boolean).join(', ') || '?')}</td><td class="hide-sm">${x.status === 'active' ? '<span class="live-dot">En cours</span>' : '<span class="muted">Terminé</span>'}</td></tr>`).join('')
+      $('total').textContent = `${list.length} SOS de vos agents et clients ${from === to ? 'le ' + from.split('-').reverse().join('/') : 'du ' + from.split('-').reverse().join('/') + ' au ' + to.split('-').reverse().join('/')}`;
+      $('inc').innerHTML = list.slice(0, 200).map((x) => `<tr><td class="num">${dateFr(x.created_at)}</td><td>${esc(names[x.user_id] || '…')}${x.client_company_id === company.id ? ' <small class="muted">(client)</small>' : ''}</td><td>${esc([x.quartier, x.commune].filter(Boolean).join(', ') || '?')}</td><td class="hide-sm">${x.status === 'active' ? '<span class="live-dot">En cours</span>' : '<span class="muted">Terminé</span>'}</td></tr>`).join('')
         || '<tr><td colspan="4" class="empty">Aucun SOS sur cette période.</td></tr>';
+      interventions(new Set(list.map((x) => x.id)));
       const by = {};
       list.forEach((x) => { const k = [x.quartier, x.commune].filter(Boolean).join(', ') || '?'; by[k] = (by[k] || 0) + 1; });
       const rows = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 10);
       $('places').innerHTML = rows.length ? rows.map(([k, v]) => `<div class="kind"><span>${esc(k)}</span><span class="n">${v}</span><div class="track"><span style="width:${Math.round(v / list.length * 100)}%"></span></div></div>`).join('') : '<p class="empty">Aucun SOS sur la période.</p>';
     }
+
+    // Rapports d'intervention des agents sur la période ; la photo s'ouvre par un lien temporaire.
+    function interventions(ids) {
+      const rows = reports.filter((r) => ids.has(r.alert_id));
+      $('interventions').innerHTML = rows.length ? rows.map((r) => `<div class="note"><div><p><b>${esc(names[r.agent_id] || 'Agent')}</b> · ${dateFr(r.created_at)}</p><p><b>Constat :</b> ${esc(r.found)}</p><p><b>Action :</b> ${esc(r.done)}</p><p><b>Résultat :</b> ${esc(r.result)}</p>${r.photo_path ? `<p><button class="btn btn-ghost" type="button" data-photo="${esc(r.photo_path)}">Voir la photo</button></p>` : ''}</div></div>`).join('') : '<p class="empty">Aucun rapport sur cette période. L’agent l’écrit dans l’application, sur la fiche de l’alerte.</p>';
+    }
+    $('interventions').onclick = async (e) => {
+      const b = e.target.closest('[data-photo]'); if (!b) return;
+      const { data } = await db.storage.from('evidence').createSignedUrl(b.dataset.photo, 3600);
+      if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener');
+    };
+    $('clients').onclick = async (e) => {
+      const b = e.target.closest('[data-client]'); if (!b) return;
+      await db.from('company_clients').delete().eq('company_id', company.id).eq('phone', b.dataset.client);
+      load();
+    };
+    $('c-add').onsubmit = async (e) => {
+      e.preventDefault();
+      const name = $('c-name').value.trim(), phone = normalizePhone($('c-phone').value), address = $('c-address').value.trim();
+      if (name.length < 2) return ($('c-msg').textContent = 'Écrivez le nom du client.');
+      if (!phone) return ($('c-msg').textContent = 'Numéro congolais attendu, par exemple 081 234 5678.');
+      const { error } = await db.from('company_clients').insert({ company_id: company.id, phone, full_name: name, address: address || null });
+      $('c-msg').textContent = error ? (/duplicate|unique/i.test(error.message) ? "Ce numéro est déjà client d'une société." : 'Une erreur est survenue. Réessayez.') : 'Client ajouté.';
+      if (!error) { $('c-add').reset(); load(); }
+    };
+    $('p-add').onsubmit = async (e) => {
+      e.preventDefault();
+      const name = $('p-name').value.trim();
+      if (name.length < 2) return ($('p-msg').textContent = 'Écrivez le nom du point.');
+      const { error } = await db.from('checkpoints').insert({ company_id: company.id, name });
+      $('p-msg').textContent = error ? 'Une erreur est survenue. Réessayez.' : 'Point créé. Imprimez son QR code.';
+      if (!error) { $('p-add').reset(); load(); }
+    };
+    $('points').onclick = async (e) => {
+      const del = e.target.closest('[data-point]'), qr = e.target.closest('[data-qr]');
+      if (del) { await db.from('checkpoints').delete().eq('id', del.dataset.point); return load(); }
+      if (!qr) return;
+      const point = points.find((x) => x.id === qr.dataset.qr);
+      const { default: QRCode } = await import('https://esm.sh/qrcode@1.5.4');
+      const img = await QRCode.toDataURL('citadel:cp:' + point.id, { width: 600, margin: 2 });
+      const w = window.open('', '_blank');
+      w.document.write(`<title>${esc(point.name)}</title><body style="font-family:sans-serif;text-align:center;padding:40px"><h1 style="font-size:40px;margin:0">${esc(point.name)}</h1><p style="font-size:20px">${esc(company.name)} · point de ronde CITADEL</p><img src="${img}" style="width:420px;height:420px" alt="QR code"><p>Scannez ce code dans l'application CITADEL à chaque passage.</p></body>`);
+      w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+    };
 
     $('agents').onclick = async (e) => {
       const b = e.target.closest('[data-phone]'); if (!b) return;
@@ -280,7 +376,9 @@
     await load();
     setInterval(load, 30000);
     // Un SOS d'agent arrive tout de suite (la base n'envoie au bureau que ceux de sa société).
-    db.channel('societe').on('postgres_changes', { event: '*', schema: 'public', table: 'alerts' }, load).subscribe();
+    db.channel('societe').on('postgres_changes', { event: '*', schema: 'public', table: 'alerts' }, load)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'checkpoint_scans' }, load)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'interventions' }, load).subscribe();
   </script>
 </body>
 </html>
