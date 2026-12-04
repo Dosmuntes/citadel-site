@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script src="config.js"></script>
 </head>
 <body>
@@ -41,8 +41,10 @@
 
     async function route() {
       if (await isAdmin()) return location.replace('tableau.html');
+      const { data } = await db.rpc('my_company');
+      if ((data || []).some((c) => c.role === 'admin')) return location.replace('societe.html');
       await db.auth.signOut();
-      show("Ce compte n'a pas accès au tableau de bord : il est réservé au super administrateur. Utilisez l'application sur votre téléphone.");
+      show("Ce compte n'a pas de tableau de bord : il est réservé au super administrateur et aux administrateurs des maisons de sécurité. Utilisez l'application sur votre téléphone.");
     }
     db.auth.getSession().then(({ data }) => data.session && route());
 

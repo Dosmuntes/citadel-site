@@ -18,3 +18,17 @@ export async function isAdmin() {
   const { error } = await db.rpc('admin_users');
   return !error;
 }
+
+/** La société crée le compte de son agent (même règle que l'application) : mot de passe provisoire, ou null s'il avait déjà un compte. */
+export async function createAccount(phone, fullName, commune) {
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const password = Array.from(crypto.getRandomValues(new Uint32Array(8)), (n) => abc[n % abc.length]).join('');
+  const side = createClient(window.CITADEL.url, window.CITADEL.key, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'citadel-side' } });
+  const { error } = await side.auth.signUp({ email: phoneToEmail(phone), password, options: { data: { full_name: fullName, phone, commune, temp_password: true } } });
+  if (error) {
+    if (/already registered|already exists|duplicate/i.test(error.message)) return null;
+    throw error;
+  }
+  await side.auth.signOut();
+  return password;
+}
