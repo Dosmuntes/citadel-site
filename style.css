@@ -503,8 +503,19 @@ table.pickable tbody tr:focus-visible { outline: 2px solid var(--coral); outline
 @keyframes aim { from { transform: translate(60px, 40px); } to { transform: none; } }
 .scene[data-step="4"] .cursor.c4 { animation: click 1.2s var(--ease) infinite; }
 @keyframes click { 0%, 40% { transform: none; } 55% { transform: scale(.82); } 70%, 100% { transform: none; } }
-.pro-more { display: grid; grid-template-columns: 1fr auto; gap: 24px 48px; align-items: end; margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
+.pro-more { display: grid; gap: 32px; margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
 .pro-more .ticks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 32px; margin: 0; }
+/* Sous les textes : la question, puis le bouton à côté (dessous sur téléphone). */
+.pro-call { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 18px 18px 18px 24px; border-radius: var(--r-m); background: rgba(244, 215, 212, .07); border: 1px solid var(--line); }
+.pro-call p { margin: 0; font: 700 clamp(18px, 2.2vw, 22px)/1.3 Sora, sans-serif; color: var(--cream); }
+.btn-live { gap: 10px; padding-inline: 28px; min-height: 54px; font-size: 17px; animation: halo 2.2s ease-out infinite; transition: transform .2s ease, background .2s ease; }
+.btn-live svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.btn-live:hover { transform: translateY(-2px); }
+.btn-live:hover svg { transform: translateX(5px); }
+.btn-live:active { transform: scale(.97); }
+@keyframes halo { 0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, .55); } 70%, 100% { box-shadow: 0 0 0 16px rgba(255, 107, 107, 0); } }
+@media (prefers-reduced-motion: reduce) { .btn-live { animation: none; } .btn-live, .btn-live svg { transition: none; } }
+@media (max-width: 640px) { .pro-call { padding: 22px; justify-content: center; text-align: center; } .pro-call .btn-live { width: 100%; } }
 
 /* Villes */
 .cities { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 40px; }
