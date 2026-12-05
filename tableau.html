@@ -235,7 +235,7 @@
       messages: { title: 'Messages', f: [] },
       ratings: { title: 'Avis', f: [] },
     };
-    const S = { tab: 'situation', users: [], alerts: [], responses: [], warnings: [], houses: [], agents: [], ratings: [], police: [], provinces: [], names: {}, communes: [],
+    const S = { tab: 'situation', presents: {}, users: [], alerts: [], responses: [], warnings: [], houses: [], agents: [], ratings: [], police: [], provinces: [], names: {}, communes: [],
       city: '', commune: '', quartier: '', kind: '', from: '', to: '', only: '', q: '', shown: 50, sel: null, hCity: 'Kinshasa' };
     let chat, me;
 
@@ -465,6 +465,7 @@
 
     function drawDetail() {
       const a = S.alerts.find((x) => x.id === S.sel);
+      if (a && !S.presents[a.id] && ['sos', 'kuluna', 'agression', 'vol', 'carjacking'].includes(a.kind)) { S.presents[a.id] = []; db.rpc('alert_presents', { p_alert: a.id }).then(({ data }) => { if (data?.length) { S.presents[a.id] = data; drawDetail(); } }); }
       if (!a) { $('detail').innerHTML = '<p class="empty">Choisissez un incident dans la liste pour voir tout ce qu’on sait de lui.</p>'; return; }
       const author = S.users.find((u) => u.id === a.user_id);
       const helpers = S.responses.filter((r) => r.alert_id === a.id).map((r) => S.names[r.user_id] ?? '…');
@@ -479,6 +480,7 @@
           ${row('Société', house ? `Agent de ${esc(house.name)}` : '')}
           ${row('Message', a.message ? `« ${esc(a.message)} »` : '')}
           ${row('Ont répondu', helpers.length ? esc(helpers.join(', ')) : '<span class="muted">Personne</span>')}
+          ${row('Déjà sur place', S.presents[a.id]?.length ? S.presents[a.id].map((x) => `${esc(x.full_name)} <span class="muted">· ${esc(phone(x.phone))} · à ${x.dist} m · ${x.silenced ? "n'a pas reçu l'alerte" : 'proche, prévenu'}</span>`).join('<br>') : '')}
           ${row('Terminée le', a.ended_at ? dateFr(a.ended_at) : '')}
         </dl>`;
     }

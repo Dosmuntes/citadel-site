@@ -203,7 +203,7 @@
       `<button class="row" type="button" ${attrs}><span class="name">${esc(label)}${small ? `<small>${esc(small)}</small>` : ''}</span><span class="bars"><span style="width:${pct(n, total)}%;${n ? 'min-width:4px' : ''}"></span></span><span class="n">${n}</span><span class="n pc">${pct(n, total)} %</span></button>`;
     function toast(text) { $('toast').textContent = text; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 6000); }
 
-    const S = { tab: '', prov: '', com: '', kind: '', status: '', from: localDay(Date.now() - 29 * DAY), to: localDay(), cases: [], assigns: [], agents: [], provinces: [], communes: [], all: [], names: {}, open: null };
+    const S = { presents: {}, tab: '', prov: '', com: '', kind: '', status: '', from: localDay(Date.now() - 29 * DAY), to: localDay(), cases: [], assigns: [], agents: [], provinces: [], communes: [], all: [], names: {}, open: null };
     const seen = new Set();
     let my, role, map, layer, three, threeKey = '';
 
@@ -374,7 +374,15 @@
     }
 
     // ---------- Fiche d'un incident ----------
-    function fiche(id) { S.open = id; drawFiche(); if (!$('fiche').open) $('fiche').showModal(); }
+    function fiche(id) {
+      S.open = id; drawFiche(); if (!$('fiche').open) $('fiche').showModal();
+      const k = S.cases.find((x) => x.id === id);
+      if (k?.alert_id && !S.presents[k.alert_id]) db.rpc('alert_presents', { p_alert: k.alert_id }).then(({ data }) => { if (data) { S.presents[k.alert_id] = data; if (S.open === id) drawFiche(); } });
+    }
+    // Comptes déjà à moins de 30 m quand l'alerte est partie : les inconnus n'ont pas reçu l'alerte.
+    const presents = (list) => `<h3>Déjà sur place au moment de l'alerte</h3>${list.length
+      ? list.map((x) => `<div class="rep${x.silenced ? ' wait' : ''}"><p><b>${esc(x.full_name)}</b>${x.phone ? ` · <a href="tel:+${esc(x.phone)}">${phoneFr(x.phone)}</a>` : ''} · à ${x.dist} m</p><p>${x.silenced ? "N'a pas reçu l'alerte : il était déjà là." : 'Proche du citoyen : prévenu.'}</p></div>`).join('')
+      : '<p class="empty">Aucun autre compte à moins de 30 mètres.</p>'}`;
     function drawFiche() {
       const k = S.cases.find((x) => x.id === S.open);
       if (!k) return $('fiche').close();
@@ -395,6 +403,7 @@
           ${row('Classé', k.note ? `Sans intervention : ${esc(k.note)}` : '')}
           ${row('Réglé le', k.closed_at ? dateFr(k.closed_at) : '')}
         </dl>
+        ${S.presents[k.alert_id] && ['sos', 'kuluna', 'agression', 'vol', 'carjacking'].includes(k.kind) ? presents(S.presents[k.alert_id]) : ''}
         ${mine.length ? `<h3>Agents assignés</h3>${mine.map((r) => (r.done_at
           ? `<div class="rep"><p><b>${esc(r.agent_name)}</b> · rapport du ${dateFr(r.done_at)}</p><p><b>Constat :</b> ${esc(r.found)}</p><p><b>Action :</b> ${esc(r.done)}</p><p><b>Résultat :</b> ${esc(r.result)}</p></div>`
           : `<div class="rep wait"><p><b>${esc(r.agent_name)}</b> · en mission depuis ${ago(r.assigned_at).replace('il y a ', '')}</p></div>`)).join('')}` : ''}
