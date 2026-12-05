@@ -180,7 +180,7 @@
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const DAY = 86400000, OFFSET = 3600000; // les jours sont comptés à l'heure de Kinshasa (UTC+1)
-    const KINDS = { sos: 'SOS', kuluna: 'Kuluna', agression: 'Agression', vol: 'Vol', carjacking: 'Carjacking', incendie: 'Incendie', accident: 'Accident', malaise: 'Malaise', medecin: 'On cherche un médecin', autre: 'Autre danger' };
+    const KINDS = { sos: 'SOS', kuluna: 'Kuluna', agression: 'Agression / enlèvement', vol: 'Vol', carjacking: 'Carjacking', incendie: 'Incendie', accident: 'Accident', malaise: 'Malaise', medecin: 'On cherche un médecin', autre: 'Autre danger' };
     const HEALTH = ['malaise', 'medecin'];
     const STATUS = { nouveau: ['À assigner', 'bad'], en_cours: ['En cours', 'warn'], regle: ['Réglé', 'good'] };
     // Les 26 provinces et leur chef-lieu (pour le globe et le centre de la carte).
