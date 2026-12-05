@@ -99,7 +99,7 @@ export function mount3d(el, onPick = () => {}) {
       target.userData = bar.userData;
       pivot.add(bar, target);
       hits.push(target); grow.push(bar);
-      if (b.pulse) { const m = dot('#5FD3A2', 0.03); m.position.copy(at(b.lat, b.lng, 1.01)); pivot.add(m); pulses.push(m); }
+      if (b.pulse) { const m = dot('#56C596', 0.03); m.position.copy(at(b.lat, b.lng, 1.01)); pivot.add(m); pulses.push(m); }
     }
     try { // contours des pays : le globe reste lisible sans eux si le téléchargement échoue
       const [topo, world] = await Promise.all([import('https://esm.sh/topojson-client@3.1.0'), fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json').then((r) => r.json())]);

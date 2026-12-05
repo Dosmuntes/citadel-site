@@ -11,15 +11,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=10">
   <script src="config.js"></script>
   <style>
     #map { height: 460px; border-radius: var(--r-l); border: 1px solid var(--line); background: var(--deep); }
     #map .leaflet-tile-pane { filter: invert(1) grayscale(1) brightness(.8) contrast(.92); }
     .pin { border-radius: 50%; border: 3px solid rgba(255, 255, 255, .9); }
-    .pin.green { background: #5FD3A2; box-shadow: 0 0 14px 3px rgba(95, 211, 162, .55); }
-    .pin.amber { background: #F4B860; box-shadow: 0 0 14px 3px rgba(244, 184, 96, .55); }
-    .awayline { border-left: 3px solid #F4B860; padding-left: 10px; margin-bottom: 8px; }
+    .pin.green { background: #56C596; box-shadow: 0 0 14px 3px rgba(86, 197, 150, .55); }
+    .pin.amber { background: #E3A64A; box-shadow: 0 0 14px 3px rgba(227, 166, 74, .55); }
+    .awayline { border-left: 3px solid #E3A64A; padding-left: 10px; margin-bottom: 8px; }
     .pin.red { background: var(--coral); animation: dotping 1.6s ease-out infinite; }
     .leaflet-tooltip { background: rgba(12, 12, 13, .92); color: #EDE6D8; border: 1px solid var(--line); border-radius: 6px; font: 600 12px Outfit, sans-serif; }
     .agent { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -33,7 +33,7 @@
 <body>
   <header class="top">
     <div class="wrap wide">
-      <a class="brand" href="./"><img src="logo.svg" alt="">CITADEL</a>
+      <a class="brand" href="./"><img src="logo.svg?v=2" alt="">CITADEL</a>
       <nav aria-label="Compte"><button class="btn btn-ghost" id="logout" type="button">Se déconnecter</button></nav>
     </div>
   </header>
@@ -66,7 +66,7 @@
       </div>
 <div class="box" data-panel="map">
           <h2>Carte de la ville</h2>
-          <div class="legend"><span><i style="background:#5FD3A2"></i>agent en service</span><span><i style="background:#F4B860"></i>hors de son poste</span><span><i style="background:var(--coral)"></i>SOS</span></div>
+          <div class="legend"><span><i style="background:#56C596"></i>agent en service</span><span><i style="background:#E3A64A"></i>hors de son poste</span><span><i style="background:var(--coral)"></i>SOS</span></div>
           <div id="sos-list"></div>
           <div id="map" role="img" aria-label="Carte des agents"></div>
         </div>
