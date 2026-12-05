@@ -204,10 +204,12 @@ figcaption { margin-top: 16px; font-size: 14.5px; color: var(--fumee); max-width
 /* Le léopard, dans l'ombre, à droite. */
 .fin::before { content: ""; position: absolute; inset: 0 0 0 42%; background: url(img/leopard.webp) center 30% / cover; opacity: .07; filter: saturate(.7) contrast(1.1); -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%), linear-gradient(#000 60%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 55%), linear-gradient(#000 60%, transparent); mask-composite: intersect; }
 .fin .wrap { position: relative; }
-/* Brume : seulement derrière le haut de page et la dernière section, lente et discrète. */
-.ouverture::after, .fin::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url(img/brume.png) 0 100% / 1400px 700px repeat-x; opacity: .9; animation: brume 90s linear infinite; }
-.fin::after { background-position: 0 50%; opacity: .6; }
-@keyframes brume { to { background-position-x: -1400px; } }
+/* Brume : seulement derrière le haut de page et la dernière section. Mêmes réglages que l'aperçu validé (maquettes/fumee.html) : deux nappes qui dérivent en sens contraire. */
+.ouverture::before, .ouverture::after, .fin::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='600'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .54  0 0 0 0 .55  0 0 0 0 .58  1.9 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='1200' height='600' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 1200px 600px repeat; animation: brume 80s linear infinite; }
+.ouverture::before, .ouverture::after { opacity: .75; -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 35%, #000 80%, transparent); }
+.ouverture::after { background-size: 1800px 900px; opacity: .45; animation-duration: 130s; animation-direction: reverse; }
+.fin::after { opacity: .55; -webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent); }
+@keyframes brume { to { background-position: -1200px 0; } }
 .ouverture .wrap { position: relative; z-index: 1; }
 .fin .wrap { z-index: 1; }
 .stores { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
@@ -270,7 +272,7 @@ figcaption { margin-top: 16px; font-size: 14.5px; color: var(--fumee); max-width
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .voyant, .anim, .anim *, .recu-quoi.change, .ouverture::after, .fin::after { animation: none; }
+  .voyant, .anim, .anim *, .recu-quoi.change, .ouverture::before, .ouverture::after, .fin::after { animation: none; }
   .voix i { transform: scaleY(.6); } .rayon i { opacity: .5; }
   .btn { transition: none; }
 }
