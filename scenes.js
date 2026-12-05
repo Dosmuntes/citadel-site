@@ -76,7 +76,7 @@
       if (t.likes) {
         const l = document.createElement('em');
         l.className = 'likes';
-        l.textContent = '❤️ ' + t.likes;
+        l.textContent = '♥ ' + t.likes;
         f.append(l);
       }
       a.append(p, f);

@@ -13,178 +13,175 @@
   <meta property="og:description" content="L’alerte SOS entre voisins, pour 1 $ par mois. Un toucher, et votre quartier arrive.">
   <meta name="twitter:card" content="summary">
   <meta property="og:image" content="https://dosmuntes.github.io/citadel-site/favicon.png">
-  <meta name="theme-color" content="#1A0F2E">
+  <meta name="theme-color" content="#0C0C0D">
   <link rel="icon" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="accueil.css?v=12">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"CITADEL","operatingSystem":"Android","applicationCategory":"LifestyleApplication","description":"Application Android d’alerte SOS entre voisins : un toucher prévient le quartier, la famille et les personnes autour, avec la position exacte.","url":"https://dosmuntes.github.io/citadel-site/","offers":{"@type":"Offer","price":"1.00","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"1.00","priceCurrency":"USD","referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitCode":"MON"}}},"areaServed":[{"@type":"City","name":"Kinshasa"},{"@type":"City","name":"Lubumbashi"}],"countriesSupported":"CD","author":{"@type":"Person","name":"Erick Luboya","url":"https://erickluboya.com"},"inLanguage":["fr","ln","sw","lua","kg","en"]}</script>
 </head>
 <body>
-  <header class="top">
+  <a class="saut" href="#contenu" data-t="skip">Aller au contenu</a>
+  <header class="haut">
     <div class="wrap">
-      <a class="brand" href="./"><img src="logo.svg" alt="" width="28" height="28">CITADEL</a>
+      <a class="marque" href="./"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" d="M47.3 19.1A20 20 0 1 0 47.3 44.9"/><circle class="voyant" cx="32" cy="32" r="6.5"/></svg>CITADEL</a>
       <nav aria-label="Menu principal">
-        <a class="hide-sm" href="#pourquoi" data-t="nav.why">Pourquoi CITADEL</a>
-        <a class="hide-sm" href="#fonctionnement" data-t="nav.how">Fonctionnement</a>
-        <a class="hide-sm" href="#societes" data-t="nav.pro">Sociétés de sécurité</a>
+        <a class="large" href="#alerte" data-t="nav.how">Fonctionnement</a>
+        <a class="large" href="#pourquoi" data-t="nav.why">Pourquoi CITADEL</a>
+        <a class="large" href="#societes" data-t="nav.pro">Sociétés de sécurité</a>
         <label class="lang"><span class="sr" data-t="nav.lang">Langue</span>
           <select id="lang" aria-label="Langue">
             <option value="fr">Français</option><option value="ln">Lingála</option><option value="sw">Kiswahili</option>
             <option value="lua">Tshiluba</option><option value="kg">Kikongo</option><option value="en">English</option>
           </select>
         </label>
-        <a class="btn btn-ghost" href="connexion.html" data-t="nav.login">Connexion</a>
+        <a class="btn" href="connexion.html" data-t="nav.login">Connexion</a>
       </nav>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
+  <main id="contenu">
+    <section class="ouverture">
       <div class="wrap">
-        <div>
-          <p class="eyebrow" data-t="hero.eyebrow">Application d’alerte SOS · Kinshasa et Lubumbashi</p>
+        <div class="mot">
           <h1 data-t="hero.title">L’alerte SOS entre voisins&nbsp;: chaque quartier devient une citadelle.</h1>
-          <p class="lead" data-t="hero.lead">Vous êtes agressé, un proche fait un malaise, le feu prend chez le voisin ? Touchez SOS. En une seconde, votre groupe de quartier, votre famille et les personnes autour de vous sont prévenus, avec l'endroit exact où vous êtes. Ils répondent « J'arrive » et viennent vous aider.</p>
-          <div class="actions">
-            <a class="btn btn-coral" href="#installer" data-t="hero.get">Télécharger l'application</a>
-            <a class="btn btn-ghost" href="#pourquoi" data-t="hero.more">C'est quoi, CITADEL ?</a>
-          </div>
-          <p class="where" data-t="hero.where">1 $ par mois, sans publicité. Projet pilote à Kinshasa et à Lubumbashi.</p>
+          <p class="chapo" data-t="hero.lead">Vous êtes agressé, un proche fait un malaise, le feu prend chez le voisin ? Touchez SOS. En une seconde, votre groupe de quartier, votre famille et les personnes autour de vous sont prévenus, avec l'endroit exact où vous êtes. Ils répondent « J'arrive » et viennent vous aider.</p>
+          <p class="gestes"><a class="btn" href="#installer" data-t="hero.get">Télécharger l'application</a><a class="btn calme" href="#alerte" data-t="hero.see">Voir une alerte, minute par minute</a></p>
+          <p class="note" data-t="hero.where">1 $ par mois, sans publicité. Projet pilote à Kinshasa et à Lubumbashi.</p>
         </div>
-        <svg class="radar" viewBox="0 0 400 400" role="img" aria-label="Une alerte SOS au centre : les voisins autour la reçoivent sur l’application CITADEL.">
-          <g id="streets"></g>
-          <circle class="ring" cx="200" cy="200" r="110"></circle>
-          <g id="neighbours"></g>
-          <circle class="pulse" cx="200" cy="200" r="10"></circle>
-          <circle class="me" cx="200" cy="200" r="10"></circle>
-          <text class="tag coral" x="218" y="196">SOS</text>
-        </svg>
+        <div class="tel premier"><img src="img/app-sos.webp" alt="L’écran d’accueil de CITADEL : un grand bouton rouge SOS et les natures d’alerte" width="720" height="1560" fetchpriority="high"></div>
       </div>
     </section>
 
-    <section class="band photo" id="pourquoi" style="--img:url(img/citadelle.webp)">
-      <div class="wrap story">
-        <div>
-          <p class="eyebrow" data-t="why.eyebrow">Pourquoi ce nom</p>
-          <h2 data-t="why.title">Une citadelle, c'est le refuge de tout un peuple.</h2>
+    <section class="bloc" id="alerte">
+      <div class="wrap">
+        <h2 data-t="story.title">Une alerte, minute par minute.</h2>
+        <p class="sous" data-t="story.sub">Un soir à Kinshasa, Sarah rentre chez elle. Deux hommes la suivent depuis l’arrêt de bus.</p>
+        <ol class="film">
+          <li><time>22:10:00</time><div class="tel "><img src="img/app-compte.webp" alt="Compte à rebours de cinq secondes avant l’envoi de l’alerte SOS" width="720" height="1560" loading="lazy"></div><p data-t="story.1">Sarah touche SOS. Elle a cinq secondes pour annuler, puis l’alerte part toute seule.</p></li>
+          <li><time>22:10:06</time><div class="tel "><img src="img/app-recoit.webp" alt="Le téléphone d’un voisin affiche : Sarah Mbuyi est en danger, à 60 m de vous" width="720" height="1560" loading="lazy"></div><p data-t="story.2">Jules, son voisin, est à 60 mètres. Son téléphone sonne : « Sarah Mbuyi est en danger ».</p></li>
+          <li><time>22:10:40</time><div class="tel "><img src="img/app-jarrive.webp" alt="La carte montre Sarah et les voisins qui arrivent, avec le bouton Itinéraire" width="720" height="1560" loading="lazy"></div><p data-t="story.3">Jules répond « J’arrive, j’interviens ». Mama Chantal aussi. La carte leur montre le chemin.</p></li>
+          <li><time>22:12:00</time><div class="tel "><img src="img/app-suivi.webp" alt="L’écran de Sarah : 2 personnes arrivent, Jules Kabongo à 60 m et Chantal Ilunga à 80 m" width="720" height="1560" loading="lazy"></div><p data-t="story.4">Sarah voit leurs noms et leur distance. Les deux hommes s’enfuient. Elle touche « Je suis en sécurité ».</p></li>
+        </ol>
+        <div class="prudence">
+          <h3 data-t="care.t">Avant d’y aller, prévenez les autorités.</h3>
+          <ul>
+            <li data-t="care.1">Appelez le 112 ou la police au 126, ou un militaire ou un chef du quartier que vous connaissez, et expliquez ce qui se passe.</li>
+            <li data-t="care.2">Allez-y à plusieurs, jamais seul.</li>
+            <li data-t="care.3">Restez prudent : faire du bruit suffit souvent à faire fuir. Ne vous jetez pas dans la gueule du loup.</li>
+          </ul>
         </div>
-        <div class="story-text">
+      </div>
+    </section>
+
+    <section class="bloc clair" id="silence">
+      <div class="wrap duo">
+        <div>
+          <h2 data-t="sil.title">L’agresseur, lui, ne reçoit rien.</h2>
+          <p data-t="sil.p">Un inconnu qui se trouve déjà à moins de 30 mètres de vous ne reçoit pas l’alerte : c’est le cercle de silence. Celui qui vous menace ne sait pas que les voisins arrivent. Votre famille la reçoit toujours ; votre groupe de quartier aussi, quand vous êtes dans le quartier.</p>
+          <svg class="plan" viewBox="0 0 520 300" role="img" aria-label="Plan : autour de la personne en danger, un cercle de 100 mètres où les voisins sont prévenus, et un cercle de 30 mètres où les inconnus ne reçoivent rien">
+            <g class="rues"><path d="M0 60H520M0 150H520M0 240H520M70 0V300M190 0V300M330 0V300M450 0V300M0 270L520 110"/></g>
+            <circle class="cent" cx="260" cy="150" r="128"/><circle class="trente" cx="260" cy="150" r="40"/>
+            <g class="voisins"><circle cx="170" cy="96" r="6"/><circle cx="352" cy="204" r="6"/><circle cx="318" cy="70" r="6"/><circle cx="196" cy="226" r="6"/></g>
+            <circle class="inconnu" cx="284" cy="166" r="6"/><circle class="moi" cx="260" cy="150" r="9"/>
+            <text x="260" y="14" text-anchor="middle">100 m</text><text x="260" y="104" text-anchor="middle">30 m</text>
+          </svg>
+          <p class="legende"><span><i class="p-moi"></i><span data-t="sil.l1">Vous</span></span><span><i class="p-voisin"></i><span data-t="sil.l2">Voisins prévenus</span></span><span><i class="p-inconnu"></i><span data-t="sil.l3">Inconnu tout près : rien</span></span></p>
+        </div>
+        <figure><div class="tel "><img src="img/app-calme.webp" alt="Le téléphone d’un inconnu à 20 mètres : écran normal, aucune alerte reçue" width="720" height="1560" loading="lazy"></div><figcaption data-t="sil.cap">Le téléphone de l’inconnu, à 20 mètres de Sarah, au même instant.</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="bloc" id="natures">
+      <div class="wrap">
+        <h2 data-t="kinds.title">Pas seulement les agressions.</h2>
+        <p class="sous" data-t="kinds.p">Vous choisissez ce qui se passe : ceux qui arrivent savent à quoi s’attendre.</p>
+        <p class="essai" data-t="kinds.try">Touchez une alerte pour voir ce que vos voisins reçoivent.</p>
+        <div class="jeu">
+          <ul class="natures" id="natures">
+            <li><button type="button" style="--c:#F0564B" data-t="k.kuluna">Kuluna</button></li><li><button type="button" style="--c:#E8708F" data-t="k.agression">Agression ou enlèvement</button></li><li><button type="button" style="--c:#E3A64A" data-t="k.vol">Vol</button></li><li><button type="button" style="--c:#C7B65A" data-t="k.carjacking">Carjacking</button></li><li><button type="button" style="--c:#56C596" data-t="k.malaise">Malaise</button></li><li><button type="button" style="--c:#5BC0DE" data-t="k.medecin">On cherche un médecin</button></li><li><button type="button" style="--c:#FF8A3D" data-t="k.incendie">Incendie</button></li><li><button type="button" style="--c:#9C8CE0" data-t="k.accident">Accident</button></li>
+          </ul>
+          <div class="recu" id="recu" aria-live="polite">
+            <p class="recu-qui" data-t="kinds.near">Sur le téléphone de vos voisins</p>
+            <p class="recu-quoi" id="recu-quoi">Kuluna</p>
+            <p class="recu-ou" data-t="kinds.where">Sarah Mbuyi, à 60 m de vous</p>
+            <span class="recu-btn" data-t="kinds.go">J’arrive</span>
+          </div>
+        </div>
+        <ul class="plus">
+          <li><span class="anim voix" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><h3 data-t="feat.voice.t">À la voix</h3><p data-t="feat.voice.p">Dites « on m'agresse », « il y a le feu » ou « on vole ma voiture » : l'application comprend et prépare la bonne alerte, en français, lingala ou swahili.</p></li>
+          <li><span class="anim rayon" aria-hidden="true"><i></i><i></i><i></i></span><h3 data-t="feat.radius.t">Alerte autour de vous</h3><p data-t="feat.radius.p">Les inscrits tout près reçoivent aussi l'alerte. Chacun choisit sa distance : 50 m, 100 m, 500 m ou 1 km.</p></li>
+          <li><span class="anim croix" aria-hidden="true"></span><h3 data-t="feat.pro.t">Secours qualifiés</h3><p data-t="feat.pro.p">Médecins, infirmiers et secouristes peuvent se signaler : quand quelqu'un cherche un médecin, ils sont reconnus.</p></li>
+          <li><span class="anim touches" aria-hidden="true"><b>1</b><b>1</b><b>2</b></span><h3 data-t="feat.lines.t">112, 126, 164</h3><p data-t="feat.lines.p">Les numéros des urgences, de la police et des pompiers, à un seul geste.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="bloc clair" id="quartier">
+      <div class="wrap duo inverse">
+        <figure><div class="tel "><img src="img/app-groupe.webp" alt="Le groupe Voisins des Aviateurs : Didier Mwamba demande à entrer, 2 confirmations sur 3, bouton Je le connais, je confirme" width="720" height="1560" loading="lazy"></div><figcaption data-t="grp.cap">Didier demande à entrer. Mama Chantal le connaît : elle confirme.</figcaption></figure>
+        <div>
+          <h2 data-t="grp.title">Un groupe de quartier où l’on se connaît.</h2>
+          <p data-t="feat.group.p">Un habitant crée le groupe de son quartier et invite ses voisins inscrits. Chacun accepte l'invitation. Quand un membre lance un SOS dans le quartier, tout le groupe le reçoit : « Monsieur X a besoin d'aide ».</p>
+          <p data-t="grp.p2">Pour entrer, trois membres doivent confirmer qu’ils vous connaissent. Tout le groupe est prévenu de chaque arrivée, avec le nom. Aucun inconnu ne se glisse parmi vous.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bloc" id="discussion">
+      <div class="wrap duo">
+        <div>
+          <h2 data-t="chat.title">Après l’alerte, on se parle.</h2>
+          <p data-t="feat.chat.p">Une discussion pour votre commune, votre groupe de quartier et chaque alerte. On voit qui est en ligne et qui écrit.</p>
+          <h3 data-t="infos.title">Et l’on sait ce qui se passe dans le quartier.</h3>
+          <p data-t="infos.p">Coupure de courant ou d’eau, route inondée, lampadaire en panne, activité suspecte, enfant perdu : les habitants le signalent, tout le quartier le voit sur la carte.</p>
+          <p data-t="feat.traffic.p">Signalez une route bouchée, évitez celles que les autres ont signalées dans les trois dernières heures.</p>
+          <p data-t="feat.ia.p">L'application apprend des alertes passées et prévient la veille : « Demain soir, risque d'agression à Kampemba : soyez prudents ».</p>
+        </div>
+        <div class="paire"><div class="tel "><img src="img/app-chat.webp" alt="La discussion du groupe de quartier après l’alerte : les voisins confirment que Sarah est bien rentrée" width="720" height="1560" loading="lazy"></div><div class="tel bas"><img src="img/app-infos.webp" alt="La carte des infos du quartier avec une route bouchée et un lampadaire en panne signalés" width="720" height="1560" loading="lazy"></div></div>
+      </div>
+    </section>
+
+    <section class="bloc clair" id="famille">
+      <div class="wrap duo inverse">
+        <figure><div class="tel "><img src="img/app-trajet.webp" alt="Accompagne-moi : en route vers la maison, arrivée prévue à 18 h 26, bouton Je suis arrivé(e)" width="720" height="1560" loading="lazy"></div><figcaption data-t="fam.cap">Ruth rentre en taxi. Si elle n’arrive pas à l’heure, sa sœur est prévenue.</figcaption></figure>
+        <div>
+          <h2 data-t="fam.title">Votre famille sait que vous êtes bien arrivé.</h2>
+          <p data-t="feat.family.p">Vos proches reçoivent vos alertes où qu'ils soient. Si vous le décidez, ils voient aussi votre position sur une carte : un parent peut savoir où sont ses enfants.</p>
+          <p data-t="trip.p">Avec « Accompagne-moi », dites où vous allez avant un trajet à pied, en taxi ou en moto. Si vous n’êtes pas arrivé à l’heure prévue, vos proches sont prévenus, avec votre dernière position.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bloc" id="temoignages">
+      <div class="wrap">
+        <h2 data-t="tem.title">Ils racontent.</h2>
+        <p class="sous" id="tem-intro" data-t="tem.intro2">Écrits par les habitants dans l’application.</p>
+        <div class="tem-grid" id="tem-grid"></div>
+        <p class="tem-empty" id="tem-empty" data-t="tem.empty">Racontez votre histoire dans l’application : elle paraîtra ici.</p>
+      </div>
+    </section>
+
+    <section class="bloc photo" id="pourquoi">
+      <img src="img/lumumba.webp" alt="La statue de Patrice Lumumba, la main levée, et la tour de l’Échangeur de Limete à Kinshasa" width="2000" height="1102" loading="lazy">
+      <div class="wrap">
+        <h2 data-t="why.title">Une citadelle, c'est le refuge de tout un peuple.</h2>
+        <div class="colonnes">
           <p data-t="why.p1">Autrefois, au cœur des villes, on bâtissait une citadelle : une forteresse aux murs solides. Quand le danger arrivait, les habitants s'y réfugiaient et se défendaient ensemble. Personne n'y était seul.</p>
           <p data-t="why.p2">Aujourd'hui, à Kinshasa comme à Lubumbashi, la police et les secours sont souvent loin quand un malheur arrive. Mais il y a toujours quelqu'un tout près : un voisin, un habitant du quartier, un parent.</p>
           <p data-t="why.p3">CITADEL relie ces personnes. Chaque quartier qui s'organise devient une citadelle : des voisins qui se connaissent, qui sont prévenus tout de suite et qui savent comment réagir. Appeler la police, faire du bruit pour faire fuir les voleurs, conduire un malade à l'hôpital : ensemble, on est plus forts.</p>
-          <p class="quote" data-t="why.quote">« Aucun habitant ne doit rester seul face au danger. »</p>
         </div>
+        <p class="devise" data-t="why.quote">« Aucun habitant ne doit rester seul face au danger. »</p>
       </div>
     </section>
 
-    <section class="band" id="fonctionnement">
+    <section class="bloc clair" id="societes">
       <div class="wrap">
-        <h2 data-t="how.title">Alerte SOS : trois gestes, une seconde.</h2>
-        <ol class="steps">
-          <li><span class="num">1</span><h3 data-t="how.s1.t">Touchez SOS</h3><p data-t="how.s1.p">Touchez la boule rouge, ou dites simplement « Au secours ». Vous avez cinq secondes pour annuler, puis l'alerte part toute seule.</p></li>
-          <li><span class="num">2</span><h3 data-t="how.s2.t">Votre entourage est prévenu</h3><p data-t="how.s2.p">Votre groupe de quartier et votre famille, où qu'ils soient, et les personnes autour de vous (à 100 m, ou plus si elles l'ont choisi). Ils voient l'endroit où vous êtes, et votre position suit vos déplacements.</p></li>
-          <li><span class="num">3</span><h3 data-t="how.s3.t">Ils répondent « J'arrive »</h3><p data-t="how.s3.p">Vous voyez qui vient vous aider et à quelle distance. Une discussion s'ouvre pour s'organiser.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="band photo" id="en-vrai" style="--img:url(img/intervention.webp)">
-      <div class="wrap">
-        <p class="eyebrow" data-t="live.eyebrow">En vrai</p>
-        <h2 data-t="live.title">Voyez comment ça se passe.</h2>
-        <div class="tabs" role="tablist" aria-label="Scènes">
-          <button role="tab" aria-selected="true" data-scene="voisins" data-t="live.tab1">Une agression</button>
-          <button role="tab" aria-selected="false" data-scene="medecin" data-t="live.tab2">On cherche un médecin</button>
-          <button role="tab" aria-selected="false" data-scene="route" data-t="live.tab3">Un embouteillage</button>
-        </div>
-
-        <div class="scene demo" id="voisins" data-steps="5">
-          <div class="duo">
-            <figure class="phone"><div class="screen">
-              <div class="bar"><b>CITADEL</b><span>14:32</span></div>
-              <div class="ui s1"><p class="hi" data-t="live.v.a.hi">Bonjour Marie</p><div class="ball press">SOS<i class="tap"></i></div><p class="small" data-t="live.v.a.touch">Touchez SOS, ou dites « Au secours »</p></div>
-              <div class="ui s2 s3"><div class="mine-alert">🔴 <span data-t="live.v.a.live">Votre alerte est en cours</span></div><div class="mini-map"><i class="dot red pulse" style="left:50%;top:50%"></i><i class="ring"></i></div><p class="small" data-t="live.v.a.wait">Les inscrits autour de vous sont prévenus…</p></div>
-              <div class="ui s4"><div class="mine-alert">🔴 <span data-t="live.v.a.live">Votre alerte est en cours</span></div><div class="mini-map"><i class="dot red" style="left:50%;top:50%"></i><i class="dot green" style="left:20%;top:24%"></i></div><div class="coming">🟢 <b>Jean</b> <span data-t="live.v.a.coming">arrive · 80 m</span></div></div>
-              <div class="ui s5"><div class="mine-alert">🔴 <span data-t="live.v.a.live">Votre alerte est en cours</span></div><div class="mini-map"><i class="dot red" style="left:50%;top:50%"></i><i class="dot green" style="left:42%;top:42%"></i></div><div class="coming">🟢 <b>Jean</b> <span data-t="live.v.a.coming2">arrive · 20 m</span></div></div>
-            </div><figcaption data-t="live.v.a.cap">Marie, Kalamu</figcaption></figure>
-            <figure class="phone"><div class="screen">
-              <div class="bar"><b>CITADEL</b><span>14:32</span></div>
-              <div class="ui s1"><p class="hi" data-t="live.v.b.hi">Bonjour Jean</p><div class="ball idle">SOS</div><p class="small" data-t="live.v.b.calm">Rien à signaler autour de vous.</p></div>
-              <div class="ui s2 s3"><div class="incoming"><span class="badge" data-t="live.v.b.badge">Alerte tout près</span><div class="av">M</div><b data-t="live.v.b.title">🆘 Marie se fait agresser</b><span data-t="live.v.b.dist">À 80 m de vous · avenue Kasa-Vubu</span><span class="btn-mock coral go" data-t="live.v.b.go">J’arrive, j’interviens</span><i class="tap s3"></i></div></div>
-              <div class="ui s4 s5"><div class="gps-head"><b data-t="live.v.b.route">Vous allez vers Marie</b><span class="s4" data-t="live.v.b.eta">80 m · environ 1 minute à pied</span><span class="s5" data-t="live.v.b.eta2">20 m · Marie vous voit arriver</span></div><div class="mini-map gps"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 24 L20 50 L50 50"/></svg><i class="dot red" style="left:50%;top:50%"></i><i class="dot green walker"></i></div></div>
-            </div><figcaption data-t="live.v.b.cap">Jean, voisin à 80 m</figcaption></figure>
-          </div>
-          <ol class="walk"><li class="s1"><button type="button" data-go="1"><span class="n">1</span><span data-t="live.w.1">Marie se fait agresser. Elle touche SOS, ou dit simplement « Au secours ».</span></button></li><li class="s2"><button type="button" data-go="2"><span class="n">2</span><span data-t="live.w.2">En une seconde, l’alerte part avec sa position. Jean, inscrit à 80 m, reçoit : « Marie se fait agresser ».</span></button></li><li class="s3"><button type="button" data-go="3"><span class="n">3</span><span data-t="live.w.3">Jean appuie sur « J’arrive, j’interviens ».</span></button></li><li class="s4"><button type="button" data-go="4"><span class="n">4</span><span data-t="live.w.4">Le GPS montre à Jean le chemin jusqu’à Marie.</span></button></li><li class="s5"><button type="button" data-go="5"><span class="n">5</span><span data-t="live.w.5">Marie voit que Jean arrive, et à quelle distance. Elle n’est plus seule.</span></button></li></ol>
-        </div>
-
-        <div class="scene demo" id="medecin" data-steps="3" hidden>
-          <div class="duo">
-            <figure class="phone"><div class="screen">
-              <div class="bar"><b>CITADEL</b><span>21:05</span></div>
-              <div class="ui s1 s2"><p class="hi" data-t="live.m.a.hi">Bonjour Aline</p><div class="kind-pick"><span>💔 Malaise</span><span class="on">🩺 <i data-t="live.m.a.kind">On cherche un médecin</i></span><span>🔥 Incendie</span></div><p class="small" data-t="live.m.a.sent">« Mon père est tombé, il ne répond plus »</p></div>
-              <div class="ui s3"><div class="mine-alert">🩺 <span data-t="live.m.a.live">Médecin demandé</span></div><div class="coming">🟢 <b>Dr Kalala</b> <span data-t="live.m.a.coming">médecin · arrive · 150 m</span></div><div class="coming">🟢 <b>Sarah</b> <span data-t="live.m.a.coming2">secouriste · arrive · 300 m</span></div></div>
-            </div><figcaption data-t="live.m.a.cap">Aline, Kampemba</figcaption></figure>
-            <figure class="phone"><div class="screen">
-              <div class="bar"><b>CITADEL</b><span>21:05</span></div>
-              <div class="ui s1"><p class="hi" data-t="live.m.b.hi">Bonjour Docteur</p><div class="ball idle">SOS</div><p class="small" data-t="live.m.b.skill">Compétence : médecin</p></div>
-              <div class="ui s2 s3"><div class="incoming"><span class="badge" data-t="live.m.b.badge">On cherche un médecin</span><div class="av">A</div><b data-t="live.m.b.title">🩺 Aline cherche un médecin</b><span data-t="live.m.b.dist">À 150 m · « Mon père est tombé »</span><span class="btn-mock coral" data-t="live.v.b.go">J’arrive, j’interviens</span></div></div>
-            </div><figcaption data-t="live.m.b.cap">Dr Kalala, médecin du quartier</figcaption></figure>
-          </div>
-          <ol class="walk"><li class="s1"><button type="button" data-go="1"><span class="n">1</span><span data-t="live.m.1">Le père d’Aline fait un malaise. Elle choisit « On cherche un médecin » et décrit la situation.</span></button></li><li class="s2"><button type="button" data-go="2"><span class="n">2</span><span data-t="live.m.2">Les médecins, infirmiers et secouristes inscrits autour d’elle sont prévenus.</span></button></li><li class="s3"><button type="button" data-go="3"><span class="n">3</span><span data-t="live.m.3">Le Dr Kalala, à 150 m, arrive en premier. Aline sait qui vient et à quelle distance.</span></button></li></ol>
-        </div>
-
-        <div class="scene demo" id="route" data-steps="3" hidden>
-          <div class="duo">
-            <figure class="phone"><div class="screen">
-              <div class="bar"><b>CITADEL</b><span>07:48</span></div>
-              <div class="ui s1 s2 s3"><p class="hi" data-t="live.r.a.hi">Signaler la route</p><div class="form-mock"><span class="lbl" data-t="live.r.a.place">Lieu</span><span class="inp">Rond-point Ngaba</span><div class="lvl"><span class="on" data-t="live.r.a.l1">Bouché</span><span data-t="live.r.a.l2">Ralenti</span><span data-t="live.r.a.l3">Fluide</span></div><span class="inp" data-t="live.r.a.note">Passez par l’avenue de l’Université</span><span class="btn-mock coral" data-t="live.r.a.send">Signaler</span></div></div>
-            </div><figcaption data-t="live.r.a.cap">Patrick, coincé à Ngaba</figcaption></figure>
-            <figure class="phone"><div class="screen">
-              <div class="bar"><b>CITADEL</b><span>07:49</span></div>
-              <div class="ui s1"><p class="hi" data-t="live.r.b.hi">Carte</p><div class="road-map"><i class="road"></i><i class="road v"></i></div></div>
-              <div class="ui s2 s3"><div class="toast-mock">🚗 <b data-t="live.r.b.title">Embouteillage signalé</b><span data-t="live.r.b.text">Rond-point Ngaba bouché · passez par l’avenue de l’Université</span></div><div class="road-map"><i class="road"></i><i class="road v"></i><i class="jam"></i></div></div>
-            </div><figcaption data-t="live.r.b.cap">Grâce, qui part au travail</figcaption></figure>
-          </div>
-          <ol class="walk"><li class="s1"><button type="button" data-go="1"><span class="n">1</span><span data-t="live.r.1">Patrick est bloqué au rond-point Ngaba. Il le signale en deux touches.</span></button></li><li class="s2"><button type="button" data-go="2"><span class="n">2</span><span data-t="live.r.2">Les habitants de la ville sont prévenus tout de suite, avec le chemin conseillé.</span></button></li><li class="s3"><button type="button" data-go="3"><span class="n">3</span><span data-t="live.r.3">Sur la carte, la route bouchée reste en rouge pendant trois heures. Grâce passe ailleurs.</span></button></li></ol>
-        </div>
-      </div>
-    </section>
-
-    <section class="band pro" id="societes">
-      <div class="wrap">
-        <p class="eyebrow" data-t="pro.eyebrow">Maisons de sécurité</p>
-        <h2 data-t="pro.title">Sociétés de gardiennage : vos agents ne sont plus jamais seuls.</h2>
-        <p class="intro" data-t="pro.intro">Sociétés de gardiennage : équipez vos agents de CITADEL. Un toucher sur SOS, et votre bureau voit l’alerte sur la carte de la ville, en même temps que les habitants autour de l’agent.</p>
-        <div class="scene demo flip" id="bureau" data-steps="5">
-          <div class="desk">
-            <figure class="tablet"><div class="screen">
-              <div class="bar"><b>🛡️ Gardiennage Katanga</b><span data-t="pro.t.city">Lubumbashi · en direct</span></div>
-              <div class="city-map">
-                <svg viewBox="0 0 400 240" aria-hidden="true"><path class="river" d="M-10 190 C80 160 140 210 220 180 S350 150 410 170"/><g class="streets"><path d="M0 60H400M0 120H400M60 0V240M150 0V240M250 0V240M340 0V240M0 20L400 230"/></g><text x="16" y="230">Lubumbashi</text></svg>
-                <i class="dot green" style="left:8%;top:52%"><b class="tip">Jules M. · <span data-t="pro.t.on">en service</span></b></i>
-                <i class="dot green" style="left:40%;top:72%"><b class="tip">Didier K. · <span data-t="pro.t.on">en service</span></b></i>
-                <i class="dot green" style="left:78%;top:22%"><b class="tip">Ruth B. · <span data-t="pro.t.on">en service</span></b></i>
-                <i class="dot green" style="left:86%;top:70%"><b class="tip">Arsène T. · <span data-t="pro.t.on">en service</span></b></i>
-                <i class="dot green agent s1"><b class="tip">Patrick K. · <span data-t="pro.t.on">en service</span></b></i><i class="dot red pulse agent s2 s3 s4 s5"><svg class="cursor c3 s3" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 11-7 1-4 7z"/></svg></i>
-                <div class="sos-banner s2"><b data-t="pro.t.sos">🆘 SOS · Patrick K.</b></div>
-                <div class="sos-card s3 s4 s5"><b><span>Patrick K.</span> · <em data-t="pro.t.danger">en danger</em></b><span data-t="pro.t.where">Kampemba, avenue Kasaï · à l’instant</span><span class="btn-mock coral s3" data-t="pro.t.go2">J’arrive, j’interviens</span><span class="btn-mock green s4 s5" data-t="pro.t.sent">✓ Équipe envoyée</span><svg class="cursor c4 s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 11-7 1-4 7z"/></svg></div>
-              </div>
-              <div class="kpi-row"><span><b>5</b> <i data-t="pro.t.k1">agents en service</i></span><span class="s1"><b>0</b> <i data-t="pro.t.k2">SOS</i></span><span class="s2 s3 s4 s5 hot"><b>1</b> <i data-t="pro.t.k2">SOS</i></span></div>
-            </div><figcaption data-t="pro.t.cap">Le bureau, sur une tablette</figcaption></figure>
-            <figure class="phone small-phone"><div class="screen">
-              <div class="bar"><b>CITADEL</b><span>22:10</span></div>
-              <div class="ui s1"><p class="duty">🟢 <span data-t="pro.p.duty">En service</span></p><div class="ball">SOS</div></div>
-              <div class="ui s2"><p class="duty">🟢 <span data-t="pro.p.duty">En service</span></p><div class="ball press">SOS<i class="tap"></i></div><p class="small" data-t="pro.p.sent">Alerte envoyée au bureau et aux habitants autour</p></div>
-              <div class="ui s3"><div class="mine-alert">🔴 <span data-t="pro.p.live">SOS en cours</span></div><p class="small" data-t="pro.p.wait">Le bureau a reçu votre alerte…</p></div>
-              <div class="ui s4 s5"><div class="mine-alert">🔴 <span data-t="pro.p.live">SOS en cours</span></div><div class="coming office">✓ <b data-t="pro.p.office2">Le bureau arrive</b></div><div class="coming">🟢 <b>Jules</b> <span data-t="pro.p.neighbour">habitant · arrive · 60 m</span></div></div>
-            </div><figcaption data-t="pro.p.cap">Patrick, agent</figcaption></figure>
-          </div>
-          <ol class="walk"><li class="s1"><button type="button" data-go="1"><span class="n">1</span><span data-t="pro.w.1">Au bureau, la carte de Lubumbashi montre vos agents en service : un point vert par agent.</span></button></li><li class="s2"><button type="button" data-go="2"><span class="n">2</span><span data-t="pro.w.2">Patrick, agent à Kampemba, touche SOS. Son point devient rouge et l’alerte s’affiche en grand au bureau.</span></button></li><li class="s3"><button type="button" data-go="3"><span class="n">3</span><span data-t="pro.w.3">Vous passez la souris sur le point rouge : « Patrick K. · en danger », avec l’endroit exact.</span></button></li><li class="s4"><button type="button" data-go="4"><span class="n">4</span><span data-t="pro.w.4">Vous cliquez sur « J’arrive, j’interviens » : votre équipe part.</span></button></li><li class="s5"><button type="button" data-go="5"><span class="n">5</span><span data-t="pro.w.5">Sur son téléphone, Patrick voit tout de suite « Le bureau arrive », avec les habitants qui viennent aussi.</span></button></li></ol>
-        </div>
-        <div class="pro-more">
-          <ul class="ticks">
+        <h2 data-t="pro.title">Sociétés de gardiennage&nbsp;: vos agents ne sont plus jamais seuls.</h2>
+        <p class="sous" data-t="pro.intro">Sociétés de gardiennage : équipez vos agents de CITADEL. Un toucher sur SOS, et votre bureau voit l’alerte sur la carte de la ville, en même temps que les habitants autour de l’agent.</p>
+        <figure class="bureau"><div class="tablette"><img src="img/bureau-carte.webp" alt="Le tableau de bord d’une société de gardiennage : 5 agents en service, 1 SOS en cours, la carte de Lubumbashi avec le SOS de l’agent Patrick Kalala" width="1600" height="1000" loading="lazy"></div><figcaption data-t="pro.cap2">Au bureau, sur une tablette : Patrick, agent à Kampemba, vient de toucher SOS.</figcaption></figure>
+        <ul class="liste">
             <li data-t="pro.1">Un gros bouton SOS, sans rien à choisir, sur le téléphone de chaque agent.</li>
             <li data-t="pro.2">La carte de votre ville au bureau : un point vert par agent en service, un point rouge au SOS.</li>
             <li data-t="pro.3b">Vous répondez « J’arrive, j’interviens » : l’agent le voit sur son téléphone.</li>
@@ -193,53 +190,23 @@
             <li data-t="pro.4">Communiqués, discussion de la société et messages privés avec chaque agent.</li>
             <li data-t="pro.5">Rapports : les quartiers où vos agents sont le plus en danger, les alertes par période.</li>
             <li data-t="pro.6">Vous ne voyez que vos agents, et seulement pendant leur service. Jamais les habitants.</li>
-          </ul>
-          <div class="pro-call">
-            <p data-t="pro.ask">Vous dirigez une société de gardiennage ?</p>
-            <a class="btn btn-coral btn-live" href="https://wa.me/243841084402?text=Bonjour%2C%20je%20dirige%20une%20soci%C3%A9t%C3%A9%20de%20gardiennage%20et%20je%20voudrais%20CITADEL%20pour%20mes%20agents." target="_blank" rel="noopener"><span data-t="pro.cta">Contactez-nous</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </div>
+        </ul>
+        <div class="appel">
+          <p data-t="pro.ask">Vous dirigez une société de gardiennage ?</p>
+          <a class="btn" href="https://wa.me/243841084402?text=Bonjour%2C%20je%20dirige%20une%20soci%C3%A9t%C3%A9%20de%20gardiennage%20et%20je%20voudrais%20CITADEL%20pour%20mes%20agents." target="_blank" rel="noopener" data-t="pro.cta">Contactez-nous</a>
         </div>
       </div>
     </section>
 
-    <section class="band" id="temoignages">
-      <div class="wrap">
-        <p class="eyebrow" data-t="tem.eyebrow">Témoignages</p>
-        <h2 data-t="tem.title">Ils racontent.</h2>
-        <p class="intro" id="tem-intro" data-t="tem.intro2">Écrits par les habitants dans l’application.</p>
-        <div class="tem-grid" id="tem-grid"></div>
-        <p class="tem-empty" id="tem-empty" data-t="tem.empty">Racontez votre histoire dans l’application : elle paraîtra ici.</p>
-      </div>
-    </section>
-
-    <section class="band photo" id="avantages" style="--img:url(img/quartier.webp)">
-      <div class="wrap">
-        <h2 data-t="feat.title">Tout ce qu’il faut pour la sécurité de votre quartier.</h2>
-        <div class="features">
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5"/></svg><div><h3 data-t="feat.group.t">Groupe de quartier</h3><p data-t="feat.group.p">Un habitant crée le groupe de son quartier et invite ses voisins inscrits. Chacun accepte l'invitation. Quand un membre lance un SOS, tout le groupe le reçoit : « Monsieur X a besoin d'aide ».</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg><div><h3 data-t="feat.radius.t">Alerte autour de vous</h3><p data-t="feat.radius.p">Les inscrits tout près reçoivent aussi l'alerte. Chacun choisit sa distance : 50 m, 100 m, 500 m ou 1 km.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-5h4v5"/></svg><div><h3 data-t="feat.family.t">Famille</h3><p data-t="feat.family.p">Vos proches reçoivent vos alertes où qu'ils soient. Si vous le décidez, ils voient aussi votre position sur une carte : un parent peut savoir où sont ses enfants.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div><h3 data-t="feat.voice.t">À la voix</h3><p data-t="feat.voice.p">Dites « on m'agresse », « il y a le feu » ou « on vole ma voiture » : l'application comprend et prépare la bonne alerte, en français, lingala ou swahili.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg><div><h3 data-t="feat.ia.t">Prévention</h3><p data-t="feat.ia.p">L'application apprend des alertes passées et prévient la veille : « Demain soir, risque d'agression à Kampemba : soyez prudents ».</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3M17 21V3M12 6v2M12 11v2M12 16v2"/></svg><div><h3 data-t="feat.traffic.t">Embouteillages</h3><p data-t="feat.traffic.p">Signalez une route bouchée, évitez celles que les autres ont signalées dans les trois dernières heures.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><div><h3 data-t="feat.chat.t">Discussions en direct</h3><p data-t="feat.chat.p">Une discussion pour votre commune, votre groupe de quartier et chaque alerte. On voit qui est en ligne et qui écrit.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg><div><h3 data-t="feat.pro.t">Secours qualifiés</h3><p data-t="feat.pro.p">Médecins, infirmiers et secouristes peuvent se signaler : quand quelqu'un cherche un médecin, ils sont reconnus.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><div><h3 data-t="feat.lines.t">112, 126, 164</h3><p data-t="feat.lines.p">Les numéros des urgences, de la police et des pompiers, à un seul geste.</p></div></div>
-          <div class="feature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><div><h3 data-t="feat.lang.t">Six langues</h3><p data-t="feat.lang.p">Français, lingala, swahili, tshiluba, kikongo et anglais.</p></div></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="band" id="villes">
+    <section class="bloc" id="villes">
       <div class="wrap">
         <h2 data-t="cities.title">Kinshasa et Lubumbashi, deux villes pilotes.</h2>
-        <p class="intro" data-t="cities.intro">À l'inscription, on choisit sa ville, sa commune puis son quartier de résidence. Une alerte, elle, indique toujours l'endroit où l'on se trouve.</p>
+        <p class="sous" data-t="cities.intro">À l'inscription, on choisit sa ville, sa commune puis son quartier de résidence. Une alerte, elle, indique toujours l'endroit où l'on se trouve.</p>
         <div class="cities">
           <article class="city">
             <div class="city-pic"><img src="img/kinshasa.webp" alt="Boulevard du centre de Kinshasa, capitale de la RDC" width="1200" height="797" loading="lazy"></div>
             <div class="city-body">
-              <span class="pilot" data-t="cities.badge">Ville pilote</span>
-              <strong>Kinshasa</strong>
+                            <strong>Kinshasa</strong>
               <span class="count"><b>24</b> <span data-t="cities.kin2">communes couvertes</span></span>
               <ul><li>Bandalungwa</li><li>Barumbu</li><li>Bumbu</li><li>Gombe</li><li>Kalamu</li><li>Kasa-Vubu</li><li>Kimbanseke</li><li>Kinshasa</li><li>Kintambo</li><li>Kisenso</li><li>Lemba</li><li>Limete</li><li>Lingwala</li><li>Makala</li><li>Maluku</li><li>Masina</li><li>Matete</li><li>Mont Ngafula</li><li>N'djili</li><li>Ngaba</li><li>Ngaliema</li><li>Ngiri-Ngiri</li><li>Nsele</li><li>Selembao</li></ul>
             </div>
@@ -247,8 +214,7 @@
           <article class="city">
             <div class="city-pic"><img src="img/lubumbashi.webp" alt="Immeuble moderne et drapeau de la RDC à Lubumbashi" width="1200" height="800" loading="lazy"></div>
             <div class="city-body">
-              <span class="pilot" data-t="cities.badge">Ville pilote</span>
-              <strong>Lubumbashi</strong>
+                            <strong>Lubumbashi</strong>
               <span class="count"><b>7</b> <span data-t="cities.lub2">communes couvertes · Haut-Katanga</span></span>
               <ul><li>Annexe</li><li>Kamalondo</li><li>Kampemba</li><li>Katuba</li><li>Kenya</li><li>Lubumbashi</li><li>Rwashi</li></ul>
             </div>
@@ -257,13 +223,14 @@
       </div>
     </section>
 
-    <section class="band photo parallax" style="--img:url(img/nuit.webp)">
-      <div class="wrap promise">
+    <section class="bloc clair" id="confiance">
+      <div class="wrap duo egal">
         <div>
           <h2 data-t="trust.title">Indépendante, pour 1 $ par mois.</h2>
-          <p class="intro" data-t="trust.intro">CITADEL appartient à ceux qui l'utilisent. Elle ne remplace pas les secours : elle prévient d'abord ceux qui sont le plus près.</p>
+          <p data-t="trust.intro">CITADEL appartient à ceux qui l'utilisent. Elle ne remplace pas les secours : elle prévient d'abord ceux qui sont le plus près.</p>
+          <p><b data-t="feat.lang.t">Six langues</b><br><span data-t="feat.lang.p">Français, lingala, swahili, tshiluba, kikongo et anglais.</span></p>
         </div>
-        <ul>
+        <ul class="liste une">
           <li><strong data-t="trust.1.t">Pas d'e-mail.</strong> <span data-t="trust.1.p">Un numéro de téléphone et un mot de passe suffisent.</span></li>
           <li><strong data-t="trust.2.t">Votre numéro reste privé.</strong> <span data-t="trust.2.p">Seuls vous et l'administrateur le voient.</span></li>
           <li><strong data-t="trust.3.t">Votre position vous appartient.</strong> <span data-t="trust.3.p">Elle n'est montrée qu'avec une alerte, ou à votre famille si vous l'activez.</span></li>
@@ -272,23 +239,24 @@
       </div>
     </section>
 
-    <section class="band" id="questions">
+    <section class="bloc" id="questions">
       <div class="wrap">
         <h2 data-t="faq.title">Vos questions.</h2>
         <div class="faq">
           <details><summary data-t="faq.1.q">Combien ça coûte ?</summary><p data-t="faq.1.a">1 $ par mois, sans publicité. L’abonnement se renouvelle chaque mois pour que votre compte reste actif. Il faut aussi un peu de données internet (quelques mégaoctets par mois).</p></details>
           <details><summary data-t="faq.2.q">Est-ce que CITADEL remplace la police ?</summary><p data-t="faq.2.a">Non. CITADEL prévient d'abord vos voisins et vos proches, qui sont les plus près. Les numéros 112, 126 et 164 restent à un geste dans l'application.</p></details>
           <details><summary data-t="faq.3.q">Comment rejoindre le groupe de mon quartier ?</summary><p data-t="faq.3.a">Inscrivez-vous en indiquant votre quartier. Le créateur du groupe vous voit dans la liste des habitants et vous invite : il vous suffit d'accepter. Vous pouvez aussi créer le groupe vous-même.</p></details>
-          <details><summary data-t="faq.4.q">Et si je ne suis pas chez moi ?</summary><p data-t="faq.4.a">L'alerte part de l'endroit où vous êtes. Votre groupe de quartier et votre famille la reçoivent quand même, et les personnes autour de vous aussi.</p></details>
-          <details><summary data-t="faq.5.q">Faut-il un smartphone ?</summary><p data-t="faq.5.a">Oui, un téléphone Android avec internet et la position activée. La version iPhone viendra plus tard.</p></details>
+          <details><summary data-t="faq.4.q">Et si je ne suis pas chez moi ?</summary><p data-t="faq.4.a">L'alerte part de l'endroit où vous êtes. Votre famille la reçoit toujours, et les personnes autour de vous aussi. Votre groupe de quartier, lui, n'est prévenu que si vous êtes dans le quartier : à des kilomètres, il ne pourrait pas venir.</p></details>
+          <details><summary data-t="faq.care.q">Que faire quand je reçois une alerte ?</summary><p data-t="faq.care.a">Prévenez d’abord les autorités : le 112, la police au 126, ou un militaire ou un chef du quartier que vous connaissez. Ensuite répondez « J’arrive », allez-y à plusieurs et restez prudent : ne vous jetez pas dans la gueule du loup.</p></details>
+          <details><summary data-t="faq.5.q">Faut-il un smartphone ?</summary><p data-t="faq.5.a">Oui, il faut un smartphone, avec internet et la position activée.</p></details>
         </div>
       </div>
     </section>
 
-    <section class="cta" id="installer">
+    <section class="bloc fin" id="installer">
       <div class="wrap">
         <h2 data-t="cta.title">Faites de votre quartier une citadelle.</h2>
-        <p data-t="cta.p2">Sur Android et sur iPhone. Installez-la, puis invitez vos voisins.</p>
+        <p class="sous" data-t="cta.p2">Sur Android et sur iPhone. Installez-la, puis invitez vos voisins.</p>
         <div class="stores">
           <a class="store" id="apk" href="https://github.com/Dosmuntes/citadel-site/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0z" fill="currentColor" stroke="none"/><path d="M7 9.5 5.5 7M17 9.5l1.5-2.5"/><circle cx="8.5" cy="14.5" r="1" fill="var(--coral)" stroke="none"/><circle cx="15.5" cy="14.5" r="1" fill="var(--coral)" stroke="none"/></svg><span><small data-t="cta.for">Télécharger pour</small><b>Android</b></span></a>
           <a class="store" id="ios" href="#installer" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12.6c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.6.8-3.3.8s-1.7-.8-2.9-.8C7.5 7.7 6 8.6 5.2 10c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.8 2.3s1.6-.7 2.9-.7 1.7.7 2.9.7 1.9-1.1 2.7-2.2c.8-1.2 1.2-2.4 1.2-2.5 0 0-2.3-.9-2.4-4.1zM14.3 6c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.6.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/></svg><span><small data-t="cta.for">Télécharger pour</small><b>iPhone</b></span><em data-t="cta.soon">Bientôt</em></a>
@@ -299,15 +267,16 @@
           <li data-t="cta.s2">Si le téléphone le demande, autorisez l'installation depuis le navigateur.</li>
           <li data-t="cta.s3">Touchez « Installer », ouvrez CITADEL et créez votre compte.</li>
         </ol>
+        <p class="signature" data-t="foot.1">CITADEL, l’application d’alerte SOS entre voisins.</p>
       </div>
     </section>
   </main>
 
-  <footer class="foot">
-    <div class="wrap foot-grid">
-      <div class="foot-brand"><img src="logo.svg" alt="Logo de CITADEL, application d’alerte SOS" width="40" height="40"><div><strong>CITADEL</strong><span data-t="foot.1">CITADEL, l’application d’alerte SOS entre voisins.</span></div></div>
+  <footer class="pied">
+    <div class="wrap">
+      <span>© 2026 CITADEL. <span data-t="foot.rights">Tous droits réservés.</span></span>
+      <a class="auteur" href="https://erickluboya.com" target="_blank" rel="noopener"><span data-t="foot.by">Conçu et réalisé par</span> Erick Luboya</a>
     </div>
-    <div class="wrap foot-legal"><span>© 2026 CITADEL</span><a class="made" href="https://erickluboya.com" target="_blank" rel="noopener"><span data-t="foot.by">Conçu et réalisé par</span> Erick Luboya</a></div>
   </footer>
 
   <script src="config.js"></script>
@@ -330,6 +299,20 @@
       }
       sel.addEventListener('change', () => { try { localStorage.setItem('citadel-lang', sel.value); } catch (e) {} apply(sel.value); });
       apply(pick());
+      // Les natures d'alerte défilent seules ; dès qu'on en touche une, on choisit soi-même.
+      const kinds = [...document.querySelectorAll('#natures button')], recu = document.getElementById('recu'), quoi = document.getElementById('recu-quoi');
+      let cur = -1;
+      function show(i) {
+        cur = i;
+        kinds.forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+        recu.style.setProperty('--c', kinds[i].style.getPropertyValue('--c'));
+        quoi.textContent = kinds[i].textContent;
+        quoi.classList.remove('change'); void quoi.offsetWidth; quoi.classList.add('change');
+      }
+      show(0);
+      let tour = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : setInterval(() => show((cur + 1) % kinds.length), 2200);
+      kinds.forEach((b, i) => b.addEventListener('click', () => { clearInterval(tour); show(i); }));
+      sel.addEventListener('change', () => show(cur));
       // Lien direct vers le dernier APK quand GitHub répond ; sinon la page des versions.
       fetch('https://api.github.com/repos/Dosmuntes/citadel-site/releases/latest').then((r) => r.json()).then((r) => {
         const a = (r.assets || []).find((x) => /\.apk$/.test(x.name));
@@ -338,33 +321,6 @@
       const ios = (window.CITADEL || {}).ios, el = document.getElementById('ios');
       if (ios) { el.href = ios; el.removeAttribute('aria-disabled'); el.querySelector('em').remove(); }
       else el.addEventListener('click', (e) => e.preventDefault());
-    })();
-
-    // Plan du quartier : rues et voisins placés une fois pour toutes (graine fixe).
-    (function () {
-      const ns = 'http://www.w3.org/2000/svg';
-      const streets = document.getElementById('streets');
-      for (let i = 1; i < 8; i++) {
-        for (const [x1, y1, x2, y2] of [[0, i * 50 + (i % 2) * 8, 400, i * 50 - (i % 3) * 6], [i * 50 - (i % 2) * 7, 0, i * 50 + (i % 3) * 5, 400]]) {
-          const l = document.createElementNS(ns, 'line');
-          Object.entries({ x1, y1, x2, y2, class: 'street' }).forEach(([k, v]) => l.setAttribute(k, v));
-          streets.appendChild(l);
-        }
-      }
-      let seed = 7;
-      const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-      const g = document.getElementById('neighbours');
-      let k = 0;
-      for (let i = 0; i < 46; i++) {
-        const x = 20 + rnd() * 360, y = 20 + rnd() * 360;
-        const d = Math.hypot(x - 200, y - 200);
-        if (d < 26) continue;
-        const c = document.createElementNS(ns, 'circle');
-        c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 5);
-        c.setAttribute('class', d < 110 ? 'n in' : 'n');
-        if (d < 110) c.style.animationDelay = (1.2 + d / 140 + (k++) * 0.05).toFixed(2) + 's';
-        g.appendChild(c);
-      }
     })();
   </script>
 </body>

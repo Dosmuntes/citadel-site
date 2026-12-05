@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tableau de bord : CITADEL</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#1A0F2E">
+  <meta name="theme-color" content="#0C0C0D">
   <link rel="icon" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=9">
   <script src="config.js"></script>
   <style>
     .heat { border-collapse: separate; border-spacing: 2px; width: 100%; table-layout: fixed; }
-    .heat th { font: 600 11px Sora, sans-serif; color: var(--muted); text-align: center; padding: 2px 0; }
+    .heat th { font: 600 11px Outfit, sans-serif; color: var(--muted); text-align: center; padding: 2px 0; }
     .heat th.d { text-align: left; width: 74px; }
-    .heat td { height: 26px; border-radius: 3px; text-align: center; font: 700 11px Sora, sans-serif; color: #1A0F2E; background: rgba(244, 215, 212, .06); }
+    .heat td { height: 26px; border-radius: 3px; text-align: center; font: 700 11px Outfit, sans-serif; color: #0C0C0D; background: rgba(237, 230, 216, .06); }
     .report h3 { margin: 18px 0 6px; font-size: 16px; }
     .report .big { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .report .big div { border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px; }
@@ -405,7 +405,7 @@
       const max = Math.max(1, ...rows.map((r) => r.n));
       $('hours-title').textContent = `Quand les incidents arrivent ${S.commune ? 'à ' + S.commune : 'dans toutes les communes'}`;
       $('heat').innerHTML = `<table class="heat" aria-label="Incidents par jour et par heure"><thead><tr><th class="d"></th>${Array.from({ length: 24 }, (_, h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${
-        grid.map((line, d) => `<tr><th class="d">${DAYS[d]}</th>${line.map((n, h) => `<td title="${DAYS[d]} ${h} h : ${plural(n, 'incident', 'incidents')}" style="${n ? `background:rgba(255,107,107,${(0.25 + 0.75 * n / max).toFixed(2)})` : ''}">${n || ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+        grid.map((line, d) => `<tr><th class="d">${DAYS[d]}</th>${line.map((n, h) => `<td title="${DAYS[d]} ${h} h : ${plural(n, 'incident', 'incidents')}" style="${n ? `background:rgba(212, 55, 44,${(0.25 + 0.75 * n / max).toFixed(2)})` : ''}">${n || ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
       const best = [...rows].sort((a, b) => b.n - a.n).slice(0, 3);
       $('heat-top').textContent = best.length ? 'Les moments les plus dangereux : ' + best.map((r) => `${DAYS[r.dow - 1].toLowerCase()} vers ${r.hour} h (${r.n})`).join(', ') + '.' : 'Aucun incident sur cette période.';
     }

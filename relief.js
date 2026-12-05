@@ -1,7 +1,7 @@
 // Carte en relief et globe en 3D pour les tableaux de bord : ça tourne tout seul, la souris donne le chiffre.
 import * as THREE from 'https://esm.sh/three@0.170.0';
 
-const PLUM = new THREE.Color('#4A2560'), CORAL = new THREE.Color('#FF6B6B');
+const PLUM = new THREE.Color('#4A2560'), CORAL = new THREE.Color('#D4372C');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Monte la scène dans el. Renvoie { relief(shapes, dots), globe(bars) } ; onPick(nom) au clic sur une forme. */
@@ -13,7 +13,7 @@ export function mount3d(el, onPick = () => {}) {
   el.append(renderer.domElement, tip);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
-  scene.add(new THREE.AmbientLight('#F4D7D4', 1.1));
+  scene.add(new THREE.AmbientLight('#EDE6D8', 1.1));
   const sun = new THREE.DirectionalLight('#ffffff', 2.2);
   sun.position.set(2, 4, 3);
   scene.add(sun);
@@ -61,7 +61,7 @@ export function mount3d(el, onPick = () => {}) {
           new THREE.MeshStandardMaterial({ color: PLUM.clone().lerp(CORAL, s.n / max), roughness: 0.55, metalness: 0.1 }));
         mesh.scale.z = calm ? h : 0.001;
         mesh.userData = { label: s.label, name: s.name, h };
-        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 30), new THREE.LineBasicMaterial({ color: '#F4D7D4', transparent: true, opacity: 0.35 })));
+        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 30), new THREE.LineBasicMaterial({ color: '#EDE6D8', transparent: true, opacity: 0.35 })));
         flat.add(mesh);
         hits.push(mesh); grow.push(mesh);
       }
@@ -83,12 +83,12 @@ export function mount3d(el, onPick = () => {}) {
       const phi = ((90 - lat) * Math.PI) / 180, th = ((lng + 180) * Math.PI) / 180;
       return new THREE.Vector3(-r * Math.sin(phi) * Math.cos(th), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(th));
     };
-    pivot.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshStandardMaterial({ color: '#24143A', roughness: 0.9 })));
+    pivot.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshStandardMaterial({ color: '#161617', roughness: 0.9 })));
     const max = Math.max(1, ...bars.map((b) => b.n));
     for (const b of bars) {
       const h = 0.02 + 0.5 * (b.n / max);
       const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 10).translate(0, 0.5, 0),
-        new THREE.MeshBasicMaterial({ color: b.n ? CORAL : '#F4D7D4' }));
+        new THREE.MeshBasicMaterial({ color: b.n ? CORAL : '#EDE6D8' }));
       bar.position.copy(at(b.lat, b.lng));
       bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), at(b.lat, b.lng).normalize());
       bar.scale.y = calm ? h : 0.001;
