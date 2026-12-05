@@ -975,7 +975,7 @@ window.TEXTES = {
     "pro.6": "You only see your agents, and only while they are on duty. Never the residents.",
     "pro.8": "You create your agents’ accounts: they receive a number and a password.",
     "pro.7": "Each agent pins their post: if they move more than 500 m away, the office is told.",
-    "pro.cta": "Equip my company",
+    "pro.cta": "I run a security company: contact us",
     "pro.t.city": "Lubumbashi · live",
     "pro.t.sos": "🆘 SOS · Patrick K.",
     "pro.t.where": "Kampemba, avenue Kasaï · just now",
