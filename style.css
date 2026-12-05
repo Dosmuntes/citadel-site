@@ -12,7 +12,7 @@
   --muted: #8A8D93;
   --faint: #7E8086;
   --line: #2A2A2C;
-  --surface: #161617;
+  --surface: rgba(22, 22, 23, .82);
   --r-s: 3px;
   --r-m: 4px;
   --r-l: 6px;
@@ -21,7 +21,10 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; min-height: 100vh; background: var(--night); color: var(--text);
+  /* Comme dans l'application : le noir domine, avec une lueur violette discrète (reste du tout premier design). */
+  margin: 0; min-height: 100vh; color: var(--text);
+  background: radial-gradient(55% 45% at 12% 0%, rgba(122, 46, 111, .24), transparent 70%), radial-gradient(45% 40% at 100% 8%, rgba(59, 27, 79, .42), transparent 70%), radial-gradient(60% 50% at 60% 100%, rgba(90, 59, 140, .14), transparent 70%), var(--night);
+  background-attachment: fixed;
   font: 400 17px/1.6 Outfit, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; }
