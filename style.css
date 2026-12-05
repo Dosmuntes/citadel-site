@@ -1,15 +1,15 @@
 /* CITADEL — site public, connexion et tableau de bord. Thème « Charbon » : noir charbon, blanc os, gris fumée, un seul rouge. */
 :root {
-  --night: #0C0C0D;
+  --night: #0B0B0C;
   --deep: #101011;
   --plum: #1C1C1C;
   --violet: #2A2A2C;
-  --pink: #9A9CA1;
-  --cream: #EDE6D8;
+  --pink: #8A8D93;
+  --cream: #D6D8DC;
   --coral: #D4372C;
   --coral-ink: #F0564B;
-  --text: #EDE6D8;
-  --muted: #9A9CA1;
+  --text: #D6D8DC;
+  --muted: #8A8D93;
   --faint: #7E8086;
   --line: #2A2A2C;
   --surface: #161617;

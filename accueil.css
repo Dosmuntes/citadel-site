@@ -1,10 +1,10 @@
-/* CITADEL — page d'accueil. Thème « Charbon » : noir charbon, blanc os, gris fumée, un seul rouge. Coins 3 à 6 px. */
+/* CITADEL — page d'accueil. Thème « Fumée » : noir de jais, gris fumée, un seul rouge ; une brume dérive en haut et en bas de page. Coins 3 à 6 px. */
 :root {
-  --nuit: #0C0C0D;
-  --sol: #131314;
-  --trait: #2A2A2C;
-  --os: #EDE6D8;
-  --fumee: #9A9CA1;
+  --nuit: #0B0B0C;
+  --sol: #141415;
+  --trait: #2A2B2E;
+  --os: #D6D8DC;
+  --fumee: #8A8D93;
   --rouge: #D4372C;
   --rouge-texte: #F0564B;
   --vert: #56C596;
@@ -204,6 +204,12 @@ figcaption { margin-top: 16px; font-size: 14.5px; color: var(--fumee); max-width
 /* Le léopard, dans l'ombre, à droite. */
 .fin::before { content: ""; position: absolute; inset: 0 0 0 42%; background: url(img/leopard.webp) center 30% / cover; opacity: .07; filter: saturate(.7) contrast(1.1); -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%), linear-gradient(#000 60%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 55%), linear-gradient(#000 60%, transparent); mask-composite: intersect; }
 .fin .wrap { position: relative; }
+/* Brume : seulement derrière le haut de page et la dernière section, lente et discrète. */
+.ouverture::after, .fin::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url(img/brume.png) 0 100% / 1400px 700px repeat-x; opacity: .9; animation: brume 90s linear infinite; }
+.fin::after { background-position: 0 50%; opacity: .6; }
+@keyframes brume { to { background-position-x: -1400px; } }
+.ouverture .wrap { position: relative; z-index: 1; }
+.fin .wrap { z-index: 1; }
 .stores { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
 .store { position: relative; display: inline-flex; align-items: center; gap: 12px; min-width: 220px; padding: 12px 20px; border-radius: var(--r); background: var(--rouge); color: #fff; text-decoration: none; }
 .store:hover { background: #BF2F25; }
@@ -264,7 +270,7 @@ figcaption { margin-top: 16px; font-size: 14.5px; color: var(--fumee); max-width
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .voyant, .anim, .anim *, .recu-quoi.change { animation: none; }
+  .voyant, .anim, .anim *, .recu-quoi.change, .ouverture::after, .fin::after { animation: none; }
   .voix i { transform: scaleY(.6); } .rayon i { opacity: .5; }
   .btn { transition: none; }
 }
