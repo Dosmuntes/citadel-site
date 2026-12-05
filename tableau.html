@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
   <script src="config.js"></script>
   <style>
     .heat { border-collapse: separate; border-spacing: 2px; width: 100%; table-layout: fixed; }
@@ -21,8 +21,6 @@
     .report .big { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .report .big div { border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px; }
     .report .big b { display: block; font-size: 26px; }
-    .tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12px; font-weight: 700; }
-    .tag.bad { background: rgba(255, 107, 107, .18); color: var(--coral); } .tag.good { background: rgba(95, 211, 162, .16); color: #5FD3A2; }
     /* Impression du rapport mensuel : noir sur blanc, sans menus. */
     @media print {
       .top, .side, #filters, .no-print, .dash-head { display: none !important; }
@@ -56,6 +54,7 @@
         <button type="button" data-tab="monthly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Rapport du mois</span></button>
         <button type="button" data-tab="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Utilisateurs</span></button>
         <button type="button" data-tab="houses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><span>Sociétés de sécurité</span></button>
+        <button type="button" data-tab="police"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5Z"/><path d="m12 8 1.2 2.5 2.8.4-2 2 .5 2.8L12 14.4l-2.5 1.3.5-2.8-2-2 2.8-.4Z"/></svg><span>Police</span></button>
         <button type="button" data-tab="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Messages</span><span class="count" id="c-msg" hidden></span></button>
         <button type="button" data-tab="ratings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/></svg><span>Avis</span></button>
       </nav>
@@ -97,7 +96,8 @@
           <div class="grid2 even">
             <section class="box">
               <h2>Nature des incidents</h2>
-              <div class="rows" id="kinds"></div>
+              <p class="sub">Plus le mot est gros, plus il y a d'incidents de cette nature. Cliquez sur un mot pour voir la liste.</p>
+              <div class="cloud" id="kinds"></div>
             </section>
             <section class="box ia">
               <h2>Ce que dit l’IA</h2>
@@ -178,6 +178,25 @@
           </section>
         </div>
 
+        <div class="grid2" data-panel="police">
+          <section class="box">
+            <h2 id="police-title">Module police</h2>
+            <p class="sub" id="police-sub"></p>
+            <div id="police"></div>
+          </section>
+          <section class="box">
+            <h2>Nommer le super administrateur police</h2>
+            <form class="form" id="po-form" novalidate style="margin-top:0">
+              <input id="po-admin" placeholder="Son nom" aria-label="Nom du super administrateur police" autocomplete="off">
+              <input id="po-phone" type="tel" placeholder="Son numéro, ex. 081 234 5678" aria-label="Numéro du super administrateur police" autocomplete="off">
+              <p class="sub" style="margin:0">Il regarde toutes les provinces et crée chaque province avec son administrateur. S'il n'a pas encore de compte, CITADEL le crée et vous montre un mot de passe provisoire à lui donner. Il se connecte sur ce site, bouton « Connexion ».</p>
+              <p class="msg" id="po-msg" role="status"></p>
+              <div class="cred" id="po-cred" hidden></div>
+              <button class="btn btn-coral" type="submit" id="po-go">Nommer</button>
+            </form>
+          </section>
+        </div>
+
         <section data-panel="messages">
           <p class="sub" style="margin:0 0 10px">Une discussion par société de sécurité, avec son administrateur. Il vous répond depuis son tableau de bord ou depuis l'application.</p>
           <div id="chat"></div>
@@ -195,8 +214,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module">
-    import { createAccount, db, normalizePhone } from './db.js';
+    import { createAccount, db, nameAdmin, normalizePhone } from './db.js';
     import { dmRoom, mountChat } from './chat.js';
+    import { cloud, countTo } from './anim.js';
     const $ = (id) => document.getElementById(id);
     const DAY = 86400000, OFFSET = 3600000; // les jours sont comptés à l'heure de Kinshasa (UTC+1)
     const KINDS = { sos: 'SOS', kuluna: 'Kuluna', agression: 'Agression', vol: 'Vol', carjacking: 'Carjacking', malaise: 'Malaise', medecin: 'On cherche un médecin', incendie: 'Incendie', accident: 'Accident', trajet: 'Trajet non terminé', autre: 'Autre danger' };
@@ -211,10 +231,11 @@
       monthly: { title: 'Rapport du mois', f: [] },
       users: { title: 'Utilisateurs', f: ['place', 'dates'] },
       houses: { title: 'Sociétés de sécurité', f: [] },
+      police: { title: 'Police', f: [] },
       messages: { title: 'Messages', f: [] },
       ratings: { title: 'Avis', f: [] },
     };
-    const S = { tab: 'situation', users: [], alerts: [], responses: [], warnings: [], houses: [], agents: [], ratings: [], names: {}, communes: [],
+    const S = { tab: 'situation', users: [], alerts: [], responses: [], warnings: [], houses: [], agents: [], ratings: [], police: [], provinces: [], names: {}, communes: [],
       city: '', commune: '', quartier: '', kind: '', from: '', to: '', only: '', q: '', shown: 50, sel: null, hCity: 'Kinshasa' };
     let chat, me;
 
@@ -252,7 +273,9 @@
 
     // ---------- Données ----------
     async function loadAll() {
-      const [u, c, w, h, ag, rt] = await Promise.all([
+      const [ps, pp, u, c, w, h, ag, rt] = await Promise.all([
+        db.from('police_supers').select('user_id'),
+        db.from('police_provinces').select('name').order('name'),
         db.rpc('admin_users'),
         db.from('communes').select('name, city').order('name'),
         db.from('warnings').select('*').gte('day', localDay()).order('day').order('probability', { ascending: false }),
@@ -261,6 +284,7 @@
         db.from('app_ratings').select('user_id, stars, comment, updated_at').order('updated_at', { ascending: false }).limit(500),
       ]);
       if (u.error) return false;
+      S.police = ps.data ?? []; S.provinces = pp.data ?? [];
       S.users = u.data; S.communes = c.data ?? []; S.warnings = w.data ?? []; S.houses = h.data ?? []; S.agents = ag.data ?? []; S.ratings = rt.data ?? [];
       S.names = Object.fromEntries(S.users.map((x) => [x.id, x.full_name]));
       await loadAlerts();
@@ -319,11 +343,11 @@
       $('sub').textContent = f.includes('dates') ? `${placeName()}, ${periodName()}. Mis à jour en direct.` : f.length ? `${placeName()}. Mis à jour en direct.` : '';
 
       // Situation
-      $('s-period').textContent = period.length;
+      countTo($('s-period'), period.length);
       $('s-period-l').textContent = S.from === S.to ? `incidents le ${dayFr(S.from)}` : 'incidents sur la période';
-      $('s-today').textContent = placed.filter((a) => isToday(a.created_at)).length;
-      $('s-live').textContent = live.length;
-      $('s-users').textContent = users.length;
+      countTo($('s-today'), placed.filter((a) => isToday(a.created_at)).length);
+      countTo($('s-live'), live.length);
+      countTo($('s-users'), users.length);
       // Par commune (ou par quartier quand une commune est choisie) : toutes, même celles à zéro.
       const byQ = !!S.commune;
       const keys = byQ ? [...new Set(placed.filter((a) => a.quartier).map((a) => a.quartier.trim()))]
@@ -340,8 +364,7 @@
         : [...ranked].reverse().filter(([k]) => !hot.some(([h]) => h === k)).slice(0, 6).map(([k, v]) => bar(k, v, period.length, attr(k), v ? prov(k) : 'aucun incident')).join('')
           || '<p class="empty">Tous les lieux ont eu des incidents sur la période.</p>';
       const kinds = count(period.map((a) => a.kind));
-      $('kinds').innerHTML = Object.keys(KINDS).filter((k) => kinds[k]).sort((a, b) => kinds[b] - kinds[a]).map((k) => bar(KINDS[k], kinds[k], period.length, `data-k="${k}"`)).join('')
-        || '<p class="empty">Aucun incident sur la période.</p>';
+      cloud($('kinds'), Object.keys(KINDS).filter((k) => kinds[k]).sort((a, b) => kinds[b] - kinds[a]).map((k) => ({ key: k, label: KINDS[k], n: kinds[k] })), (k) => openIncidents({ kind: k }));
       $('ia').innerHTML = summary(period).map((p) => `<p>${esc(p)}</p>`).join('');
 
       // Incidents
@@ -367,7 +390,7 @@
       $('ucount-title').textContent = S.commune ? `Par quartier de ${S.commune}` : 'Par commune';
       $('ucount').innerHTML = Object.entries(uBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => bar(k, v, users.length, S.commune ? 'tabindex="-1"' : `data-uc="${esc(k)}"`)).join('') || '<p class="empty">Aucun utilisateur.</p>';
 
-      renderHouses(); renderRatings();
+      renderHouses(); renderRatings(); renderPolice();
       if (S.tab === 'hours') renderHours();
       if (S.tab === 'monthly') renderMonthly();
     }
@@ -471,6 +494,37 @@
       $('h-city').innerHTML = ['Kinshasa', 'Lubumbashi'].map((c) => `<button type="button" data-v="${c}" aria-pressed="${c === S.hCity}">${c}</button>`).join('');
       chat?.setRooms(S.houses.filter((h) => h.admin_id && h.admin_id !== me).map((h) => ({ room: dmRoom(me, h.admin_id), title: h.name, sub: `Administrateur : ${byId[h.admin_id]?.full_name ?? '…'}` })));
     }
+
+    // Le module police est branché dès qu'un super administrateur police est nommé ; sans lui, rien n'existe côté police.
+    function renderPolice() {
+      const byId = Object.fromEntries(S.users.map((u) => [u.id, u]));
+      $('police-title').textContent = S.police.length ? 'Module police : branché' : 'Module police : éteint';
+      $('police-sub').textContent = S.police.length
+        ? (S.provinces.length ? `La police reçoit les alertes de : ${S.provinces.map((p) => p.name).join(', ')}. Ailleurs, rien ne change.` : "Aucune province n'est encore créée : rien ne change pour les habitants tant que le super administrateur police n'en crée pas.")
+        : "Rien ne part à la police. Nommez un super administrateur police pour brancher le module ; vous pourrez le retirer à tout moment.";
+      $('police').innerHTML = S.police.map((x) => { const u = byId[x.user_id]; return `<div class="item"><div><b>${esc(u?.full_name ?? '…')}</b><small>Super administrateur police · ${esc(phone(u?.phone))}</small></div><button class="btn btn-ghost" type="button" data-drop="${esc(u?.phone ?? '')}">Retirer</button></div>`; }).join('');
+    }
+    $('police').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-drop]'); if (!b) return;
+      b.disabled = true;
+      await db.rpc('police_set_super', { admin_phone: b.dataset.drop, active: false });
+      await loadAll();
+    });
+    $('po-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const admin = $('po-admin').value.trim(), p = normalizePhone($('po-phone').value);
+      const say = (t) => ($('po-msg').textContent = t);
+      if (!p) return say('Numéro congolais attendu, par exemple 081 234 5678.');
+      $('po-go').disabled = true; $('po-cred').hidden = true; say('');
+      try {
+        const password = await nameAdmin('police_set_super', { admin_phone: p }, p, admin, 'Gombe');
+        if (password) { $('po-cred').hidden = false; $('po-cred').innerHTML = `Identifiants de ${esc(admin)}, à lui donner :<br><b>Numéro : ${esc(phone(p))}<br>Mot de passe provisoire : ${esc(password)}</b>`; }
+        say('Le super administrateur police est nommé.');
+        $('po-form').reset();
+        await loadAll();
+      } catch (err) { say(err.message); }
+      $('po-go').disabled = false;
+    });
 
     function renderRatings() {
       const list = S.ratings, avg = list.length ? list.reduce((t, r) => t + r.stars, 0) / list.length : 0;

@@ -43,8 +43,10 @@
       if (await isAdmin()) return location.replace('tableau.html');
       const { data } = await db.rpc('my_company');
       if ((data || []).some((c) => c.role === 'admin')) return location.replace('societe.html');
+      const { data: p } = await db.rpc('police_my');
+      if (p && (p.super || p.province || p.commune)) return location.replace('police.html');
       await db.auth.signOut();
-      show("Ce compte n'a pas de tableau de bord : il est réservé au super administrateur et aux administrateurs des maisons de sécurité. Utilisez l'application sur votre téléphone.");
+      show("Ce compte n'a pas de tableau de bord : il est réservé au super administrateur, aux administrateurs des maisons de sécurité et aux responsables de la police. Utilisez l'application sur votre téléphone.");
     }
     db.auth.getSession().then(({ data }) => data.session && route());
 

@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Police : CITADEL</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1A0F2E">
+  <link rel="icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css?v=9">
+  <script src="config.js"></script>
+  <style>
+    #map { height: 560px; border-radius: var(--r-l); border: 1px solid var(--line); background: var(--deep); }
+    #map .leaflet-tile-pane { filter: invert(1) hue-rotate(200deg) brightness(.85) contrast(.9) saturate(.6); }
+    .leaflet-tooltip { background: rgba(26, 15, 46, .92); color: #fbefee; border: 1px solid var(--line); border-radius: 6px; font: 600 12px Sora, sans-serif; }
+    /* Rouge : nos agents. Vert : SOS de sécurité. Jaune : urgence de santé. Ce qui clignote attend d'être assigné. */
+    .pin { border-radius: 50%; border: 3px solid rgba(255, 255, 255, .9); cursor: pointer; }
+    .pin.agent { background: #E5484D; } .pin.agent.busy { background: transparent; border-color: #E5484D; }
+    .pin.green { background: #5FD3A2; } .pin.yellow { background: #F5D547; }
+    .pin.blink.green { animation: ping-g 1.2s ease-out infinite; } .pin.blink.yellow { animation: ping-y 1.2s ease-out infinite; }
+    @keyframes ping-g { 0% { box-shadow: 0 0 0 0 rgba(95, 211, 162, .9); } 100% { box-shadow: 0 0 0 26px rgba(95, 211, 162, 0); } }
+    @keyframes ping-y { 0% { box-shadow: 0 0 0 0 rgba(245, 213, 71, .9); } 100% { box-shadow: 0 0 0 26px rgba(245, 213, 71, 0); } }
+    .legend { flex-wrap: wrap; } .legend i { border-radius: 50%; } .legend i.ring { background: none !important; border: 2px solid #E5484D; }
+    .fiche { width: min(620px, calc(100% - 32px)); max-height: calc(100vh - 40px); overflow-y: auto; border-color: var(--line); }
+    .fiche dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 12px 0; font-size: 15px; }
+    .fiche dt { color: var(--faint); font-size: 13px; padding-top: 2px; } .fiche dd { margin: 0; overflow-wrap: anywhere; }
+    .fiche h3 { font-size: 15px; margin: 18px 0 8px; } .fiche a { color: var(--coral); }
+    .near { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--r-m); margin-bottom: 6px; cursor: pointer; }
+    .near input { width: 18px; height: 18px; accent-color: var(--coral); } .near small { color: var(--muted); display: block; font-size: 12px; } .near b { font-size: 14px; }
+    .near:has(input:checked) { border-color: var(--coral); background: rgba(255, 107, 107, .08); }
+    .rep { border-left: 3px solid #5FD3A2; padding: 2px 0 2px 12px; margin: 8px 0; } .rep.wait { border-color: #F4B860; } .rep p { margin: 2px 0; font-size: 14px; }
+    .fiche input[type=text] { width: 100%; min-height: 42px; padding: 8px 12px; border-radius: var(--r-m); border: 1px solid var(--line); background: rgba(20, 11, 36, .7); color: var(--text); font: 400 15px Sora, sans-serif; }
+    .agent { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .agent b { font-size: 15px; } .agent small { display: block; color: var(--muted); font-size: 13px; }
+    .x { border: 0; background: none; color: var(--faint); font-size: 18px; cursor: pointer; }
+    .form select { width: 100%; min-height: 44px; padding: 0 12px; border-radius: var(--r-m); border: 1px solid var(--line); background: var(--night); color: var(--text); font: 400 15px Sora, sans-serif; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap wide">
+      <a class="brand" href="./"><img src="logo.svg" alt="">CITADEL</a>
+      <nav aria-label="Compte"><button class="btn btn-ghost" id="logout" type="button">Se déconnecter</button></nav>
+    </div>
+  </header>
+
+  <main class="wrap wide dash" aria-busy="true" id="app">
+    <div class="denied" id="denied" hidden>
+      <h1>Accès réservé</h1>
+      <p>Cette page est réservée aux responsables de la police. Les agents utilisent l'application sur leur téléphone.</p>
+      <a class="btn btn-ghost" href="./">Retour à l'accueil</a>
+    </div>
+
+    <div class="shell" id="board" hidden>
+      <nav class="side" id="side" aria-label="Rubriques de la police">
+        <button type="button" data-tab="live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg><span>Carte en direct</span><span class="count" id="c-new" hidden></span></button>
+        <button type="button" data-tab="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M6 20V10M12 20V4M18 20v-7"/></svg><span>Tableau de bord</span></button>
+        <button type="button" data-tab="cases"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Incidents</span></button>
+        <button type="button" data-tab="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Rapports</span></button>
+        <button type="button" data-tab="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Agents</span></button>
+        <button type="button" data-tab="org"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><span id="org-label">Provinces</span></button>
+      </nav>
+
+      <div class="pane">
+        <div class="dash-head" style="margin-bottom:4px">
+          <div><h1 id="name">Police</h1><p id="sub"></p></div>
+        </div>
+        <div class="stats">
+          <button type="button" class="stat live" data-go="nouveau"><b id="k-new">0</b><span>à assigner</span></button>
+          <button type="button" class="stat" data-go="en_cours"><b id="k-run">0</b><span>en cours</span></button>
+          <button type="button" class="stat" data-go="regle"><b id="k-done">0</b><span id="k-done-l">réglés sur la période</span></button>
+          <button type="button" class="stat" data-go="agents"><b id="k-free">0</b><span id="k-free-l">agents disponibles</span></button>
+        </div>
+
+        <form class="filters box" id="filters" onsubmit="return false">
+          <label class="pick" id="f-prov-wrap">Province <select id="f-prov"></select></label>
+          <label class="pick" id="f-com-wrap">Commune <select id="f-com"></select></label>
+          <label class="pick">Nature <select id="f-kind"></select></label>
+          <span class="pick"><label for="f-from">Du</label> <input type="date" id="f-from"> <label for="f-to">au</label> <input type="date" id="f-to"></span>
+        </form>
+
+        <div class="box" data-panel="live">
+          <div class="legend">
+            <span><i style="background:#5FD3A2"></i>SOS de sécurité</span>
+            <span><i style="background:#F5D547"></i>urgence de santé</span>
+            <span><i style="background:#E5484D"></i>agent disponible</span>
+            <span><i class="ring"></i>agent occupé</span>
+            <span>Un point qui clignote attend d'être assigné.</span>
+          </div>
+          <div id="map" role="img" aria-label="Carte des incidents et des agents"></div>
+        </div>
+
+        <section class="pane" data-panel="board">
+          <div class="box" id="three-box">
+            <h2 id="three-title">Relief des incidents</h2>
+            <p class="sub">Plus un endroit est haut et rouge, plus il a eu d'incidents. Passez la souris dessus pour le chiffre, cliquez pour voir ses incidents.</p>
+            <div class="three" id="three"></div>
+          </div>
+          <div class="grid2 even">
+            <section class="box"><h2 id="hot-title">Communes les plus touchées</h2><div class="rows" id="hot"></div></section>
+            <section class="box"><h2>Nature des incidents</h2><div class="rows" id="kinds"></div></section>
+          </div>
+        </section>
+
+        <section class="box" data-panel="cases">
+          <div class="users-head">
+            <h2 id="cases-title">Incidents</h2>
+            <div class="seg" role="group" aria-label="État des incidents" id="f-status"></div>
+          </div>
+          <table class="pickable">
+            <thead><tr><th>Dossier</th><th>Date et heure</th><th>Nature</th><th>Lieu</th><th>État</th></tr></thead>
+            <tbody id="cases"></tbody>
+          </table>
+        </section>
+
+        <section class="box" data-panel="reports">
+          <h2 id="reports-title">Rapports</h2>
+          <p class="sub" id="reports-sub"></p>
+          <table class="pickable">
+            <thead><tr><th>Dossier</th><th>Date du rapport</th><th>Commune</th><th>Nature</th><th>Agent</th><th class="hide-sm"></th></tr></thead>
+            <tbody id="reports"></tbody>
+          </table>
+        </section>
+
+        <div class="box" data-panel="agents">
+          <h2 id="agents-title">Agents</h2>
+          <div id="agents"></div>
+          <form class="form" id="a-add" novalidate hidden>
+            <strong>Ajouter un agent</strong>
+            <input id="a-name" placeholder="Nom de l'agent" aria-label="Nom de l'agent" autocomplete="off">
+            <input id="a-phone" type="tel" placeholder="Numéro, ex. 081 234 5678" aria-label="Numéro de l'agent" autocomplete="off">
+            <input id="a-badge" placeholder="Matricule (facultatif)" aria-label="Matricule" autocomplete="off" maxlength="30">
+            <p class="sub" style="margin:0">CITADEL crée le compte de l'agent et vous montre son mot de passe provisoire : donnez-le-lui. À sa première connexion dans l'application, il choisit le sien.</p>
+            <p class="msg" id="a-msg" role="status"></p>
+            <div class="cred" id="a-cred" hidden></div>
+            <button class="btn btn-coral" type="submit">Ajouter l'agent</button>
+          </form>
+        </div>
+
+        <div class="grid2" data-panel="org">
+          <section class="box"><h2 id="org-title">Provinces</h2><div id="org"></div></section>
+          <section class="box">
+            <h2 id="o-title">Créer une province</h2>
+            <form class="form" id="o-form" novalidate style="margin-top:0">
+              <select id="o-place" aria-label="Lieu"></select>
+              <input id="o-admin" placeholder="Nom de son administrateur" aria-label="Nom de l'administrateur" autocomplete="off">
+              <input id="o-phone" type="tel" placeholder="Numéro de l'administrateur, ex. 081 234 5678" aria-label="Numéro de l'administrateur" autocomplete="off">
+              <p class="sub" style="margin:0" id="o-help"></p>
+              <p class="msg" id="o-msg" role="status"></p>
+              <div class="cred" id="o-cred" hidden></div>
+              <button class="btn btn-coral" type="submit" id="o-go">Créer</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <dialog class="pop fiche" id="fiche" aria-label="Fiche de l'incident"></dialog>
+  <dialog class="pop" id="pop" aria-labelledby="pop-who">
+    <p class="pop-tag"><span class="live-dot">Nouvel incident</span></p>
+    <h2 id="pop-who"></h2>
+    <p id="pop-where" class="muted"></p>
+    <div class="pop-actions">
+      <button class="btn btn-coral" type="button" id="pop-see">Ouvrir la fiche</button>
+      <button class="btn btn-ghost" type="button" onclick="this.closest('dialog').close()">Fermer</button>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module">
+    import { createAccount, db, nameAdmin, normalizePhone } from './db.js';
+    import { countTo } from './anim.js';
+    import COMMUNES from './communes.js';
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const DAY = 86400000, OFFSET = 3600000; // les jours sont comptés à l'heure de Kinshasa (UTC+1)
+    const KINDS = { sos: 'SOS', kuluna: 'Kuluna', agression: 'Agression', vol: 'Vol', carjacking: 'Carjacking', incendie: 'Incendie', accident: 'Accident', malaise: 'Malaise', medecin: 'On cherche un médecin', autre: 'Autre danger' };
+    const HEALTH = ['malaise', 'medecin'];
+    const STATUS = { nouveau: ['À assigner', 'bad'], en_cours: ['En cours', 'warn'], regle: ['Réglé', 'good'] };
+    // Les 26 provinces et leur chef-lieu (pour le globe et le centre de la carte).
+    const PROVINCES = [['Kinshasa', -4.33, 15.31], ['Kongo-Central', -5.82, 13.46], ['Kwango', -4.81, 17.04], ['Kwilu', -3.32, 17.37], ['Mai-Ndombe', -1.95, 18.27], ['Kasaï', -6.42, 20.8], ['Kasaï-Central', -5.9, 22.42], ['Kasaï-Oriental', -6.15, 23.6], ['Lomami', -6.13, 24.48], ['Sankuru', -4.97, 23.44], ['Maniema', -2.95, 25.92], ['Sud-Kivu', -2.51, 28.86], ['Nord-Kivu', -1.68, 29.22], ['Ituri', 1.56, 30.25], ['Haut-Uele', 2.77, 27.62], ['Tshopo', 0.52, 25.2], ['Bas-Uele', 2.79, 24.73], ['Nord-Ubangi', 4.28, 21.0], ['Mongala', 2.15, 21.51], ['Sud-Ubangi', 3.25, 19.77], ['Équateur', 0.05, 18.26], ['Tshuapa', -0.28, 20.88], ['Tanganyika', -5.95, 29.19], ['Haut-Lomami', -8.74, 25.0], ['Lualaba', -10.71, 25.47], ['Haut-Katanga', -11.66, 27.48]];
+    const p2 = (n) => String(n).padStart(2, '0');
+    const dateFr = (iso, time = true) => { const d = new Date(new Date(iso).getTime() + OFFSET); return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}${time ? ` ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}` : ''}`; };
+    const localDay = (t = Date.now()) => new Date(t + OFFSET).toISOString().slice(0, 10);
+    const dayStart = (ymd) => Date.parse(ymd + 'T00:00:00Z') - OFFSET;
+    const dayFr = (ymd) => ymd.split('-').reverse().join('/');
+    const ago = (iso) => { const s = Math.max(0, (Date.now() - new Date(iso)) / 1000); return s < 60 ? "à l'instant" : s < 3600 ? `il y a ${Math.floor(s / 60)} min` : s < 86400 ? `il y a ${Math.floor(s / 3600)} h` : `il y a ${Math.floor(s / 86400)} j`; };
+    const count = (xs) => xs.reduce((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {});
+    const pct = (n, t) => (t ? Math.round((n / t) * 100) : 0);
+    const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+    const phoneFr = (p) => (p ? `+${p.slice(0, 3)} ${p.slice(3, 6)} ${p.slice(6, 9)} ${p.slice(9)}` : '');
+    const place = (k) => [k.quartier, k.commune].filter(Boolean).join(', ');
+    const meters = (a, b) => { const R = 6371000, r = Math.PI / 180, x = (b.lng - a.lng) * r * Math.cos(((a.lat + b.lat) / 2) * r), y = (b.lat - a.lat) * r; return R * Math.sqrt(x * x + y * y); };
+    const far = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
+    const options = (el, items, current) => { el.innerHTML = items.map(([v, l]) => `<option value="${esc(v)}" ${v === current ? 'selected' : ''}>${esc(l)}</option>`).join(''); };
+    const bar = (label, n, total, attrs, small = '') =>
+      `<button class="row" type="button" ${attrs}><span class="name">${esc(label)}${small ? `<small>${esc(small)}</small>` : ''}</span><span class="bars"><span style="width:${pct(n, total)}%;${n ? 'min-width:4px' : ''}"></span></span><span class="n">${n}</span><span class="n pc">${pct(n, total)} %</span></button>`;
+    function toast(text) { $('toast').textContent = text; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 6000); }
+
+    const S = { tab: '', prov: '', com: '', kind: '', status: '', from: localDay(Date.now() - 29 * DAY), to: localDay(), cases: [], assigns: [], agents: [], provinces: [], communes: [], all: [], names: {}, open: null };
+    const seen = new Set();
+    let my, role, map, layer, three, threeKey = '';
+
+    $('logout').onclick = async () => { await db.auth.signOut(); location.replace('connexion.html'); };
+    const { data: s } = await db.auth.getSession();
+    if (!s.session) location.replace('connexion.html');
+    my = (await db.rpc('police_my')).data ?? {};
+    role = my.super ? 'super' : my.province ? 'province' : my.commune ? 'commune' : null;
+    $('app').setAttribute('aria-busy', 'false');
+    if (!role) { $('denied').hidden = false; throw new Error('pas responsable de police'); }
+    $('board').hidden = false;
+    const canAct = role !== 'super'; // le super administrateur regarde, il n'assigne pas
+    const myProv = my.province?.name ?? my.commune?.province ?? '';
+    if (role !== 'super') S.prov = myProv;
+    if (role === 'commune') S.com = my.commune.commune;
+    $('name').textContent = role === 'super' ? 'Police · toutes les provinces' : role === 'province' ? `Police · ${myProv}` : `Police · commune de ${my.commune.commune}`;
+    $('f-prov-wrap').hidden = role !== 'super';
+    $('f-com-wrap').hidden = role === 'commune';
+    $('three-box').hidden = role === 'commune';
+    document.querySelector('[data-tab="org"]').hidden = role === 'commune';
+    $('org-label').textContent = $('org-title').textContent = role === 'super' ? 'Provinces' : 'Communes';
+    $('o-title').textContent = role === 'super' ? 'Créer une province' : 'Créer une commune';
+    $('o-help').textContent = role === 'super'
+      ? "L'administrateur de la province crée ensuite ses communes. S'il n'a pas encore de compte, CITADEL le crée et vous montre un mot de passe provisoire à lui donner."
+      : "L'administrateur de la commune ajoute ensuite ses agents. S'il n'a pas encore de compte, CITADEL le crée et vous montre un mot de passe provisoire à lui donner.";
+    $('a-add').hidden = role !== 'commune';
+    const TABS = role === 'commune' ? ['live', 'board', 'cases', 'reports', 'agents'] : ['live', 'board', 'cases', 'reports', 'agents', 'org'];
+
+    const centre = () => {
+      if (role === 'commune') { const ring = COMMUNES.find((c) => c.n === my.commune.commune)?.p[0][0]; if (ring) return [[ring.reduce((t, p) => t + p[1], 0) / ring.length, ring.reduce((t, p) => t + p[0], 0) / ring.length], 13]; }
+      const p = PROVINCES.find((x) => x[0] === myProv);
+      return p ? [[p[1], p[2]], 11] : [[-3, 23], 5];
+    };
+    map = L.map('map').setView(...centre());
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+    layer = L.layerGroup().addTo(map);
+
+    // ---------- Données ----------
+    let timer;
+    const soon = () => { clearTimeout(timer); timer = setTimeout(load, 300); }; // plusieurs changements d'un coup : un seul rechargement
+    async function load() {
+      const since = new Date(dayStart(S.from)).toISOString();
+      const [c, open, a, ag, pp, pc, all] = await Promise.all([
+        db.from('police_cases').select('*').gte('created_at', since).order('created_at', { ascending: false }).limit(5000),
+        db.from('police_cases').select('*').neq('status', 'regle').limit(500),
+        db.from('police_assignments').select('*').order('assigned_at', { ascending: false }).limit(5000),
+        db.rpc('police_agents_live'),
+        db.from('police_provinces').select('*').order('name'),
+        db.from('police_communes').select('*').order('commune'),
+        S.all.length ? { data: S.all } : db.from('communes').select('name, city, province').order('name'),
+      ]);
+      S.cases = [...new Map([...(c.data ?? []), ...(open.data ?? [])].map((x) => [x.id, x])).values()].sort((x, y) => y.created_at.localeCompare(x.created_at));
+      S.assigns = a.data ?? []; S.agents = ag.data ?? []; S.provinces = pp.data ?? []; S.communes = pc.data ?? []; S.all = all.data ?? [];
+      const ids = [...S.provinces, ...S.communes].map((x) => x.admin_id).filter((id) => id && !S.names[id]);
+      if (ids.length) (await db.from('profiles').select('id, full_name').in('id', ids)).data?.forEach((x) => { S.names[x.id] = x.full_name; });
+      render();
+      // Un nouvel incident : son, et grande fenêtre pour ceux qui assignent.
+      const fresh = S.cases.find((k) => k.status === 'nouveau' && !seen.has(k.id));
+      S.cases.forEach((k) => seen.add(k.id));
+      if (fresh) alarm(fresh);
+    }
+    function alarm(k) {
+      try { // trois bips courts
+        const ac = new AudioContext();
+        [0, .35, .7].forEach((t) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g).connect(ac.destination); g.gain.setValueAtTime(.25, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t + .25); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .26); });
+      } catch {}
+      if (!canAct || $('fiche').open) return toast(`Nouvel incident : ${KINDS[k.kind] ?? KINDS.autre} à ${place(k)}`);
+      $('pop-who').textContent = `${KINDS[k.kind] ?? KINDS.autre} · ${k.citizen ?? ''}`;
+      $('pop-where').textContent = `${place(k)} · ${ago(k.created_at)}`;
+      $('pop-see').onclick = () => { $('pop').close(); fiche(k.id); };
+      if (!$('pop').open) $('pop').showModal();
+    }
+
+    // ---------- Affichage ----------
+    const inPlace = (k) => (!S.prov || k.province === S.prov) && (!S.com || k.commune === S.com);
+    const inPeriod = (iso) => { const t = +new Date(iso); return t >= dayStart(S.from) && t < dayStart(S.to) + DAY; };
+    const onMap = (x) => x.on_duty && x.lat != null && Date.now() - new Date(x.at) < 15 * 60000;
+    const state = (x) => (!x.user_id ? 'Pas encore connecté à CITADEL' : x.busy ? 'Occupé' : x.on_duty ? 'Disponible' : 'Hors service');
+
+    function render() {
+      options($('f-prov'), [['', 'Toutes les provinces'], ...S.provinces.map((p) => [p.name, p.name])], S.prov);
+      const coms = S.communes.filter((c) => !S.prov || S.provinces.find((p) => p.id === c.province_id)?.name === S.prov).map((c) => c.commune);
+      options($('f-com'), [['', 'Toutes les communes'], ...coms.map((c) => [c, c])], S.com);
+      options($('f-kind'), [['', 'Toutes les natures'], ...Object.entries(KINDS)], S.kind);
+      $('f-from').value = S.from; $('f-to').value = S.to; $('f-from').max = $('f-to').max = localDay();
+      $('filters').hidden = !['board', 'cases', 'reports'].includes(S.tab);
+
+      const placed = S.cases.filter(inPlace);
+      const period = placed.filter((k) => inPeriod(k.created_at) && (!S.kind || k.kind === S.kind));
+      const agents = S.agents.filter((x) => (!S.prov || x.province === S.prov) && (!S.com || x.commune === S.com));
+      const news = placed.filter((k) => k.status === 'nouveau');
+      countTo($('k-new'), news.length);
+      countTo($('k-run'), placed.filter((k) => k.status === 'en_cours').length);
+      countTo($('k-done'), period.filter((k) => k.status === 'regle').length);
+      const free = agents.filter((x) => x.on_duty && !x.busy).length;
+      countTo($('k-free'), free);
+      $('k-free-l').textContent = `${free > 1 ? 'agents disponibles' : 'agent disponible'} sur ${agents.length}`;
+      $('c-new').hidden = !news.length; $('c-new').textContent = news.length;
+      $('sub').textContent = ['board', 'cases', 'reports'].includes(S.tab) ? `${S.com || S.prov || 'Toutes les provinces'}, ${S.from === S.to ? 'le ' + dayFr(S.from) : `du ${dayFr(S.from)} au ${dayFr(S.to)}`}. Mis à jour en direct.` : 'Mis à jour en direct.';
+
+      // Carte : agents en rouge, SOS en vert, santé en jaune.
+      layer.clearLayers();
+      const pin = (lat, lng, cls, label, size, onClick) => { const m = L.marker([lat, lng], { icon: L.divIcon({ className: '', html: `<div class="pin ${cls}" style="width:${size}px;height:${size}px"></div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }) }).bindTooltip(label, { direction: 'top' }).addTo(layer); if (onClick) m.on('click', onClick); };
+      agents.filter(onMap).forEach((x) => pin(x.lat, x.lng, 'agent' + (x.busy ? ' busy' : ''), `${esc(x.full_name)} · ${state(x)}`, 14));
+      placed.filter((k) => k.status !== 'regle').forEach((k) => pin(k.lat, k.lng, `${HEALTH.includes(k.kind) ? 'yellow' : 'green'}${k.status === 'nouveau' ? ' blink' : ''}`,
+        `${esc(k.citizen ?? '')} · ${esc(KINDS[k.kind] ?? KINDS.autre)} · ${esc(place(k))}`, 22, () => fiche(k.id)));
+
+      // Tableau de bord
+      const byQ = !!S.com, byProv = role === 'super' && !S.prov;
+      const keys = byProv ? S.provinces.map((p) => p.name) : byQ ? [...new Set(placed.filter((k) => k.quartier).map((k) => k.quartier.trim()))] : S.all.filter((c) => c.province === S.prov).map((c) => c.name);
+      const n = count(period.map((k) => (byProv ? k.province : byQ ? k.quartier?.trim() : k.commune) ?? ''));
+      const onDuty = count(agents.filter((x) => x.on_duty).map((x) => (byProv ? x.province : x.commune)));
+      const ranked = keys.map((k) => [k, n[k] ?? 0]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr'));
+      $('hot-title').textContent = byProv ? 'Provinces les plus touchées' : byQ ? 'Quartiers les plus touchés' : 'Communes les plus touchées';
+      $('hot').innerHTML = ranked.slice(0, 12).map(([k, v]) => bar(k, v, period.length, byProv ? `data-p="${esc(k)}"` : byQ ? 'tabindex="-1"' : `data-c="${esc(k)}"`, byQ ? '' : plural(onDuty[k] ?? 0, 'agent en service', 'agents en service'))).join('') || '<p class="empty">Aucun lieu pour le moment.</p>';
+      const kinds = count(placed.filter((k) => inPeriod(k.created_at)).map((k) => k.kind));
+      const kt = Object.values(kinds).reduce((a, b) => a + b, 0);
+      $('kinds').innerHTML = Object.keys(KINDS).filter((k) => kinds[k]).sort((a, b) => kinds[b] - kinds[a]).map((k) => bar(KINDS[k], kinds[k], kt, `data-k="${k}" aria-pressed="${S.kind === k}"`)).join('') || '<p class="empty">Aucun incident sur la période.</p>';
+      if (S.tab === 'board' && role !== 'commune') draw3d(byProv, n, onDuty, news, agents);
+
+      // Incidents
+      const list = period.filter((k) => !S.status || k.status === S.status);
+      $('f-status').innerHTML = [['', 'Tous'], ...Object.entries(STATUS).map(([k, v]) => [k, v[0]])].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === S.status}">${l}</button>`).join('');
+      $('cases-title').textContent = plural(list.length, 'incident', 'incidents');
+      $('cases').innerHTML = list.slice(0, 300).map((k) => `<tr data-id="${k.id}" tabindex="0"><td class="num">${esc(k.number)}</td><td class="num">${dateFr(k.created_at)}</td><td>${esc(KINDS[k.kind] ?? KINDS.autre)}</td><td>${esc(place(k))}</td><td><span class="tag ${STATUS[k.status][1]}">${STATUS[k.status][0]}</span></td></tr>`).join('')
+        || '<tr><td colspan="5" class="empty">Aucun incident ne correspond à ces filtres.</td></tr>';
+
+      // Rapports : par date, avec le numéro de dossier ; le filtre « Commune » les classe par commune.
+      const byId = Object.fromEntries(S.cases.map((k) => [k.id, k]));
+      const reps = S.assigns.filter((r) => r.done_at && byId[r.case_id] && inPlace(byId[r.case_id]) && inPeriod(r.done_at) && (!S.kind || byId[r.case_id].kind === S.kind)).sort((x, y) => y.done_at.localeCompare(x.done_at));
+      $('reports-title').textContent = plural(reps.length, 'rapport', 'rapports');
+      $('reports-sub').textContent = role === 'super' ? 'Vous voyez ici les rapports que les provinces vous ont fait remonter.' : role === 'province' ? 'Les rapports de vos communes arrivent ici tout seuls. Ouvrez-en un pour le faire remonter au super administrateur.' : "Les rapports de vos agents arrivent ici dès qu'ils touchent « Mission terminée ». La province les reçoit aussi.";
+      $('reports').innerHTML = reps.slice(0, 300).map((r) => { const k = byId[r.case_id]; return `<tr data-id="${k.id}" tabindex="0"><td class="num">${esc(k.number)}</td><td class="num">${dateFr(r.done_at)}</td><td>${esc(k.commune)}</td><td>${esc(KINDS[k.kind] ?? KINDS.autre)}</td><td>${esc(r.agent_name)}</td><td class="hide-sm">${k.escalated_at && role !== 'super' ? '<span class="tag good">Remonté</span>' : ''}</td></tr>`; }).join('')
+        || '<tr><td colspan="6" class="empty">Aucun rapport sur cette période.</td></tr>';
+
+      // Agents
+      $('agents-title').textContent = `${plural(agents.length, 'agent', 'agents')}${S.com ? ' à ' + S.com : ''}`;
+      $('agents').innerHTML = agents.map((x) => `<div class="agent"><div><b>${esc(x.full_name)}</b><small>${esc([x.badge && 'Matricule ' + x.badge, phoneFr(x.phone), role !== 'commune' && x.commune].filter(Boolean).join(' · '))}</small><small>${state(x)}${onMap(x) ? ' · position vue ' + ago(x.at) : ''}</small></div>${canAct ? `<button class="x" data-phone="${x.phone}" aria-label="Retirer ${esc(x.full_name)}">✕</button>` : ''}</div>`).join('')
+        || `<p class="empty">Aucun agent.${role === 'commune' ? ' Ajoutez le premier ci-dessous.' : " C'est l'administrateur de chaque commune qui ajoute ses agents."}</p>`;
+
+      // Provinces (super administrateur) ou communes (province)
+      if (role === 'super') {
+        $('org').innerHTML = S.provinces.map((p) => `<div class="item"><div><b>${esc(p.name)}</b><small>${plural(S.communes.filter((c) => c.province_id === p.id).length, 'commune', 'communes')} · ${plural(S.agents.filter((x) => x.province === p.name).length, 'agent', 'agents')}</small><small>Administrateur : ${esc(S.names[p.admin_id] ?? 'aucun')}</small></div><span class="muted" style="font-size:13px">${dateFr(p.created_at, false)}</span></div>`).join('') || '<p class="empty">Aucune province. Créez la première avec le formulaire.</p>';
+        if (!$('o-place').options.length) options($('o-place'), PROVINCES.map((p) => [p[0], p[0]]), '');
+      } else if (role === 'province') {
+        $('org').innerHTML = S.communes.map((c) => `<div class="item"><div><b>${esc(c.commune)}</b><small>${plural(S.agents.filter((x) => x.commune === c.commune).length, 'agent', 'agents')}</small><small>Administrateur : ${esc(S.names[c.admin_id] ?? 'aucun')}</small></div><span class="muted" style="font-size:13px">${dateFr(c.created_at, false)}</span></div>`).join('') || '<p class="empty">Aucune commune. Créez la première avec le formulaire.</p>';
+        const mine = S.all.filter((c) => c.province === myProv).map((c) => [c.name, c.name]);
+        if (!$('o-place').options.length) options($('o-place'), mine.length ? mine : [['', "CITADEL n'a pas encore les communes de cette province"]], '');
+      }
+      if (S.open && $('fiche').open) drawFiche();
+    }
+
+    // Relief (une province) ou globe (toutes les provinces). On ne redessine que si les chiffres ont changé.
+    async function draw3d(byProv, n, onDuty, news, agents) {
+      const key = JSON.stringify([byProv, S.prov, S.kind, n, onDuty, news.map((k) => k.id), agents.filter(onMap).length]);
+      if (key === threeKey) return;
+      threeKey = key;
+      three ??= (await import('./relief.js')).mount3d($('three'), (name) => { if (role === 'super' && !S.prov) { S.prov = name; S.com = ''; render(); } else { S.com = name; S.status = ''; show('cases'); } });
+      const label = (k) => `${k} : ${plural(n[k] ?? 0, 'incident', 'incidents')} · ${plural(onDuty[k] ?? 0, 'agent en service', 'agents en service')}`;
+      if (byProv) {
+        $('three-title').textContent = 'Le pays, province par province';
+        return three.globe(S.provinces.map((p) => { const g = PROVINCES.find((x) => x[0] === p.name); return g && { name: p.name, label: label(p.name), lat: g[1], lng: g[2], n: n[p.name] ?? 0, pulse: news.some((k) => k.province === p.name) }; }).filter(Boolean));
+      }
+      $('three-title').textContent = `${S.prov} en relief`;
+      const names = new Set(S.all.filter((c) => c.province === S.prov).map((c) => c.name));
+      three.relief(COMMUNES.filter((c) => names.has(c.n)).map((c) => ({ name: c.n, label: label(c.n), polys: c.p.map((poly) => poly[0]), n: n[c.n] ?? 0 })),
+        [...agents.filter(onMap).map((x) => ({ lat: x.lat, lng: x.lng, name: x.commune, color: '#E5484D' })), ...news.map((k) => ({ lat: k.lat, lng: k.lng, name: k.commune, color: HEALTH.includes(k.kind) ? '#F5D547' : '#5FD3A2', pulse: true }))]);
+    }
+
+    // ---------- Fiche d'un incident ----------
+    function fiche(id) { S.open = id; drawFiche(); if (!$('fiche').open) $('fiche').showModal(); }
+    function drawFiche() {
+      const k = S.cases.find((x) => x.id === S.open);
+      if (!k) return $('fiche').close();
+      const mine = S.assigns.filter((r) => r.case_id === k.id);
+      const picked = new Set([...$('fiche').querySelectorAll('input[name=agent]:checked')].map((i) => i.value));
+      const near = S.agents.filter((x) => x.province === k.province && onMap(x) && !x.busy).map((x) => ({ ...x, m: meters(k, x) })).sort((a, b) => a.m - b.m).slice(0, 6);
+      const row = (t, v) => (v ? `<dt>${t}</dt><dd>${v}</dd>` : '');
+      $('fiche').innerHTML = `
+        <p class="pop-tag">Dossier n° ${esc(k.number)} <span class="tag ${STATUS[k.status][1]}">${STATUS[k.status][0]}</span>${k.escalated_at ? ' <span class="tag good">Remonté au super administrateur</span>' : ''}</p>
+        <h2>${esc(KINDS[k.kind] ?? KINDS.autre)}</h2>
+        <dl>
+          ${row('Reçu', `${dateFr(k.created_at)} <span class="muted">(${ago(k.created_at)})</span>`)}
+          ${row('Citoyen', esc(k.citizen))}
+          ${row('Téléphone', k.citizen_phone ? `<a href="tel:+${esc(k.citizen_phone)}">${phoneFr(k.citizen_phone)}</a>` : '')}
+          ${row('Lieu', `${esc(place(k))} · <a href="https://www.openstreetmap.org/?mlat=${k.lat}&mlon=${k.lng}#map=17/${k.lat}/${k.lng}" target="_blank" rel="noopener">Voir sur la carte</a>`)}
+          ${row('Message', k.message ? `« ${esc(k.message)} »` : '')}
+          ${row('En sécurité', k.safe_at ? `Le citoyen l'a dit le ${dateFr(k.safe_at)}` : '')}
+          ${row('Classé', k.note ? `Sans intervention : ${esc(k.note)}` : '')}
+          ${row('Réglé le', k.closed_at ? dateFr(k.closed_at) : '')}
+        </dl>
+        ${mine.length ? `<h3>Agents assignés</h3>${mine.map((r) => (r.done_at
+          ? `<div class="rep"><p><b>${esc(r.agent_name)}</b> · rapport du ${dateFr(r.done_at)}</p><p><b>Constat :</b> ${esc(r.found)}</p><p><b>Action :</b> ${esc(r.done)}</p><p><b>Résultat :</b> ${esc(r.result)}</p></div>`
+          : `<div class="rep wait"><p><b>${esc(r.agent_name)}</b> · en mission depuis ${ago(r.assigned_at).replace('il y a ', '')}</p></div>`)).join('')}` : ''}
+        ${canAct && k.status !== 'regle' ? `<h3>Agents disponibles les plus proches</h3>
+          ${near.length ? `<form id="assign">${near.map((x) => `<label class="near"><input type="checkbox" name="agent" value="${x.user_id}" ${picked.has(x.user_id) ? 'checked' : ''}><span><b>${esc(x.full_name)}</b><small>${esc([x.badge && 'Matricule ' + x.badge, x.commune].filter(Boolean).join(' · '))}</small></span><b>${far(x.m)}</b></label>`).join('')}
+            <p class="msg" id="as-msg" role="status"></p><button class="btn btn-coral" type="submit">Assigner</button></form>`
+            : '<p class="empty">Aucun agent disponible en service pour le moment.</p>'}` : ''}
+        ${canAct && k.status === 'nouveau' ? `<h3>Pas besoin d'intervenir ?</h3><form id="close" style="display:flex;gap:8px"><input type="text" id="close-why" maxlength="300" placeholder="Pourquoi, ex. fausse alerte, déjà réglé" aria-label="Pourquoi classer"><button class="btn btn-ghost" type="submit">Classer</button></form>` : ''}
+        <div class="pop-actions" style="margin-top:18px">
+          ${role === 'province' && !k.escalated_at && mine.some((r) => r.done_at) ? '<button class="btn btn-ghost" type="button" id="escalate">Faire remonter au super administrateur</button>' : ''}
+          <button class="btn btn-ghost" type="button" id="fiche-x">Fermer</button>
+        </div>`;
+      $('fiche-x').onclick = () => $('fiche').close();
+      if ($('assign')) $('assign').onsubmit = async (e) => {
+        e.preventDefault();
+        const ids = [...e.target.querySelectorAll('input:checked')].map((i) => i.value);
+        if (!ids.length) return ($('as-msg').textContent = 'Cochez au moins un agent.');
+        const { error } = await db.rpc('police_assign', { p_case: k.id, p_agents: ids });
+        if (error) return ($('as-msg').textContent = 'Une erreur est survenue. Réessayez.');
+        toast(`${plural(ids.length, 'agent prévenu', 'agents prévenus')} sur son téléphone.`);
+        load();
+      };
+      if ($('close')) $('close').onsubmit = async (e) => {
+        e.preventDefault();
+        const { data } = await db.rpc('police_close', { p_case: k.id, p_note: $('close-why').value });
+        if (data !== 'ok') return ($('close-why').placeholder = 'Écrivez pourquoi en quelques mots');
+        load();
+      };
+      if ($('escalate')) $('escalate').onclick = async () => { await db.rpc('police_escalate', { p_case: k.id }); toast('Le dossier est remonté au super administrateur.'); load(); };
+    }
+
+    // ---------- Rubriques et filtres ----------
+    function show(tab) {
+      if (!TABS.includes(tab)) tab = role === 'super' ? 'board' : 'live';
+      S.tab = tab;
+      document.querySelectorAll('[data-panel]').forEach((el) => { el.hidden = el.dataset.panel !== tab; });
+      document.querySelectorAll('#side button').forEach((b) => (b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+      history.replaceState(null, '', '#' + tab);
+      render();
+      if (tab === 'live') map.invalidateSize(); // la carte était cachée : Leaflet doit remesurer
+    }
+    $('side').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { show(b.dataset.tab); window.scrollTo({ top: 0 }); } });
+    document.querySelector('.stats').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'agents') return show('agents'); S.status = b.dataset.go; S.kind = ''; show('cases'); });
+    $('f-status').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.status = b.dataset.v; render(); } });
+    $('f-prov').onchange = (e) => { S.prov = e.target.value; S.com = ''; const p = PROVINCES.find((x) => x[0] === S.prov); map.setView(p ? [p[1], p[2]] : [-3, 23], p ? 11 : 5); render(); };
+    $('f-com').onchange = (e) => { S.com = e.target.value; render(); };
+    $('f-kind').onchange = (e) => { S.kind = e.target.value; render(); };
+    const setDates = () => { let from = $('f-from').value || S.from, to = $('f-to').value || S.to; if (from > to) [from, to] = [to, from]; S.from = from; S.to = to; load(); };
+    $('f-from').onchange = setDates; $('f-to').onchange = setDates;
+    $('hot').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p) { S.prov = b.dataset.p; render(); } else if (b.dataset.c) { S.com = role === 'commune' ? S.com : b.dataset.c; S.status = ''; show('cases'); } });
+    $('kinds').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) { S.kind = S.kind === b.dataset.k ? '' : b.dataset.k; render(); } });
+    const openRow = (e) => { const tr = e.target.closest('tr[data-id]'); if (tr && (e.type === 'click' || e.key === 'Enter')) fiche(tr.dataset.id); };
+    for (const id of ['cases', 'reports']) { $(id).addEventListener('click', openRow); $(id).addEventListener('keydown', openRow); }
+
+    // ---------- Agents (administrateur de commune) ----------
+    $('agents').onclick = async (e) => {
+      const b = e.target.closest('[data-phone]'); if (!b) return;
+      await db.from('police_agents').delete().eq('phone', b.dataset.phone);
+      load();
+    };
+    $('a-add').onsubmit = async (e) => {
+      e.preventDefault();
+      const name = $('a-name').value.trim(), phone = normalizePhone($('a-phone').value), badge = $('a-badge').value.trim();
+      if (name.length < 2) return ($('a-msg').textContent = "Écrivez le nom de l'agent.");
+      if (!phone) return ($('a-msg').textContent = 'Numéro congolais attendu, par exemple 081 234 5678.');
+      $('a-cred').hidden = true;
+      const { error } = await db.from('police_agents').insert({ commune_id: my.commune.id, phone, full_name: name, badge: badge || null });
+      if (error) return ($('a-msg').textContent = /duplicate|unique/i.test(error.message) ? "Ce numéro est déjà agent de police." : 'Une erreur est survenue. Réessayez.');
+      try {
+        const password = await createAccount(phone, name, my.commune.commune);
+        $('a-msg').textContent = password ? "Compte de l'agent créé." : 'Agent ajouté. Il avait déjà un compte : il se connecte avec son propre mot de passe.';
+        if (password) { $('a-cred').hidden = false; $('a-cred').innerHTML = `Identifiants de ${esc(name)}, à lui donner :<br><b>Numéro : ${phoneFr(phone)}<br>Mot de passe provisoire : ${esc(password)}</b><br><small>Il ouvre CITADEL, touche « J'ai déjà un compte », puis choisit son propre mot de passe.</small>`; }
+      } catch { $('a-msg').textContent = "Agent ajouté, mais son compte n'a pas pu être créé. Réessayez plus tard."; }
+      $('a-add').reset(); load();
+    };
+
+    // ---------- Créer une province (super administrateur) ou une commune (province) ----------
+    $('o-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const where = $('o-place').value, admin = $('o-admin').value.trim(), p = normalizePhone($('o-phone').value);
+      const say = (t) => ($('o-msg').textContent = t);
+      if (!where) return say('Choisissez le lieu.');
+      if (!p) return say('Numéro congolais attendu, par exemple 081 234 5678.');
+      $('o-go').disabled = true; $('o-cred').hidden = true; say('');
+      try {
+        // Le compte créé a besoin d'une commune connue de CITADEL : celle choisie, sinon la première de la province, sinon la Gombe.
+        const home = role === 'province' ? where : S.all.find((c) => c.province === where)?.name ?? 'Gombe';
+        const password = await nameAdmin(role === 'super' ? 'police_create_province' : 'police_create_commune', role === 'super' ? { prov: where, admin_phone: p } : { com: where, admin_phone: p }, p, admin, home);
+        if (password) { $('o-cred').hidden = false; $('o-cred').innerHTML = `Identifiants de ${esc(admin)}, à lui donner :<br><b>Numéro : ${phoneFr(p)}<br>Mot de passe provisoire : ${esc(password)}</b><br><small>Il se connecte sur ce site (bouton « Connexion ») ; à sa première ouverture de l'application, il choisit son propre mot de passe.</small>`; }
+        say(`« ${where} » est en place.`);
+        $('o-admin').value = $('o-phone').value = '';
+        await load();
+      } catch (err) { say(err.message); }
+      $('o-go').disabled = false;
+    };
+
+    show(location.hash.slice(1));
+    await load();
+    setInterval(load, 30000); // la position des agents
+    db.channel('police')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'police_cases' }, soon)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'police_assignments' }, soon)
+      .subscribe();
+  </script>
+</body>
+</html>

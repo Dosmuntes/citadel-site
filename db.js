@@ -32,3 +32,17 @@ export async function createAccount(phone, fullName, commune) {
   await side.auth.signOut();
   return password;
 }
+
+/** Nomme un responsable par son numéro avec la fonction rpc ; s'il n'a pas de compte, le crée d'abord.
+ *  Renvoie le mot de passe provisoire (à montrer une fois), ou null s'il avait déjà un compte. */
+export async function nameAdmin(rpc, args, phone, fullName, commune) {
+  let password = null;
+  let { data, error } = await db.rpc(rpc, args);
+  if (!error && data === 'introuvable') {
+    if (fullName.length < 2) throw new Error("Ce numéro n'a pas encore de compte : écrivez aussi le nom de la personne.");
+    password = await createAccount(phone, fullName, commune);
+    ({ data, error } = await db.rpc(rpc, args));
+  }
+  if (error || data !== 'ok') throw new Error('Une erreur est survenue. Réessayez dans quelques minutes.');
+  return password;
+}

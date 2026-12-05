@@ -554,3 +554,24 @@ table.pickable tbody tr:focus-visible { outline: 2px solid var(--coral); outline
   .city-pic { height: 170px; }
   .walk button { font-size: 15px; padding: 12px 14px; }
 }
+
+/* ---------- Tableaux de bord vivants : panneaux qui arrivent, barres qui poussent, nuage de mots, relief 3D ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes growx { from { transform: scaleX(0); } }
+@keyframes floaty { 50% { translate: 0 -5px; } }
+.shell [data-panel]:not([hidden]) { animation: rise .35s var(--ease, ease-out) both; }
+.shell .stat, .shell .kpi { animation: rise .4s var(--ease, ease-out) both; }
+.shell .stat:nth-child(2) { animation-delay: .05s; } .shell .stat:nth-child(3) { animation-delay: .1s; } .shell .stat:nth-child(4) { animation-delay: .15s; }
+.shell .stat { transition: border-color .15s, background .15s, transform .15s; }
+.shell .stat:hover { transform: translateY(-2px); }
+.rows .bars span { transform-origin: left; animation: growx .6s var(--ease, ease-out) both; }
+.cloud { --mx: 0; --my: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; justify-content: center; min-height: 220px; padding: 10px; }
+.cloud button { border: 0; background: none; padding: 2px 4px; font: 800 20px/1.05 Sora, sans-serif; letter-spacing: -.02em; cursor: pointer; border-radius: var(--r-s);
+  transform: translate(calc(var(--mx) * var(--d) * 16px), calc(var(--my) * var(--d) * 10px)); transition: transform .25s ease-out, opacity .15s; animation: floaty 5s ease-in-out infinite; }
+.cloud button sup { font-size: 12px; font-weight: 600; color: var(--faint); margin-left: 3px; letter-spacing: 0; }
+.cloud:hover button { opacity: .55; } .cloud button:hover, .cloud button:focus-visible { opacity: 1; outline: none; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.three { height: 440px; border-radius: var(--r-m); background: radial-gradient(ellipse at 50% 60%, rgba(122, 46, 111, .35), transparent 70%); overflow: hidden; }
+.tip3d { position: absolute; z-index: 2; pointer-events: none; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: rgba(26, 15, 46, .94); color: var(--text); font: 600 13px Sora, sans-serif; white-space: nowrap; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 12px; font-weight: 700; }
+.tag.bad { background: rgba(255, 107, 107, .18); color: var(--coral); } .tag.good { background: rgba(95, 211, 162, .16); color: #5FD3A2; } .tag.warn { background: rgba(244, 184, 96, .16); color: #F4B860; }
+@media (prefers-reduced-motion: reduce) { .shell [data-panel], .shell .stat, .shell .kpi, .rows .bars span, .cloud button { animation: none !important; } }
