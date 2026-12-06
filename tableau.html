@@ -10,17 +10,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=21">
   <script src="config.js"></script>
   <style>
     .heat { border-collapse: separate; border-spacing: 2px; width: 100%; table-layout: fixed; }
-    .heat th { font: 600 11px Outfit, sans-serif; color: var(--muted); text-align: center; padding: 2px 0; }
+    .heat th { font: 600 calc(11px * var(--t, 1)) Outfit, sans-serif; color: var(--muted); text-align: center; padding: 2px 0; }
     .heat th.d { text-align: left; width: 74px; }
-    .heat td { height: 26px; border-radius: 3px; text-align: center; font: 600 11px Outfit, sans-serif; color: #0C0C0D; background: rgba(237, 230, 216, .06); }
-    .report h3 { margin: 18px 0 6px; font-size: 16px; }
+    .heat td { height: 26px; border-radius: 3px; text-align: center; font: 600 calc(11px * var(--t, 1)) Outfit, sans-serif; color: #0C0C0D; background: rgba(237, 230, 216, .06); }
+    .report h3 { margin: 18px 0 6px; font-size: calc(16px * var(--t, 1)); }
     .report .big { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .report .big div { border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px; }
-    .report .big b { display: block; font-size: 26px; }
+    .report .big b { display: block; font-size: calc(26px * var(--t, 1)); }
     /* Impression du rapport mensuel : noir sur blanc, sans menus. */
     @media print {
       .top, .side, #filters, .no-print, .dash-head { display: none !important; }
@@ -204,7 +204,7 @@
 
         <section class="box" data-panel="ratings">
           <h2>Note moyenne</h2>
-          <p style="font-size:34px;font-weight:600;margin:0;color:#E3A64A" id="r-avg">–</p>
+          <p style="font-size: calc(34px * var(--t, 1));font-weight:600;margin:0;color:#E3A64A" id="r-avg">–</p>
           <p class="sub" id="r-count" style="margin:4px 0 16px"></p>
           <div id="ratings"></div>
         </section>
@@ -215,6 +215,7 @@
 
   <script type="module">
     import { createAccount, db, nameAdmin, normalizePhone } from './db.js';
+    import './compte.js';
     import { dmRoom, mountChat } from './chat.js';
     import { cloud, countTo } from './anim.js';
     const $ = (id) => document.getElementById(id);
@@ -491,7 +492,7 @@
       $('houses-title').textContent = `Sociétés (${S.houses.length})`;
       $('houses').innerHTML = S.houses.map((h) => {
         const a = byId[h.admin_id];
-        return `<div class="item"><div><b>${esc(h.name)}</b><small>${esc(h.city)} · ${plural(n[h.id] ?? 0, 'agent', 'agents')}</small><small>Administrateur : ${a ? `${esc(a.full_name)}, ${esc(phone(a.phone))}` : 'aucun'}</small></div><span class="muted" style="font-size:13px">${dateFr(h.created_at, false)}</span></div>`;
+        return `<div class="item"><div><b>${esc(h.name)}</b><small>${esc(h.city)} · ${plural(n[h.id] ?? 0, 'agent', 'agents')}</small><small>Administrateur : ${a ? `${esc(a.full_name)}, ${esc(phone(a.phone))}` : 'aucun'}</small></div><span class="muted" style="font-size: calc(13px * var(--t, 1))">${dateFr(h.created_at, false)}</span></div>`;
       }).join('') || '<p class="empty">Aucune société pour le moment. Créez la première avec le formulaire.</p>';
       $('h-city').innerHTML = ['Kinshasa', 'Lubumbashi'].map((c) => `<button type="button" data-v="${c}" aria-pressed="${c === S.hCity}">${c}</button>`).join('');
       chat?.setRooms(S.houses.filter((h) => h.admin_id && h.admin_id !== me).map((h) => ({ room: dmRoom(me, h.admin_id), title: h.name, sub: `Administrateur : ${byId[h.admin_id]?.full_name ?? '…'}` })));
@@ -532,7 +533,7 @@
       const list = S.ratings, avg = list.length ? list.reduce((t, r) => t + r.stars, 0) / list.length : 0;
       $('r-avg').textContent = list.length ? `${avg.toFixed(1).replace('.', ',')} / 5` : '–';
       $('r-count').textContent = list.length ? plural(list.length, 'note donnée', 'notes données') : 'Personne n’a encore noté l’application.';
-      $('ratings').innerHTML = list.filter((r) => r.comment).slice(0, 50).map((r) => `<div class="item"><div><b style="color:#E3A64A">${'★'.repeat(r.stars)}</b> <span class="muted" style="font-size:13px">${esc(S.names[r.user_id] ?? '…')}</span><p style="margin:4px 0 0;font-size:15px">${esc(r.comment)}</p></div><span class="muted" style="font-size:13px">${dateFr(r.updated_at, false)}</span></div>`).join('');
+      $('ratings').innerHTML = list.filter((r) => r.comment).slice(0, 50).map((r) => `<div class="item"><div><b style="color:#E3A64A">${'★'.repeat(r.stars)}</b> <span class="muted" style="font-size: calc(13px * var(--t, 1))">${esc(S.names[r.user_id] ?? '…')}</span><p style="margin:4px 0 0;font-size: calc(15px * var(--t, 1))">${esc(r.comment)}</p></div><span class="muted" style="font-size: calc(13px * var(--t, 1))">${dateFr(r.updated_at, false)}</span></div>`).join('');
     }
 
     // ---------- Rubriques ----------

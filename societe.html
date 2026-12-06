@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=21">
   <script src="config.js"></script>
   <style>
     #map { height: 460px; border-radius: var(--r-l); border: 1px solid var(--line); background: var(--deep); }
@@ -21,12 +21,12 @@
     .pin.amber { background: #E3A64A; box-shadow: 0 0 14px 3px rgba(227, 166, 74, .55); }
     .awayline { border-left: 3px solid #E3A64A; padding-left: 10px; margin-bottom: 8px; }
     .pin.red { background: var(--coral); animation: dotping 1.6s ease-out infinite; }
-    .leaflet-tooltip { background: rgba(12, 12, 13, .92); color: #EDE6D8; border: 1px solid var(--line); border-radius: 6px; font: 600 12px Outfit, sans-serif; }
+    .leaflet-tooltip { background: rgba(12, 12, 13, .92); color: #EDE6D8; border: 1px solid var(--line); border-radius: 6px; font: 600 calc(12px * var(--t, 1)) Outfit, sans-serif; }
     .agent { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
-    .agent b { font-size: 15px; } .agent small { display: block; color: var(--muted); font-size: 13px; }
-    .x { border: 0; background: none; color: var(--faint); font-size: 18px; cursor: pointer; }
+    .agent b { font-size: calc(15px * var(--t, 1)); } .agent small { display: block; color: var(--muted); font-size: calc(13px * var(--t, 1)); }
+    .x { border: 0; background: none; color: var(--faint); font-size: calc(18px * var(--t, 1)); cursor: pointer; }
     .note { border-left: 3px solid var(--coral); padding: 4px 0 4px 12px; margin-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-    .note p { margin: 0; font-size: 15px; } .note time { color: var(--faint); font-size: 12px; }
+    .note p { margin: 0; font-size: calc(15px * var(--t, 1)); } .note time { color: var(--faint); font-size: calc(12px * var(--t, 1)); }
     .sosline { padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--coral); background: rgba(200, 16, 46, .1); margin-bottom: 10px; }
   </style>
 </head>
@@ -169,6 +169,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module">
     import { createAccount, db, normalizePhone } from './db.js';
+    import './compte.js';
     import { dmRoom, mountChat } from './chat.js';
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -330,7 +331,7 @@
       const { default: QRCode } = await import('https://esm.sh/qrcode@1.5.4');
       const img = await QRCode.toDataURL('citadel:cp:' + point.id, { width: 600, margin: 2 });
       const w = window.open('', '_blank');
-      w.document.write(`<title>${esc(point.name)}</title><body style="font-family:sans-serif;text-align:center;padding:40px"><h1 style="font-size:40px;margin:0">${esc(point.name)}</h1><p style="font-size:20px">${esc(company.name)} · point de ronde CITADEL</p><img src="${img}" style="width:420px;height:420px" alt="QR code"><p>Scannez ce code dans l'application CITADEL à chaque passage.</p></body>`);
+      w.document.write(`<title>${esc(point.name)}</title><body style="font-family:sans-serif;text-align:center;padding:40px"><h1 style="font-size: calc(40px * var(--t, 1));margin:0">${esc(point.name)}</h1><p style="font-size: calc(20px * var(--t, 1))">${esc(company.name)} · point de ronde CITADEL</p><img src="${img}" style="width:420px;height:420px" alt="QR code"><p>Scannez ce code dans l'application CITADEL à chaque passage.</p></body>`);
       w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
     };
 
