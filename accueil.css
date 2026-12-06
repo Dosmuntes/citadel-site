@@ -5,8 +5,8 @@
   --trait: #2A2B2E;
   --os: #D6D8DC;
   --fumee: #8A8D93;
-  --rouge: #D4372C;
-  --rouge-texte: #F0564B;
+  --rouge: #C8102E;
+  --rouge-texte: #E8344F;
   --vert: #56C596;
   --ambre: #E3A64A;
   --r: 4px;
@@ -28,7 +28,7 @@ p { margin: 0; max-width: 60ch; }
 .saut:focus { left: 8px; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border-radius: var(--r); background: var(--rouge); color: #fff; font: 600 16px/1.2 Outfit, system-ui, sans-serif; text-decoration: none; text-align: center; transition: background-color .15s; }
-.btn:hover { background: #BF2F25; }
+.btn:hover { background: #A60D26; }
 .btn.calme { background: none; color: var(--os); box-shadow: inset 0 0 0 1px #4A4A4D; }
 .btn.calme:hover { box-shadow: inset 0 0 0 1px var(--os); }
 
@@ -39,13 +39,13 @@ p { margin: 0; max-width: 60ch; }
 /* Le logo est posé comme un petit bouton : bordure fine, coin léger, un rien de relief. */
 .logo { width: 38px; height: 38px; flex: none; padding: 5px; border: 1px solid #3A3A3D; border-radius: 6px; background: #161617; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 2px 0 #000; }
 /* Le point du logo : un voyant qui clignote. */
-.voyant { fill: var(--rouge); filter: drop-shadow(0 0 3px rgba(212, 55, 44, .9)); animation: voyant 1.8s ease-in-out infinite; }
+.voyant { fill: var(--rouge); filter: drop-shadow(0 0 3px rgba(200, 16, 46, .9)); animation: voyant 1.8s ease-in-out infinite; }
 @keyframes voyant { 50% { opacity: .2; } }
 .haut nav { margin-left: auto; display: flex; align-items: center; gap: 22px; }
 .haut nav a:not(.btn) { color: var(--fumee); text-decoration: none; font-size: 15px; }
 .haut nav a:not(.btn):hover { color: var(--os); }
-.haut .btn { min-height: 40px; padding: 0 18px; font-size: 15px; border: 1px solid #F0564B; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 0 3px rgba(212, 55, 44, .22), 0 2px 0 #000; }
-.haut .btn:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 0 4px rgba(212, 55, 44, .34), 0 2px 0 #000; }
+.haut .btn { min-height: 40px; padding: 0 18px; font-size: 15px; border: 1px solid #E8344F; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 0 3px rgba(200, 16, 46, .22), 0 2px 0 #000; }
+.haut .btn:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 0 4px rgba(200, 16, 46, .34), 0 2px 0 #000; }
 .lang select { appearance: none; -webkit-appearance: none; height: 40px; padding: 0 34px 0 14px; border-radius: var(--r); border: 1px solid #3A3A3D; background: #161617 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%239A9CA1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E") right 12px center no-repeat; color: var(--os); font: 500 15px Outfit, system-ui, sans-serif; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 2px 0 #000; }
 .lang select:hover { border-color: #5A5A5E; }
 
@@ -89,7 +89,7 @@ figcaption { margin-top: 16px; font-size: 14.5px; color: var(--fumee); max-width
 /* Cercle de silence */
 .plan { width: 100%; max-width: 520px; margin-top: 36px; border: 1px solid var(--trait); border-radius: var(--r); background: var(--nuit); }
 .plan .rues path { fill: none; stroke: #202022; stroke-width: 9; }
-.plan .cent { fill: rgba(212, 55, 44, .07); stroke: var(--rouge); stroke-width: 1.5; }
+.plan .cent { fill: rgba(200, 16, 46, .07); stroke: var(--rouge); stroke-width: 1.5; }
 .plan .trente { fill: var(--nuit); stroke: var(--os); stroke-width: 1.5; stroke-dasharray: 5 5; }
 .plan .voisins circle { fill: var(--vert); }
 .plan .inconnu { fill: none; stroke: var(--fumee); stroke-width: 2; }
@@ -114,7 +114,7 @@ figcaption { margin-top: 16px; font-size: 14.5px; color: var(--fumee); max-width
 .natures button:hover { border-color: #4A4A4D; color: var(--os); }
 .natures button[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 13%, var(--nuit)); color: var(--os); transform: translateX(6px); }
 .natures button[aria-pressed="true"]::before { opacity: 1; transform: scale(1.35); }
-.recu { --c: #F0564B; display: flex; flex-direction: column; justify-content: center; padding: 32px; border: 1px solid var(--trait); border-left: 4px solid var(--c); border-radius: 6px; background: color-mix(in srgb, var(--c) 9%, var(--sol)); transition: border-color .3s, background-color .3s; }
+.recu { --c: #E8344F; display: flex; flex-direction: column; justify-content: center; padding: 32px; border: 1px solid var(--trait); border-left: 4px solid var(--c); border-radius: 6px; background: color-mix(in srgb, var(--c) 9%, var(--sol)); transition: border-color .3s, background-color .3s; }
 .recu-qui { font-size: 14.5px; color: var(--fumee); }
 .recu-quoi { margin-top: 18px !important; font-size: clamp(30px, 3.6vw, 46px); font-weight: 500; line-height: 1.05; letter-spacing: -.02em; color: var(--c); transition: color .3s; }
 .recu-quoi.change { animation: recu .35s ease-out; }
@@ -202,7 +202,7 @@ figcaption { margin-top: 16px; font-size: 14.5px; color: var(--fumee); max-width
 /* Installer */
 .fin { position: relative; overflow: hidden; border-top: 1px solid var(--trait); }
 /* Le léopard, dans l'ombre, à droite. */
-.fin::before { content: ""; position: absolute; inset: 0 0 0 42%; background: url(img/leopard.webp) center 30% / cover; opacity: .07; filter: saturate(.7) contrast(1.1); -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%), linear-gradient(#000 60%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 55%), linear-gradient(#000 60%, transparent); mask-composite: intersect; }
+.fin::before { content: ""; position: absolute; inset: 0 0 0 46%; background: url(img/leopard.webp?v=2) center / auto 96% no-repeat; opacity: .17; filter: saturate(.75); -webkit-mask-image: radial-gradient(closest-side, #000 50%, transparent 96%); mask-image: radial-gradient(closest-side, #000 50%, transparent 96%); }
 .fin .wrap { position: relative; }
 /* Brume : seulement derrière le haut de page et la dernière section. Mêmes réglages que l'aperçu validé (maquettes/fumee.html) : deux nappes qui dérivent en sens contraire. */
 .ouverture::before, .ouverture::after, .fin::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='600'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .54  0 0 0 0 .55  0 0 0 0 .58  1.9 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='1200' height='600' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 1200px 600px repeat; animation: brume 80s linear infinite; }
@@ -214,7 +214,7 @@ figcaption { margin-top: 16px; font-size: 14.5px; color: var(--fumee); max-width
 .fin .wrap { z-index: 1; }
 .stores { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
 .store { position: relative; display: inline-flex; align-items: center; gap: 12px; min-width: 220px; padding: 12px 20px; border-radius: var(--r); background: var(--rouge); color: #fff; text-decoration: none; }
-.store:hover { background: #BF2F25; }
+.store:hover { background: #A60D26; }
 .store svg { width: 28px; height: 28px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .store svg circle { fill: var(--rouge); }
 .store small { display: block; font-size: 12.5px; line-height: 1.2; }

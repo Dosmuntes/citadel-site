@@ -1,7 +1,7 @@
 // Carte en relief et globe en 3D pour les tableaux de bord : ça tourne tout seul, la souris donne le chiffre.
 import * as THREE from 'https://esm.sh/three@0.170.0';
 
-const PLUM = new THREE.Color('#4A2560'), CORAL = new THREE.Color('#D4372C');
+const PLUM = new THREE.Color('#4A2560'), CORAL = new THREE.Color('#C8102E');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Monte la scène dans el. Renvoie { relief(shapes, dots), globe(bars) } ; onPick(nom) au clic sur une forme. */

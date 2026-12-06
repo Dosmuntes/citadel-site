@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=15">
   <script src="config.js"></script>
   <style>
     #map { height: 560px; border-radius: var(--r-l); border: 1px solid var(--line); background: var(--deep); }
@@ -19,19 +19,19 @@
     .leaflet-tooltip { background: rgba(12, 12, 13, .92); color: #EDE6D8; border: 1px solid var(--line); border-radius: 6px; font: 600 12px Outfit, sans-serif; }
     /* Rouge : nos agents. Vert : SOS de sécurité. Jaune : urgence de santé. Ce qui clignote attend d'être assigné. */
     .pin { border-radius: 50%; border: 3px solid rgba(255, 255, 255, .9); cursor: pointer; }
-    .pin.agent { background: #D4372C; } .pin.agent.busy { background: transparent; border-color: #D4372C; }
+    .pin.agent { background: #C8102E; } .pin.agent.busy { background: transparent; border-color: #C8102E; }
     .pin.green { background: #56C596; } .pin.yellow { background: #E3A64A; }
     .pin.blink.green { animation: ping-g 1.2s ease-out infinite; } .pin.blink.yellow { animation: ping-y 1.2s ease-out infinite; }
     @keyframes ping-g { 0% { box-shadow: 0 0 0 0 rgba(86, 197, 150, .9); } 100% { box-shadow: 0 0 0 26px rgba(86, 197, 150, 0); } }
     @keyframes ping-y { 0% { box-shadow: 0 0 0 0 rgba(227, 166, 74, .9); } 100% { box-shadow: 0 0 0 26px rgba(227, 166, 74, 0); } }
-    .legend { flex-wrap: wrap; } .legend i { border-radius: 50%; } .legend i.ring { background: none !important; border: 2px solid #D4372C; }
+    .legend { flex-wrap: wrap; } .legend i { border-radius: 50%; } .legend i.ring { background: none !important; border: 2px solid #C8102E; }
     .fiche { width: min(620px, calc(100% - 32px)); max-height: calc(100vh - 40px); overflow-y: auto; border-color: var(--line); }
     .fiche dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 12px 0; font-size: 15px; }
     .fiche dt { color: var(--faint); font-size: 13px; padding-top: 2px; } .fiche dd { margin: 0; overflow-wrap: anywhere; }
     .fiche h3 { font-size: 15px; margin: 18px 0 8px; } .fiche a { color: var(--coral-ink); }
     .near { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--r-m); margin-bottom: 6px; cursor: pointer; }
     .near input { width: 18px; height: 18px; accent-color: var(--coral); } .near small { color: var(--muted); display: block; font-size: 12px; } .near b { font-size: 14px; }
-    .near:has(input:checked) { border-color: var(--coral); background: rgba(212, 55, 44, .08); }
+    .near:has(input:checked) { border-color: var(--coral); background: rgba(200, 16, 46, .08); }
     .rep { border-left: 3px solid #56C596; padding: 2px 0 2px 12px; margin: 8px 0; } .rep.wait { border-color: #E3A64A; } .rep p { margin: 2px 0; font-size: 14px; }
     .fiche input[type=text] { width: 100%; min-height: 42px; padding: 8px 12px; border-radius: var(--r-m); border: 1px solid var(--line); background: rgba(16, 16, 17, .7); color: var(--text); font: 400 15px Outfit, sans-serif; }
     .agent { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -43,7 +43,7 @@
 <body>
   <header class="top">
     <div class="wrap wide">
-      <a class="brand" href="./"><img src="logo.svg?v=2" alt="">CITADEL</a>
+      <a class="brand" href="./"><img src="logo.svg?v=3" alt="">CITADEL</a>
       <nav aria-label="Compte"><button class="btn btn-ghost" id="logout" type="button">Se déconnecter</button></nav>
     </div>
   </header>
@@ -87,7 +87,7 @@
           <div class="legend">
             <span><i style="background:#56C596"></i>SOS de sécurité</span>
             <span><i style="background:#E3A64A"></i>urgence de santé</span>
-            <span><i style="background:#D4372C"></i>agent disponible</span>
+            <span><i style="background:#C8102E"></i>agent disponible</span>
             <span><i class="ring"></i>agent occupé</span>
             <span>Un point qui clignote attend d'être assigné.</span>
           </div>
@@ -370,7 +370,7 @@
       $('three-title').textContent = `${S.prov} en relief`;
       const names = new Set(S.all.filter((c) => c.province === S.prov).map((c) => c.name));
       three.relief(COMMUNES.filter((c) => names.has(c.n)).map((c) => ({ name: c.n, label: label(c.n), polys: c.p.map((poly) => poly[0]), n: n[c.n] ?? 0 })),
-        [...agents.filter(onMap).map((x) => ({ lat: x.lat, lng: x.lng, name: x.commune, color: '#D4372C' })), ...news.map((k) => ({ lat: k.lat, lng: k.lng, name: k.commune, color: HEALTH.includes(k.kind) ? '#E3A64A' : '#56C596', pulse: true }))]);
+        [...agents.filter(onMap).map((x) => ({ lat: x.lat, lng: x.lng, name: x.commune, color: '#C8102E' })), ...news.map((k) => ({ lat: k.lat, lng: k.lng, name: k.commune, color: HEALTH.includes(k.kind) ? '#E3A64A' : '#56C596', pulse: true }))]);
     }
 
     // ---------- Fiche d'un incident ----------

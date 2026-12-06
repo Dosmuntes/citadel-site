@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=15">
   <script src="config.js"></script>
   <style>
     .heat { border-collapse: separate; border-spacing: 2px; width: 100%; table-layout: fixed; }
@@ -30,10 +30,10 @@
     }
   </style>
 </head>
-<body>
+<body class="brume">
   <header class="top">
     <div class="wrap wide">
-      <a class="brand" href="./"><img src="logo.svg?v=2" alt="">CITADEL</a>
+      <a class="brand" href="./"><img src="logo.svg?v=3" alt="">CITADEL</a>
       <nav aria-label="Compte"><button class="btn btn-ghost" id="logout" type="button">Se déconnecter</button></nav>
     </div>
   </header>
@@ -405,7 +405,7 @@
       const max = Math.max(1, ...rows.map((r) => r.n));
       $('hours-title').textContent = `Quand les incidents arrivent ${S.commune ? 'à ' + S.commune : 'dans toutes les communes'}`;
       $('heat').innerHTML = `<table class="heat" aria-label="Incidents par jour et par heure"><thead><tr><th class="d"></th>${Array.from({ length: 24 }, (_, h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${
-        grid.map((line, d) => `<tr><th class="d">${DAYS[d]}</th>${line.map((n, h) => `<td title="${DAYS[d]} ${h} h : ${plural(n, 'incident', 'incidents')}" style="${n ? `background:rgba(212, 55, 44,${(0.25 + 0.75 * n / max).toFixed(2)})` : ''}">${n || ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+        grid.map((line, d) => `<tr><th class="d">${DAYS[d]}</th>${line.map((n, h) => `<td title="${DAYS[d]} ${h} h : ${plural(n, 'incident', 'incidents')}" style="${n ? `background:rgba(200, 16, 46,${(0.25 + 0.75 * n / max).toFixed(2)})` : ''}">${n || ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
       const best = [...rows].sort((a, b) => b.n - a.n).slice(0, 3);
       $('heat-top').textContent = best.length ? 'Les moments les plus dangereux : ' + best.map((r) => `${DAYS[r.dow - 1].toLowerCase()} vers ${r.hour} h (${r.n})`).join(', ') + '.' : 'Aucun incident sur cette période.';
     }

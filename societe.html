@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=15">
   <script src="config.js"></script>
   <style>
     #map { height: 460px; border-radius: var(--r-l); border: 1px solid var(--line); background: var(--deep); }
@@ -27,13 +27,13 @@
     .x { border: 0; background: none; color: var(--faint); font-size: 18px; cursor: pointer; }
     .note { border-left: 3px solid var(--coral); padding: 4px 0 4px 12px; margin-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
     .note p { margin: 0; font-size: 15px; } .note time { color: var(--faint); font-size: 12px; }
-    .sosline { padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--coral); background: rgba(212, 55, 44, .1); margin-bottom: 10px; }
+    .sosline { padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--coral); background: rgba(200, 16, 46, .1); margin-bottom: 10px; }
   </style>
 </head>
-<body>
+<body class="brume">
   <header class="top">
     <div class="wrap wide">
-      <a class="brand" href="./"><img src="logo.svg?v=2" alt="">CITADEL</a>
+      <a class="brand" href="./"><img src="logo.svg?v=3" alt="">CITADEL</a>
       <nav aria-label="Compte"><button class="btn btn-ghost" id="logout" type="button">Se déconnecter</button></nav>
     </div>
   </header>

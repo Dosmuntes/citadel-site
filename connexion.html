@@ -10,13 +10,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=20">
   <script src="config.js"></script>
 </head>
 <body>
   <main class="login-page">
+    <div class="login-mot" aria-hidden="true">CITADEL</div>
+    <div class="login-col">
+    <a class="login-retour" href="./"><span aria-hidden="true">←</span> Retour à l'accueil</a>
     <form class="panel" id="form" novalidate>
-      <img class="logo" src="logo.svg?v=2" alt="CITADEL">
+      <img class="logo" src="logo.svg?v=3" alt="CITADEL">
       <h1>Connexion</h1>
       <p>Avec le numéro et le mot de passe de votre compte CITADEL.</p>
       <div class="alert" id="msg" role="alert" hidden></div>
@@ -27,12 +30,15 @@
       </div>
       <div class="field">
         <label for="password">Mot de passe</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <div class="pass">
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" id="oeil" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="barre" d="M4 4l16 16"/></svg></button>
+        </div>
         <span class="err" id="pass-err"></span>
       </div>
       <button class="btn btn-coral" id="go" type="submit">Se connecter</button>
-      <a class="back" href="./">Retour à l'accueil</a>
     </form>
+    </div>
   </main>
   <script type="module">
     import { db, isAdmin, normalizePhone, phoneToEmail } from './db.js';
@@ -49,6 +55,13 @@
       show("Ce compte n'a pas de tableau de bord : il est réservé au super administrateur, aux administrateurs des maisons de sécurité et aux responsables de la police. Utilisez l'application sur votre téléphone.");
     }
     db.auth.getSession().then(({ data }) => data.session && route());
+
+    $('oeil').addEventListener('click', () => {
+      const vu = $('password').type === 'password';
+      $('password').type = vu ? 'text' : 'password';
+      $('oeil').setAttribute('aria-pressed', vu);
+      $('oeil').setAttribute('aria-label', vu ? 'Cacher le mot de passe' : 'Afficher le mot de passe');
+    });
 
     $('form').addEventListener('submit', async (e) => {
       e.preventDefault();
