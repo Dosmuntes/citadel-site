@@ -1,6 +1,10 @@
 // Textes de la page d'accueil dans les langues autres que le français (le français est dans index.html).
 window.TEXTES = {
   ln: {
+    "guide.title": "Ndenge ya kosalela CITADEL, uta na A kino Z.",
+    "guide.sub": "Video mokuse na ba écrans ya solo ya application : kokela compte, kotinda SOS, kozwa likebisi, koya kosalisa, mpe komekola na likama te. Na monoko na yo.",
+    "guide.play": "Tala video",
+    "guide.langs": "Na Lifalansé, lingála, kiswahili, tshiluba, kikongo mpe lingelesi.",
     "skip": "Kende na makambo",
     "hero.see": "Tala likebisi, miniti na miniti",
     "story.title": "Likebisi moko, miniti na miniti.",
@@ -248,6 +252,10 @@ window.TEXTES = {
     "foot.by": "Esalemi na",
   },
   sw: {
+    "guide.title": "Jinsi ya kutumia CITADEL, kuanzia A hadi Z.",
+    "guide.sub": "Video fupi yenye skrini halisi za programu: kufungua akaunti, kutuma SOS, kupokea tahadhari, kuja kusaidia, na kujizoeza bila hatari. Kwa lugha yako.",
+    "guide.play": "Tazama video",
+    "guide.langs": "Kwa Kifaransa, Kilingala, Kiswahili, Kiluba, Kikongo na Kiingereza.",
     "skip": "Nenda kwenye maudhui",
     "hero.see": "Ona tahadhari, dakika kwa dakika",
     "story.title": "Tahadhari moja, dakika kwa dakika.",
@@ -495,6 +503,10 @@ window.TEXTES = {
     "foot.by": "Imebuniwa na kutengenezwa na",
   },
   lua: {
+    "guide.title": "Muudi utuadija mudimu wa CITADEL, kuudi A too Z.",
+    "guide.sub": "Vidiyo mukese idi ne ba écrans bushuwa bia application : kuenza compte, kutuma SOS, kupeta dimanyisha, kuya kuambuluisha, ne kulonga kayi njiwu. Mu muakulu webe.",
+    "guide.play": "Mona vidiyo",
+    "guide.langs": "Mu Tshifalanse, Lingala, Tshiswahili, Tshiluba, Tshikongo ne Tshingelesa.",
     "k.kuluna": "Bakuluna",
     "k.agression": "Dibua / kuiba muntu",
     "k.vol": "Buivi",
@@ -699,6 +711,10 @@ window.TEXTES = {
     "foot.by": "Tshienzubue kudi",
   },
   kg: {
+    "guide.title": "Mutindu ya kusadila CITADEL, kuvanda A tii Z.",
+    "guide.sub": "Vidio ya fioti ti ba écrans ya kyeleka ya application : kusala compte, kutinda SOS, kuzwa kukebisa, kukwisa kusadisa, mpi kulonga kukonda kigonsa. Na ndinga na nge.",
+    "guide.play": "Tala vidio",
+    "guide.langs": "Na Kifalanse, kilingala, kiswahili, tshiluba, kikongo mpi kingelesi.",
     "k.kuluna": "Bakuluna",
     "k.agression": "Kubetama / kuyiba muntu",
     "k.vol": "Kuyibama",
@@ -903,6 +919,10 @@ window.TEXTES = {
     "foot.by": "Me salama mpi me sala na",
   },
   en: {
+    "guide.title": "How to use CITADEL, from A to Z.",
+    "guide.sub": "A short video with the real screens of the app: creating your account, sending an SOS, receiving an alert, coming to help, and practising safely. In your language.",
+    "guide.play": "Watch the video",
+    "guide.langs": "In French, Lingala, Swahili, Tshiluba, Kikongo and English.",
     "skip": "Skip to content",
     "hero.see": "See an alert, minute by minute",
     "story.title": "One alert, minute by minute.",
