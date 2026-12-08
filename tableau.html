@@ -57,6 +57,7 @@
         <button type="button" data-tab="police"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5Z"/><path d="m12 8 1.2 2.5 2.8.4-2 2 .5 2.8L12 14.4l-2.5 1.3.5-2.8-2-2 2.8-.4Z"/></svg><span>Police</span></button>
         <button type="button" data-tab="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Messages</span><span class="count" id="c-msg" hidden></span></button>
         <button type="button" data-tab="ratings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/></svg><span>Avis</span></button>
+        <button type="button" data-tab="ideas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg><span>Idées</span><span class="count" id="c-idea" hidden></span></button>
       </nav>
 
       <div class="pane">
@@ -208,6 +209,11 @@
           <p class="sub" id="r-count" style="margin:4px 0 16px"></p>
           <div id="ratings"></div>
         </section>
+
+        <section class="box" data-panel="ideas">
+          <p class="sub" style="margin:0 0 10px">Les idées envoyées depuis l’onglet « Échos » de l’application. Quand vous choisissez « Ajoutée » ou « Pas retenue », l’auteur reçoit une notification.</p>
+          <div id="ideas"></div>
+        </section>
       </div>
     </div>
   </main>
@@ -235,8 +241,9 @@
       police: { title: 'Police', f: [] },
       messages: { title: 'Messages', f: [] },
       ratings: { title: 'Avis', f: [] },
+      ideas: { title: 'Idées', f: [] },
     };
-    const S = { tab: 'situation', presents: {}, users: [], alerts: [], responses: [], warnings: [], houses: [], agents: [], ratings: [], police: [], provinces: [], names: {}, communes: [],
+    const S = { tab: 'situation', presents: {}, users: [], alerts: [], responses: [], warnings: [], houses: [], agents: [], ratings: [], ideas: [], police: [], provinces: [], names: {}, communes: [],
       city: '', commune: '', quartier: '', kind: '', from: '', to: '', only: '', q: '', shown: 50, sel: null, hCity: 'Kinshasa' };
     let chat, me;
 
@@ -274,7 +281,7 @@
 
     // ---------- Données ----------
     async function loadAll() {
-      const [ps, pp, u, c, w, h, ag, rt] = await Promise.all([
+      const [ps, pp, u, c, w, h, ag, rt, id] = await Promise.all([
         db.from('police_supers').select('user_id'),
         db.from('police_provinces').select('name').order('name'),
         db.rpc('admin_users'),
@@ -283,8 +290,10 @@
         db.from('companies').select('id, name, city, admin_id, created_at').order('created_at', { ascending: false }),
         db.from('company_agents').select('company_id'),
         db.from('app_ratings').select('user_id, stars, comment, updated_at').order('updated_at', { ascending: false }).limit(500),
+        db.from('ideas').select('id, user_id, body, status, created_at').order('created_at', { ascending: false }).limit(500),
       ]);
       if (u.error) return false;
+      S.ideas = id.data ?? [];
       S.police = ps.data ?? []; S.provinces = pp.data ?? [];
       S.users = u.data; S.communes = c.data ?? []; S.warnings = w.data ?? []; S.houses = h.data ?? []; S.agents = ag.data ?? []; S.ratings = rt.data ?? [];
       S.names = Object.fromEntries(S.users.map((x) => [x.id, x.full_name]));
@@ -391,7 +400,7 @@
       $('ucount-title').textContent = S.commune ? `Par quartier de ${S.commune}` : 'Par commune';
       $('ucount').innerHTML = Object.entries(uBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => bar(k, v, users.length, S.commune ? 'tabindex="-1"' : `data-uc="${esc(k)}"`)).join('') || '<p class="empty">Aucun utilisateur.</p>';
 
-      renderHouses(); renderRatings(); renderPolice();
+      renderHouses(); renderRatings(); renderIdeas(); renderPolice();
       if (S.tab === 'hours') renderHours();
       if (S.tab === 'monthly') renderMonthly();
     }
@@ -535,6 +544,23 @@
       $('r-count').textContent = list.length ? plural(list.length, 'note donnée', 'notes données') : 'Personne n’a encore noté l’application.';
       $('ratings').innerHTML = list.filter((r) => r.comment).slice(0, 50).map((r) => `<div class="item"><div><b style="color:#E3A64A">${'★'.repeat(r.stars)}</b> <span class="muted" style="font-size: calc(13px * var(--t, 1))">${esc(S.names[r.user_id] ?? '…')}</span><p style="margin:4px 0 0;font-size: calc(15px * var(--t, 1))">${esc(r.comment)}</p></div><span class="muted" style="font-size: calc(13px * var(--t, 1))">${dateFr(r.updated_at, false)}</span></div>`).join('');
     }
+
+    const IDEA = { new: 'Reçue', study: 'À l’étude', done: 'Ajoutée', no: 'Pas retenue' };
+    function renderIdeas() {
+      const fresh = S.ideas.filter((i) => i.status === 'new').length;
+      $('c-idea').hidden = !fresh; $('c-idea').textContent = fresh;
+      $('ideas').innerHTML = S.ideas.map((i) => `<div class="item"><div><span class="muted" style="font-size: calc(13px * var(--t, 1))">${esc(S.names[i.user_id] ?? '…')} · ${dateFr(i.created_at, false)}</span><p style="margin:4px 0 0;font-size: calc(15px * var(--t, 1))">${esc(i.body)}</p></div><select data-idea="${i.id}" aria-label="Où en est cette idée">${Object.entries(IDEA).map(([k, v]) => `<option value="${k}"${k === i.status ? ' selected' : ''}>${v}</option>`).join('')}</select></div>`).join('') || '<p class="empty">Aucune idée reçue pour l’instant.</p>';
+    }
+    $('ideas').addEventListener('change', async (e) => {
+      const sel = e.target.closest('[data-idea]'); if (!sel) return;
+      sel.disabled = true;
+      const { error } = await db.rpc('idea_set_status', { idea: sel.dataset.idea, st: sel.value });
+      sel.disabled = false;
+      if (error) return toast(error.message);
+      S.ideas.find((i) => i.id === sel.dataset.idea).status = sel.value;
+      renderIdeas();
+      toast(sel.value === 'done' ? 'Idée ajoutée : l’auteur est prévenu.' : sel.value === 'no' ? 'Idée pas retenue : l’auteur est prévenu.' : 'C’est noté.');
+    });
 
     // ---------- Rubriques ----------
     function show(tab) {

@@ -4,7 +4,7 @@
   // img : capture de l'application (img/app-*.webp) ; sinon icon : écran dessiné (inscription, réglages, essai, fin).
   const SCENES = [
     { icon: 'compte' }, { img: 'sos' }, { img: 'compte' }, { img: 'recoit' }, { img: 'calme' }, { img: 'jarrive' }, { img: 'suivi' },
-    { img: 'chat' }, { img: 'groupe' }, { img: 'infos' }, { img: 'trajet' }, { icon: 'securite' }, { icon: 'essai' }, { icon: 'fin' },
+    { img: 'chat' }, { img: 'groupe' }, { img: 'infos' }, { img: 'trajet' }, { icon: 'securite' }, { icon: 'essai' }, { icon: 'echos' }, { icon: 'profil' }, { icon: 'fin' },
   ];
   const NAMES = { fr: 'Français', ln: 'Lingála', sw: 'Kiswahili', lua: 'Tshiluba', kg: 'Kikongo', en: 'English' };
   // Pour chaque langue : ui = boutons du lecteur ; s = une phrase par scène ; list = les 5 réglages ; essai = les mots de l'écran d'essai.
@@ -22,11 +22,14 @@
         'Après l’alerte, on se parle dans la discussion. Quand le danger est passé, touchez « Je suis en sécurité ».',
         'Créez votre groupe de quartier avec les voisins que vous connaissez. Un nouveau voisin entre seulement si des membres le connaissent.',
         'Dans « Infos » : embouteillages, coupures de courant ou d’eau, routes inondées, signalés par les habitants.',
-        '« Accompagne-moi » : votre famille suit votre trajet et sait que vous êtes bien arrivé.',
+        '« Accompagne-moi » : votre famille suit votre trajet et sait que vous êtes bien arrivé. Si quelqu’un vous gêne en chemin, un faux appel vous aide à partir.',
         'Dans « Ma sécurité », faites les 5 réglages qui comptent le jour du danger.',
         'Entraînez-vous avec le « Mode d’essai » : envoyez un SOS d’essai à un proche assis à côté de vous et regardez comment il vient vous aider. Personne d’autre n’est prévenu.',
+        'Dans « Échos », racontez comment CITADEL vous a aidé, et proposez vos idées pour l’améliorer. Quand votre idée est ajoutée, vous êtes prévenu.',
+        'Dans « Profil » : votre photo, la taille du texte, la couleur, votre mot de passe, et une adresse e-mail pour retrouver votre compte si vous oubliez le mot de passe.',
         'Vous savez tout. Installez CITADEL et faites de votre quartier une citadelle.',
       ],
+      echos: { title: 'Échos', items: ['Témoignages', 'Idée ajoutée à CITADEL'] }, profil: { title: 'Profil', items: ['Ma photo', 'Taille du texte', 'Couleur', 'Mot de passe', 'E-mail'] },
       list: ['2 proches prévenus par SMS', 'Ma position partagée avec ma famille', 'Un geste de SOS discret', 'Mes codes secrets', 'Un groupe de quartier'],
       essai: { badge: 'ESSAI', who: 'Jules vient vous aider', signup: ['Nom', 'Numéro de téléphone', 'Mot de passe', 'Commune et quartier'] },
     },
@@ -43,11 +46,14 @@
         'Sima ya likebisi, bolobaka na chat. Ntango likama esili, simba « Nazali malamu ».',
         'Kela groupe ya quartier na ba voisins oyebi. Voisin ya sika akotaka kaka soki bamembre bayebi ye.',
         'Na « Sango » : mabulu na nzela, mwinda ya kokatama to mayi ya kokatama, banzela etondi mayi, bayebisami na bato ya quartier.',
-        '« Kende na ngai » : libota na yo elandi mobembo na yo mpe eyebi ete okómi malamu.',
+        '« Kende na ngai » : libota na yo elandi mobembo na yo mpe eyebi ete okómi malamu. Soki moto moko azali kotungisa yo na nzela, telefone ya lokuta ekosalisa yo okende.',
         'Na « Bokengi na ngai », sala ba réglages 5 oyo ezali na ntina na mokolo ya likama.',
         'Meka na « Mode ya komekola » : tinda SOS ya komekola na moko ya bandeko na yo afandi pembeni na yo mpe tala ndenge akoya kosalisa yo. Moto mosusu ayebisami te.',
+        'Na « Mingongo », lobá ndenge CITADEL esalisaki yo, mpe pesá makanisi na yo mpo na kobongisa yango. Soki batii likanisi na yo, bakoyebisa yo.',
+        'Na « Profil » : foto na yo, monene ya makomi, langi, mot de passe na yo, mpe adresse e-mail mpo na kozwa lisusu compte na yo soki obosani mot de passe.',
         'Oyebi nyonso. Tya CITADEL mpe sala ete quartier na yo ezala citadelle.',
       ],
+      echos: { title: 'Mingongo', items: ['Matatoli', 'Batii likanisi na CITADEL'] }, profil: { title: 'Profil', items: ['Foto na ngai', 'Monene ya makomi', 'Langi', 'Mot de passe', 'E-mail'] },
       list: ['Bandeko 2 ya penepene bayebisami na SMS', 'Esika nazali ezali kokabolama na libota na ngai', 'Elembo ya SOS ya kobombana', 'Ba code na ngai ya sekele', 'Groupe ya quartier'],
       essai: { badge: 'ESSAI', who: 'Jules azali koya kosalisa yo', signup: ['Nkombo', 'Nimero ya telefone', 'Mot de passe', 'Komini mpe quartier'] },
     },
@@ -64,11 +70,14 @@
         'Baada ya tahadhari, mnazungumza kwenye chat. Hatari ikiisha, gusa « Niko salama ».',
         'Unda kikundi chako cha mtaa na majirani unaowajua. Jirani mpya anaingia tu kama wanachama wanamjua.',
         'Kwenye « Habari »: foleni, kukatika kwa umeme au maji, barabara zilizojaa maji, vinavyoripotiwa na wakazi.',
-        '« Nisindikize »: familia yako inafuata safari yako na inajua umefika salama.',
+        '« Nisindikize »: familia yako inafuata safari yako na inajua umefika salama. Mtu akikusumbua njiani, simu bandia inakusaidia kuondoka.',
         'Kwenye « Usalama wangu », fanya mipangilio 5 muhimu siku ya hatari.',
         'Jizoeze na « Hali ya mazoezi »: tuma SOS ya mazoezi kwa mpendwa aliye kando yako na uone jinsi anavyokuja kukusaidia. Hakuna mtu mwingine anayearifiwa.',
+        'Katika « Mwangwi », simulia jinsi CITADEL ilivyokusaidia, na pendekeza mawazo yako ya kuiboresha. Wazo lako likiongezwa, utajulishwa.',
+        'Katika « Wasifu » : picha yako, ukubwa wa maandishi, rangi, nenosiri lako, na barua pepe ya kurejesha akaunti yako ukisahau nenosiri.',
         'Sasa unajua yote. Sakinisha CITADEL na ufanye mtaa wako kuwa ngome.',
       ],
+      echos: { title: 'Mwangwi', items: ['Ushuhuda', 'Wazo limeongezwa kwenye CITADEL'] }, profil: { title: 'Wasifu', items: ['Picha yangu', 'Ukubwa wa maandishi', 'Rangi', 'Nenosiri', 'Barua pepe'] },
       list: ['Watu 2 wa karibu wanaarifiwa kwa SMS', 'Mahali nilipo panashirikiwa na familia yangu', 'Ishara ya siri ya SOS', 'Nambari zangu za siri', 'Kikundi cha mtaa'],
       essai: { badge: 'ESSAI', who: 'Jules anakuja kukusaidia', signup: ['Jina', 'Nambari ya simu', 'Nenosiri', 'Wilaya na mtaa'] },
     },
@@ -85,11 +94,14 @@
         'Dimanyisha dimane, tudi tuakula mu chat. Padi njiwu mipite, tuta « Ndi mu bukubi ».',
         'Enza tshisumbu tshiebe tshia nsombelo ne bena nsombelo badi bamanye. Muena nsombelo mupiamupia udi mua kuyila bu bena tshisumbu badi bamumanye.',
         'Mu « Ngumu » : tshitupa tshia bimotoka, kupita kua nsanga anyi mayi, njila mijule mayi, bidi bamanyisha kudi bena nsombelo.',
-        '« Nfila » : bena muanda webe badi balonda luendu luebe ne bamanye ne wafika bimpe.',
+        '« Nfila » : bena muanda webe badi balonda luendu luebe ne bamanye ne wafika bimpe. Muntu yeye ukutatshisha mu njila, telefone wa dishima udi ukuambuluisha bua kumbuka.',
         'Mu « Bukubi buanyi », enza malongesha 5 adi a mushinga dituku dia njiwu.',
         'Longa ne « Mode wa dilonga » : tuma SOS wa dilonga kudi muntu wa muanda udi ku luseke luebe, ne mone muudi uya kukuambuluisha. Muntu mukuabo kayi umanyishibua to.',
+        'Mu « Mêyi », amba muvua CITADEL mukuambuluishe, ne fila meji ebe bua kuyilengeja. Padibu baela meji ebe, nebakumanyishe.',
+        'Mu « Profil » : foto webe, bunene bua mafunda, langi, mot de passe webe, ne adresse e-mail bua kupeta kabidi compte webe paudi upua mot de passe muoyo.',
         'Udi umanye bionso. Teka CITADEL ne enza nsombelo webe citadelle.',
       ],
+      echos: { title: 'Mêyi', items: ['Bukamuenyi', 'Meji mmaela mu CITADEL'] }, profil: { title: 'Profil', items: ['Foto wanyi', 'Bunene bua mafunda', 'Langi', 'Mot de passe', 'E-mail'] },
       list: ['Bantu 2 ba pabuipi badi bamanyishibua ku SMS', 'Muaba wanyi mukabuluibue ne bena muanda wanyi', 'Tshilejilu tshia SOS tshia kabuuki', 'Ma code anyi a nkama', 'Tshisumbu tshia nsombelo'],
       essai: { badge: 'ESSAI', who: 'Jules udi uya kukuambuluisha', signup: ['Dîna', 'Nimero wa telefone', 'Mot de passe', 'Komine ne nsombelo'] },
     },
@@ -106,11 +118,14 @@
         'Na nima ya kukebisa, beto ke sola na chat. Kigonsa kana me nunga, simba « Munu kele na ngemba ».',
         'Sala kimvuka na nge ya kisika ti bantu nge ke zaba. Muntu ya mpa ke kota kaka kana bambandi ke zaba yandi.',
         'Na « Nsangu » : kiyeka na nzila, kukatuka ya kitangi to masa, nzila ya me tala masa, bantu ya kisika ke tuba yo.',
-        '« Kwenda ti munu » : dikanda na nge ke landa nzila na nge mpi ke zaba nde nge me kuma ngemba.',
+        '« Kwenda ti munu » : dikanda na nge ke landa nzila na nge mpi ke zaba nde nge me kuma ngemba. Kana muntu ke yangisa nge na nzila, telefone ya luvunu ke sadisa nge na kukatuka.',
         'Na « Lutaninu na munu », sala ba réglages 5 yina kele ya mfunu na kilumbu ya kigonsa.',
         'Longa na « Mode ya kulonga » : tinda SOS ya kulonga na mosi ya bampangi na nge ke vandaka na ngenda na nge, mpi tala mutindu yandi ke kwisa kusadisa nge. Muntu ya nkaka ke zabisama ve.',
+        'Na « Ndinga », tubila mutindu CITADEL sadisaka nge, mpi pesa mabanza na nge sambu na kutomisa yo. Kana bo me tula dibanza na nge, bo ta zabisa nge.',
+        'Na « Profil » : foto na nge, nene ya masonuku, langi, mot de passe na nge, mpi adresse e-mail sambu na kuvutula compte na nge kana nge me vila mot de passe.',
         'Nge zaba yonso. Tula CITADEL mpi sala nde kisika na nge vanda citadelle.',
       ],
+      echos: { title: 'Ndinga', items: ['Bimbangi', 'Bo me tula dibanza na CITADEL'] }, profil: { title: 'Profil', items: ['Foto na munu', 'Nene ya masonuku', 'Langi', 'Mot de passe', 'E-mail'] },
       list: ['Bantu 2 ya pene ke zabisama na SMS', 'Kisika na munu ke monisama na dikanda na munu', 'Kimenga ya SOS ya kuvukisa', 'Ba code na munu ya kinsweki', 'Kimvuka ya kisika'],
       essai: { badge: 'ESSAI', who: 'Jules ke kwisa kusadisa nge', signup: ['Zina', 'Nimero ya telefone', 'Mot de passe', 'Komine ti kisika'] },
     },
@@ -127,11 +142,14 @@
         'After the alert, you talk in the chat. When the danger has passed, tap “I am safe”.',
         'Create your neighbourhood group with the neighbours you know. A new neighbour joins only if members know them.',
         'In “Info”: traffic jams, power or water cuts, flooded roads, reported by the residents.',
-        '“Walk with me”: your family follows your trip and knows you arrived safely.',
+        '“Walk with me”: your family follows your trip and knows you arrived safely. If someone bothers you on the way, a fake call helps you leave.',
         'In “My safety”, set up the 5 settings that matter on the day of danger.',
         'Practise with “Practice mode”: send a practice SOS to a loved one sitting next to you and watch how they come to help. Nobody else is alerted.',
+        'In “Echoes”, tell how CITADEL helped you, and suggest your ideas to improve it. When your idea is added, you are told.',
+        'In “Profile”: your photo, text size, colour, your password, and an email address to recover your account if you forget your password.',
         'You know it all. Install CITADEL and make your neighbourhood a citadel.',
       ],
+      echos: { title: 'Echoes', items: ['Stories', 'Idea added to CITADEL'] }, profil: { title: 'Profile', items: ['My photo', 'Text size', 'Colour', 'Password', 'Email'] },
       list: ['2 close contacts warned by SMS', 'My location shared with my family', 'A discreet SOS gesture', 'My secret codes', 'A neighbourhood group'],
       essai: { badge: 'ESSAI', who: 'Jules is coming to help you', signup: ['Name', 'Phone number', 'Password', 'Commune and neighbourhood'] },
     },
@@ -149,13 +167,19 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
   // Durée d'une scène : le temps de lire la phrase calmement.
-  const dur = (n) => Math.max(6500, 2500 + say(n).length * 62);
+  // Langues avec voix (Kokoro, fr et en) : la scène dure le temps de la phrase dite ; sinon le temps de lire.
+  const VOIX = { fr: 1, en: 1 };
+  const durs = {};
+  const au = new Audio();
+  const dur = (n) => durs[lang + n] || Math.max(6500, 2500 + say(n).length * 62);
 
   function drawn(kind) {
     const t = txt(), f = T.fr;
     if (kind === 'compte') return `<div class="g-ecran"><svg class="g-logo" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" d="M47.3 19.1A20 20 0 1 0 47.3 44.9"/><circle cx="32" cy="32" r="6.5" fill="var(--rouge)"/></svg>${(t.essai || f.essai).signup.map((x) => `<span class="g-champ">${esc(x)}</span>`).join('')}<span class="g-bouton">✓</span></div>`;
     if (kind === 'securite') return `<div class="g-ecran"><b class="g-gros">5 / 5</b>${(t.list || f.list).map((x) => `<span class="g-ligne"><i>✓</i>${esc(x)}</span>`).join('')}</div>`;
     if (kind === 'essai') return `<div class="g-ecran"><span class="g-badge">${esc((t.essai || f.essai).badge)}</span><span class="g-boule">SOS</span><span class="g-ligne vert"><i>➜</i>${esc((t.essai || f.essai).who)}</span></div>`;
+    if (kind === 'echos') { const e = t.echos || f.echos; return `<div class="g-ecran"><b class="g-gros">${esc(e.title)}</b><span class="g-ligne"><i>✎</i>${esc(e.items[0])}</span><span class="g-ligne vert"><i>✓</i>${esc(e.items[1])}</span></div>`; }
+    if (kind === 'profil') { const e = t.profil || f.profil; return `<div class="g-ecran"><b class="g-gros">${esc(e.title)}</b>${e.items.map((x) => `<span class="g-ligne"><i>›</i>${esc(x)}</span>`).join('')}</div>`; }
     return `<div class="g-ecran"><svg class="g-logo grand" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" d="M47.3 19.1A20 20 0 1 0 47.3 44.9"/><circle cx="32" cy="32" r="6.5" fill="var(--rouge)"/></svg><b class="g-gros">CITADEL</b></div>`;
   }
 
@@ -163,13 +187,13 @@
     i = Math.max(0, Math.min(SCENES.length - 1, n));
     const sc = SCENES[i];
     const tel = $('.g-tel');
-    const old = tel.querySelector('.g-vue.on');
+    // Toutes les anciennes vues partent, même celle pas encore affichée (clics rapides sur « Suivant »).
+    tel.querySelectorAll('.g-vue').forEach((o) => { o.classList.remove('on'); setTimeout(() => o.remove(), 700); });
     const v = document.createElement('div');
     v.className = 'g-vue';
     v.innerHTML = sc.img ? `<img src="img/app-${sc.img}.webp?v=4" alt="" width="720" height="1560">` : drawn(sc.icon);
     tel.appendChild(v);
     requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('on')));
-    if (old) { old.classList.remove('on'); setTimeout(() => old.remove(), 700); }
     const cap = $('.g-texte');
     cap.classList.remove('on');
     cap.innerHTML = `<span class="g-num">${i + 1} ${esc(ui('of'))} ${SCENES.length}</span>${esc(say(i))}`;
@@ -181,7 +205,13 @@
       b.style.width = k < i ? '100%' : '0%';
     });
     left = dur(i);
-    run();
+    if (!VOIX[lang]) return run();
+    // La scène avance quand la voix a fini (+ une courte pause).
+    au.pause();
+    au.onloadedmetadata = () => { durs[lang + i] = au.duration * 1000 + 900; left = dur(i); run(); };
+    au.src = `audio/${lang}/${String(i + 1).padStart(2, '0')}.mp3?v=3`;
+    au.currentTime = 0;
+    if (playing) au.play().catch(() => {});
   }
 
   function run() {
@@ -204,12 +234,14 @@
   function pause() {
     if (playing) left = Math.max(0, left - (Date.now() - started));
     playing = false;
+    au.pause();
     run();
     label();
   }
   function play() {
     if (i === SCENES.length - 1 && left <= 0) return show(0), (playing = true), label();
     playing = true;
+    if (VOIX[lang]) au.play().catch(() => {});
     run();
     label();
   }
@@ -218,6 +250,9 @@
     b.textContent = playing ? '❚❚' : '►';
     b.setAttribute('aria-label', playing ? ui('pause') : ui('play'));
     box.classList.toggle('arrete', !playing);
+    const m = $('.g-son');
+    m.hidden = !VOIX[lang];
+    m.textContent = lang === 'fr' ? (au.muted ? 'Son coupé' : 'Son') : au.muted ? 'Muted' : 'Sound';
   }
 
   function texts() {
@@ -241,6 +276,7 @@
   }
   function choose() {
     clearTimeout(timer);
+    au.pause();
     box.classList.remove('joue');
     $('.g-choix h2').textContent = ui('choose');
     $('.g-choix button[data-l="' + lang + '"]')?.focus();
@@ -257,6 +293,7 @@
     else if (b.classList.contains('g-prec')) show(i - 1);
     else if (b.classList.contains('g-suiv')) show(i + 1);
     else if (b.classList.contains('g-langue')) choose();
+    else if (b.classList.contains('g-son')) { au.muted = !au.muted; label(); }
     else if (b.classList.contains('calme')) { playing = true; show(0); label(); }
     else if (b.classList.contains('g-fermer')) box.close();
   });
@@ -275,7 +312,7 @@
     x0 = null;
     if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1));
   });
-  box.addEventListener('close', () => { clearTimeout(timer); box.classList.remove('joue'); });
+  box.addEventListener('close', () => { clearTimeout(timer); au.pause(); box.classList.remove('joue'); });
   $('.g-fin .btn').addEventListener('click', () => box.close());
 
   // Ouvrir : la langue de la page est proposée en premier.

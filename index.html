@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="accueil.css?v=22">
+  <link rel="stylesheet" href="accueil.css?v=23">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"CITADEL","operatingSystem":"Android","applicationCategory":"LifestyleApplication","description":"Application Android d’alerte SOS entre voisins : un toucher prévient le quartier, la famille et les personnes autour, avec la position exacte.","url":"https://dosmuntes.github.io/citadel-site/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"areaServed":[{"@type":"City","name":"Kinshasa"},{"@type":"City","name":"Lubumbashi"}],"countriesSupported":"CD","author":{"@type":"Person","name":"Erick Luboya","url":"https://erickluboya.com"},"inLanguage":["fr","ln","sw","lua","kg","en"]}</script>
 </head>
 <body>
@@ -51,22 +51,6 @@
           <p class="note" data-t="hero.where">Le SOS est gratuit. Tout le reste pour 2,50 $ par mois ou 25 $ par an, sans publicité. Projet pilote à Kinshasa et à Lubumbashi.</p>
         </div>
         <div class="tel premier"><img src="img/app-sos.webp?v=4" alt="L’écran d’accueil de CITADEL : un grand bouton rouge SOS et les natures d’alerte" width="720" height="1560" fetchpriority="high"></div>
-      </div>
-    </section>
-
-    <section class="bloc clair" id="mode-emploi">
-      <div class="wrap mode">
-        <div>
-          <h2 data-t="guide.title">Comment utiliser CITADEL, de A à Z.</h2>
-          <p class="sous" data-t="guide.sub">Une courte vidéo avec les vrais écrans de l’application : créer son compte, envoyer un SOS, recevoir une alerte, venir aider, et s’entraîner sans danger. Dans votre langue.</p>
-          <p class="gestes"><button type="button" class="btn" data-guide data-t="guide.play">Regarder la vidéo</button></p>
-          <p class="note" data-t="guide.langs">En français, lingala, swahili, tshiluba, kikongo et anglais.</p>
-        </div>
-        <button type="button" class="affiche" data-guide aria-labelledby="affiche-t">
-          <span class="tel"><img src="img/app-recoit.webp?v=4" alt="" width="720" height="1560" loading="lazy"></span>
-          <span class="lire" aria-hidden="true">►</span>
-          <span class="sr" id="affiche-t" data-t="guide.play">Regarder la vidéo</span>
-        </button>
       </div>
     </section>
 
@@ -269,6 +253,22 @@
       </div>
     </section>
 
+    <section class="bloc clair" id="mode-emploi">
+      <div class="wrap mode">
+        <div>
+          <h2 data-t="guide.title">Comment utiliser CITADEL, de A à Z.</h2>
+          <p class="sous" data-t="guide.sub">Une courte vidéo avec les vrais écrans de l’application : créer son compte, envoyer un SOS, recevoir une alerte, venir aider, et s’entraîner sans danger. Dans votre langue.</p>
+          <p class="gestes"><button type="button" class="btn" data-guide data-t="guide.play">Regarder la vidéo</button></p>
+          <p class="note" data-t="guide.langs">En français, lingala, swahili, tshiluba, kikongo et anglais.</p>
+        </div>
+        <button type="button" class="affiche" data-guide aria-labelledby="affiche-t">
+          <span class="tel"><img src="img/app-recoit.webp?v=4" alt="" width="720" height="1560" loading="lazy"></span>
+          <span class="lire" aria-hidden="true">►</span>
+          <span class="sr" id="affiche-t" data-t="guide.play">Regarder la vidéo</span>
+        </button>
+      </div>
+    </section>
+
     <section class="bloc fin" id="installer">
       <div class="wrap">
         <h2 data-t="cta.title">Faites de votre quartier une citadelle.</h2>
@@ -312,6 +312,7 @@
       <div class="g-boutons">
         <button type="button" class="g-langue"></button>
         <button type="button" class="g-prec">‹</button>
+        <button type="button" class="g-son" hidden>Son</button>
         <button type="button" class="g-lecture">❚❚</button>
         <button type="button" class="g-suiv">›</button>
       </div>
@@ -322,7 +323,7 @@
   <script src="config.js"></script>
   <script src="textes.js"></script>
   <script src="scenes.js"></script>
-  <script src="guide.js?v=1"></script>
+  <script src="guide.js?v=3"></script>
   <script>
     // Langue : choisie dans la liste, gardée pour la prochaine visite. Le français est le texte d'origine de la page.
     (function () {

@@ -344,6 +344,9 @@ button.btn { border: 0; cursor: pointer; }
   .g-texte { font-size: 19px; }
   .g-langues { grid-template-columns: repeat(2, minmax(0, 160px)); }
   .g-boutons .g-langue { position: static; }
+  .g-boutons { gap: 6px; }
+  .g-boutons button { min-width: 44px; padding: 0 9px; font-size: 14px; }
+  .g-boutons .g-lecture { min-width: 52px; }
   .g-ecran { gap: 6px; padding: 16px 8px; }
   .g-ligne, .g-champ { padding: 6px 7px; font-size: 11px; line-height: 1.25; }
   .g-gros { font-size: 22px; }
