@@ -19,44 +19,189 @@
     .cgu ul { padding-left: 22px; margin: 6px 0; }
     .cgu .retour { color: var(--muted); text-decoration: none; }
     .cgu .retour:hover { color: var(--text); }
+    .cgu select { float: right; min-height: 38px; padding: 0 10px; border-radius: 4px; border: 1px solid var(--line); background: var(--night); color: var(--text); font: 500 15px Outfit, sans-serif; }
   </style>
 </head>
 <body class="brume">
   <main class="wrap cgu">
-    <a class="retour" href="./"><span aria-hidden="true">←</span> Retour à l'accueil</a>
-    <h1>Conditions d'utilisation</h1>
-    <p class="muted">En créant un compte CITADEL, vous acceptez ces règles.</p>
+    <a class="retour" href="./"><span aria-hidden="true">←</span> <span data-t="back">Retour à l'accueil</span></a>
+    <select id="lang" aria-label="Langue"><option value="fr">Français</option><option value="ln">Lingála</option><option value="sw">Kiswahili</option><option value="lua">Tshiluba</option><option value="kg">Kikongo</option><option value="en">English</option></select>
+    <h1 data-t="title">Conditions d'utilisation</h1>
+    <p class="muted" data-t="intro">En créant un compte CITADEL, vous acceptez ces règles.</p>
 
-    <h2>1. Ce qu'est CITADEL</h2>
-    <p>CITADEL permet d'alerter ses voisins, sa famille et son groupe de quartier en cas de danger, et de leur demander de l'aide. CITADEL ne remplace pas les secours : en cas d'urgence, appelez aussi le 112, la police au 126 ou les pompiers au 164.</p>
+    <h2 data-t="h1">1. Ce qu'est CITADEL</h2>
+    <p data-t="p1">CITADEL permet d'alerter ses voisins, sa famille et son groupe de quartier en cas de danger, et de leur demander de l'aide. CITADEL ne remplace pas les secours : en cas d'urgence, appelez aussi le 112, la police au 126 ou les pompiers au 164.</p>
 
-    <h2>2. Votre compte</h2>
+    <h2 data-t="h2">2. Votre compte</h2>
     <ul>
-      <li>Un compte par personne, à votre vrai nom, avec votre propre numéro de téléphone.</li>
-      <li>Votre mot de passe est personnel : ne le donnez à personne.</li>
-      <li>Si vous changez de numéro, changez-le dans votre profil.</li>
+      <li data-t="u2a">Un compte par personne, à votre vrai nom, avec votre propre numéro de téléphone.</li>
+      <li data-t="u2b">Votre mot de passe est personnel : ne le donnez à personne.</li>
+      <li data-t="u2c">Si vous changez de numéro, changez-le dans votre profil.</li>
     </ul>
 
-    <h2>3. Les alertes</h2>
+    <h2 data-t="h3">3. Les alertes</h2>
     <ul>
-      <li>Lancez une alerte seulement quand il y a un vrai danger.</li>
-      <li>Les fausses alertes sont interdites. Après 3 fausses alertes, votre compte est bloqué.</li>
-      <li>Quand vous répondez « J'arrive », restez prudent : ne vous mettez pas en danger.</li>
+      <li data-t="u3a">Lancez une alerte seulement quand il y a un vrai danger.</li>
+      <li data-t="u3b">Les fausses alertes sont interdites. Après 3 fausses alertes, votre compte est bloqué.</li>
+      <li data-t="u3c">Quand vous répondez « J'arrive », restez prudent : ne vous mettez pas en danger.</li>
     </ul>
 
-    <h2>4. Témoignages et messages</h2>
+    <h2 data-t="h4">4. Témoignages et messages</h2>
     <ul>
-      <li>Restez respectueux : pas d'insultes, de menaces, de fausses nouvelles ni de photos choquantes.</li>
-      <li>Un témoignage signalé par 3 personnes est caché. L'administrateur peut le retirer.</li>
-      <li>L'administrateur peut bloquer un compte qui ne respecte pas ces règles.</li>
+      <li data-t="u4a">Restez respectueux : pas d'insultes, de menaces, de fausses nouvelles ni de photos choquantes.</li>
+      <li data-t="u4b">Un témoignage signalé par 3 personnes est caché. L'administrateur peut le retirer.</li>
+      <li data-t="u4c">L'administrateur peut bloquer un compte qui ne respecte pas ces règles.</li>
     </ul>
 
-    <h2>5. Votre position et vos déplacements</h2>
-    <p>Pendant une alerte, votre position est montrée aux personnes qui viennent vous aider. Si vous l'activez, votre famille peut aussi la voir.</p>
-    <p>CITADEL enregistre vos déplacements. En cas d'enlèvement, de disparition ou de crime, la police et l'administrateur peuvent consulter votre parcours et voir quels autres comptes CITADEL étaient près de vous. Chaque consultation est notée : qui a regardé, quand, et pour quel compte. Votre parcours est conservé même si vous supprimez votre compte.</p>
+    <h2 data-t="h5">5. Votre position et vos déplacements</h2>
+    <p data-t="p5a">Pendant une alerte, votre position est montrée aux personnes qui viennent vous aider. Si vous l'activez, votre famille peut aussi la voir.</p>
+    <p data-t="p5b">CITADEL enregistre vos déplacements. En cas d'enlèvement, de disparition ou de crime, la police et l'administrateur peuvent consulter votre parcours et voir quels autres comptes CITADEL étaient près de vous. Chaque consultation est notée : qui a regardé, quand, et pour quel compte. Votre parcours est conservé même si vous supprimez votre compte.</p>
 
-    <h2>6. Changements</h2>
-    <p>Ces règles peuvent changer.</p>
+    <h2 data-t="h6">6. Changements</h2>
+    <p data-t="p6">Ces règles peuvent changer.</p>
   </main>
+  <script>
+    // Même choix de langue que la page d'accueil ; le français est dans la page.
+    const T = {
+ "ln": {
+  "back": "Zonga na ebandeli",
+  "title": "Mibeko ya kosalela",
+  "intro": "Soki ofungoli compte CITADEL, ondimi mibeko oyo.",
+  "h1": "1. CITADEL ezali nini",
+  "p1": "CITADEL epesaka nzela ya koyebisa bavoisin, libota mpe groupe ya quartier na yo soki ozali na likama, mpe kosenga bango lisalisi. CITADEL ezwaka esika ya basecours te: soki likambo ezali ya mbango, benga mpe 112, polisi na 126 to bato ya kozima moto na 164.",
+  "h2": "2. Compte na yo",
+  "u2a": "Compte moko mpo na moto moko, na nkombo na yo ya solo, mpe na nimero na yo moko ya telefone.",
+  "u2b": "Mot de passe na yo ezali ya yo moko: kopesa yango na moto te.",
+  "u2c": "Soki obongoli nimero, bongola yango na profil na yo.",
+  "h3": "3. Bialerte",
+  "u3a": "Tinda alerte kaka soki likama ezali ya solo.",
+  "u3b": "Bialerte ya lokuta epekisami. Nsima ya bialerte 3 ya lokuta, compte na yo ekangami.",
+  "u3c": "Ntango oyanoli « Nazali koya », keba: komikotisa na likama te.",
+  "h4": "4. Matatoli mpe bansango",
+  "u4a": "Zala na limemya: kofinga te, kobangisa te, bansango ya lokuta te to bafoto ya mabe te.",
+  "u4b": "Litatoli oyo bato 3 bameki koyebisa ekobombama. Mokambi akoki kolongola yango.",
+  "u4c": "Mokambi akoki kokanga compte oyo etosaka mibeko oyo te.",
+  "h5": "5. Esika ozali mpe mibembo na yo",
+  "p5a": "Ntango ya alerte, bato bazali koya kosalisa yo bamonaka esika ozali. Soki opelisi yango, libota na yo mpe bakoki komona yango.",
+  "p5b": "CITADEL ebombaka mibembo na yo. Soki bazwi moto na makasi, moto abungi to likambo ya mabe esalemi, polisi mpe mokambi bakoki kotala nzela na yo mpe komona bacompte mosusu ya CITADEL oyo ezalaki pene na yo. Botali nyonso ekomami: nani atalaki, ntango nini, mpe compte nini. Nzela na yo ebombami ata soki olongoli compte na yo.",
+  "h6": "6. Mbongwana",
+  "p6": "Mibeko oyo ekoki kobongwana.",
+  "lang": "Monoko"
+ },
+ "sw": {
+  "back": "Rudi mwanzo",
+  "title": "Masharti ya matumizi",
+  "intro": "Ukifungua akaunti ya CITADEL, unakubali sheria hizi.",
+  "h1": "1. CITADEL ni nini",
+  "p1": "CITADEL inakuwezesha kuwaarifu majirani, familia na kikundi cha mtaa wakati wa hatari, na kuwaomba msaada. CITADEL haichukui nafasi ya huduma za dharura: wakati wa dharura, piga pia 112, polisi 126 au zimamoto 164.",
+  "h2": "2. Akaunti yako",
+  "u2a": "Akaunti moja kwa kila mtu, kwa jina lako halisi na namba yako ya simu.",
+  "u2b": "Nenosiri lako ni lako peke yako: usimpe mtu yeyote.",
+  "u2c": "Ukibadilisha namba, ibadilishe kwenye wasifu wako.",
+  "h3": "3. Tahadhari",
+  "u3a": "Tuma tahadhari pale tu kuna hatari ya kweli.",
+  "u3b": "Tahadhari za uongo haziruhusiwi. Baada ya tahadhari 3 za uongo, akaunti yako inafungwa.",
+  "u3c": "Ukijibu « Ninakuja », kuwa mwangalifu: usijiweke hatarini.",
+  "h4": "4. Ushuhuda na ujumbe",
+  "u4a": "Kuwa na heshima: hakuna matusi, vitisho, habari za uongo wala picha za kutisha.",
+  "u4b": "Ushuhuda ulioripotiwa na watu 3 unafichwa. Msimamizi anaweza kuuondoa.",
+  "u4c": "Msimamizi anaweza kufunga akaunti isiyofuata sheria hizi.",
+  "h5": "5. Mahali ulipo na safari zako",
+  "p5a": "Wakati wa tahadhari, mahali ulipo panaonyeshwa kwa watu wanaokuja kukusaidia. Ukiwasha, familia yako pia inaweza kupaona.",
+  "p5b": "CITADEL inahifadhi safari zako. Iwapo kuna utekaji, mtu kupotea au uhalifu, polisi na msimamizi wanaweza kuona njia uliyopita na kuona akaunti nyingine za CITADEL zilizokuwa karibu nawe. Kila utazamaji unaandikwa: nani aliangalia, lini, na akaunti gani. Njia yako inahifadhiwa hata ukifuta akaunti yako.",
+  "h6": "6. Mabadiliko",
+  "p6": "Sheria hizi zinaweza kubadilika.",
+  "lang": "Lugha"
+ },
+ "lua": {
+  "back": "Pingana ku ntuadijilu",
+  "title": "Mikenji ya kuenza nayi mudimu",
+  "intro": "Wewe mufungule compte wa CITADEL, udi witaba mikenji eyi.",
+  "h1": "1. CITADEL ntshinyi",
+  "p1": "CITADEL udi ukuambuluisha bua kumanyisha bena mutumba webe, dîku diebe ne tshisumbu tshia mu quartier padi njiwu, ne kubalomba diambuluisha. CITADEL kêna upingana pa muaba wa basungidi: padi bualu bua lukasa, bikila kabidi 112, mapulushi ku 126 anyi bashima kapia ku 164.",
+  "h2": "2. Compte webe",
+  "u2a": "Compte umue bua muntu umue, ne dîna diebe dilelela ne numero webe wa telefone.",
+  "u2b": "Dîyi diebe dia musokoko ndiebe wewe nkayebe: kudipeshi muntu.",
+  "u2c": "Biwashintulula numero, wushintulule mu profil webe.",
+  "h3": "3. Alerte",
+  "u3a": "Tuma alerte anu padi njiwu mulelela.",
+  "u3b": "Alerte ya mashimi kayena mianyishibue. Kunyima kua alerte 3 ya mashimi, compte webe udi ukangibua.",
+  "u3c": "Biwandamuna « Ndi ngenda », dimuka: kudiela mu njiwu to.",
+  "h4": "4. Bumanyishi ne mikanda",
+  "u4a": "Ikala ne kanemu: kakuena dipenda, ditshinyisha, ngumu ya mashimi anyi mfuanyikiji mibi.",
+  "u4b": "Bumanyishi budi bantu 3 bamanyishe budi busokokibua. Mulombodi udi mua kubuumusha.",
+  "u4c": "Mulombodi udi mua kukanga compte udi kayi utumikila mikenji eyi.",
+  "h5": "5. Muaba udibu ne ngendu yebe",
+  "p5a": "Padi alerte, muaba udibu udi uleshibua bantu badi balua kukuambuluisha. Biwuwushibua, dîku diebe didi mua kuwumona kabidi.",
+  "p5b": "CITADEL udi ulama ngendu yebe. Padi muntu mukuata ku bukole, mujimine anyi tshibawu tshienzeke, mapulushi ne mulombodi badi mua kutangila njila webe ne kumona compte mikuabu ya CITADEL ivua pabuipi nebe. Dilondesha dionso didi difundibua: nganyi mutangile, diba kayi, ne compte kayi. Njila webe udi ulamibua nansha biwumusha compte webe.",
+  "h6": "6. Dishintuluka",
+  "p6": "Mikenji eyi idi mua kushintuluka.",
+  "lang": "Muakulu"
+ },
+ "kg": {
+  "back": "Vutuka na luyantiku",
+  "title": "Bansiku ya kusadila",
+  "intro": "Kana nge ke kangula compte ya CITADEL, nge ke ndima bansiku yai.",
+  "h1": "1. CITADEL kele nki",
+  "p1": "CITADEL ke sadisaka nge na kuzabisa bavoisin, dikanda mpi kimvuka ya quartier kana kigonsa kele, mpi kulomba bau lusadisu. CITADEL ke baka ve kisika ya bantu ya lusadisu: kana diambu kele ya nswalu, binga mpi 112, polisi na 126 to bazimi ya tiya na 164.",
+  "h2": "2. Compte na nge",
+  "u2a": "Compte mosi sambu na muntu mosi, na zina na nge ya kieleka mpi na nimero na nge ya telefone.",
+  "u2b": "Mot de passe na nge kele ya nge mosi: kupesa yo ve na muntu.",
+  "u2c": "Kana nge soba nimero, soba yo na profil na nge.",
+  "h3": "3. Balukebisu",
+  "u3a": "Tinda lukebisu kaka kana kigonsa ya kieleka kele.",
+  "u3b": "Balukebisu ya luvunu kele ya kubuyisa. Na nima ya balukebisu 3 ya luvunu, compte na nge ke kangama.",
+  "u3c": "Kana nge vutula « Mono ke kwisa », keba: kudikotisa ve na kigonsa.",
+  "h4": "4. Bimbangi mpi bansangu",
+  "u4a": "Vanda na luzitu: bitumbu ve, kutiisa ve, bansangu ya luvunu ve, to bifwanisu ya mbi ve.",
+  "u4b": "Kimbangi yina bantu 3 me zabisa ke bumbama. Mfumu lenda katula yo.",
+  "u4c": "Mfumu lenda kanga compte yina ke landa ve bansiku yai.",
+  "h5": "5. Kisika nge kele mpi banzietelo na nge",
+  "p5a": "Na ntangu ya lukebisu, bantu yina ke kwisa kusadisa nge ke mona kisika nge kele. Kana nge pelisa yo, dikanda na nge lenda mona yo mpi.",
+  "p5b": "CITADEL ke bumbaka banzietelo na nge. Kana bo me kanga muntu na ngolo, muntu me vila to diambu ya mbi me salama, polisi mpi mfumu lenda tala nzila na nge mpi kumona bacompte yankaka ya CITADEL yina vandaka pene-pene na nge. Kutala nyonso ke sonama: nani me tala, ntangu nki, mpi compte nki. Nzila na nge ke bumbama ata nge katula compte na nge.",
+  "h6": "6. Bansoba",
+  "p6": "Bansiku yai lenda soba.",
+  "lang": "Ndinga"
+ },
+ "en": {
+  "back": "Back to home",
+  "title": "Terms of use",
+  "intro": "By creating a CITADEL account, you accept these rules.",
+  "h1": "1. What CITADEL is",
+  "p1": "CITADEL lets you alert your neighbours, your family and your neighbourhood group when you are in danger, and ask them for help. CITADEL does not replace emergency services: in an emergency, also call 112, the police on 126 or the fire brigade on 164.",
+  "h2": "2. Your account",
+  "u2a": "One account per person, under your real name, with your own phone number.",
+  "u2b": "Your password is personal: do not give it to anyone.",
+  "u2c": "If you change your number, update it in your profile.",
+  "h3": "3. Alerts",
+  "u3a": "Send an alert only when there is real danger.",
+  "u3b": "False alerts are forbidden. After 3 false alerts, your account is blocked.",
+  "u3c": "When you answer “I'm coming”, stay careful: do not put yourself in danger.",
+  "h4": "4. Testimonies and messages",
+  "u4a": "Be respectful: no insults, threats, false news or shocking photos.",
+  "u4b": "A testimony reported by 3 people is hidden. The administrator can remove it.",
+  "u4c": "The administrator can block an account that does not follow these rules.",
+  "h5": "5. Your position and your movements",
+  "p5a": "During an alert, your position is shown to the people coming to help you. If you turn it on, your family can see it too.",
+  "p5b": "CITADEL records your movements. In case of kidnapping, disappearance or crime, the police and the administrator can look at your route and see which other CITADEL accounts were near you. Every look is recorded: who looked, when, and at which account. Your route is kept even if you delete your account.",
+  "h6": "6. Changes",
+  "p6": "These rules may change.",
+  "lang": "Language"
+ }
+};
+    const els = [...document.querySelectorAll('[data-t]')];
+    const sel = document.getElementById('lang');
+    T.fr = { ...Object.fromEntries(els.map((e) => [e.dataset.t, e.textContent])), lang: 'Langue' };
+    function apply(l) {
+      if (!T[l]) l = 'fr';
+      els.forEach((e) => (e.textContent = T[l][e.dataset.t]));
+      document.documentElement.lang = sel.value = l;
+      sel.setAttribute('aria-label', T[l].lang);
+      document.title = T[l].title + ' : CITADEL';
+    }
+    sel.onchange = () => { try { localStorage.setItem('citadel-lang', sel.value); } catch (e) {} apply(sel.value); };
+    let l; try { l = localStorage.getItem('citadel-lang'); } catch (e) {}
+    apply(new URLSearchParams(location.search).get('lang') || l);
+  </script>
 </body>
 </html>
