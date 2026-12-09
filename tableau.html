@@ -55,6 +55,7 @@
         <button type="button" data-tab="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Utilisateurs</span></button>
         <button type="button" data-tab="houses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><span>Sociétés de sécurité</span></button>
         <button type="button" data-tab="police"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5Z"/><path d="m12 8 1.2 2.5 2.8.4-2 2 .5 2.8L12 14.4l-2.5 1.3.5-2.8-2-2 2.8-.4Z"/></svg><span>Police</span></button>
+        <button type="button" data-tab="track"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></svg><span>Parcours</span></button>
         <button type="button" data-tab="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Messages</span><span class="count" id="c-msg" hidden></span></button>
         <button type="button" data-tab="ratings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/></svg><span>Avis</span></button>
         <button type="button" data-tab="ideas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg><span>Idées</span><span class="count" id="c-idea" hidden></span></button>
@@ -198,6 +199,18 @@
           </section>
         </div>
 
+        <div class="grid2" data-panel="track">
+          <section class="box">
+            <h2>Parcours d'un compte</h2>
+            <p class="sub">En cas d'enlèvement, de disparition ou de crime : le trajet du compte, son dernier point, et les autres comptes CITADEL passés près de lui.</p>
+            <div id="track"></div>
+          </section>
+          <section class="box">
+            <h2>Qui a regardé un parcours</h2>
+            <div id="track-views"></div>
+          </section>
+        </div>
+
         <section data-panel="messages">
           <p class="sub" style="margin:0 0 10px">Une discussion par société de sécurité, avec son administrateur. Il vous répond depuis son tableau de bord ou depuis l'application.</p>
           <div id="chat"></div>
@@ -224,6 +237,7 @@
     import './compte.js';
     import { dmRoom, mountChat } from './chat.js';
     import { cloud, countTo } from './anim.js';
+    import { mountTrack } from './parcours.js';
     const $ = (id) => document.getElementById(id);
     const DAY = 86400000, OFFSET = 3600000; // les jours sont comptés à l'heure de Kinshasa (UTC+1)
     const KINDS = { sos: 'SOS', kuluna: 'Kuluna', agression: 'Agression / enlèvement', vol: 'Vol', carjacking: 'Carjacking', malaise: 'Malaise', medecin: 'On cherche un médecin', incendie: 'Incendie', accident: 'Accident', trajet: 'Trajet non terminé', autre: 'Autre danger' };
@@ -242,6 +256,7 @@
       messages: { title: 'Messages', f: [] },
       ratings: { title: 'Avis', f: [] },
       ideas: { title: 'Idées', f: [] },
+      track: { title: 'Parcours', f: [] },
     };
     const S = { tab: 'situation', presents: {}, users: [], alerts: [], responses: [], warnings: [], houses: [], agents: [], ratings: [], ideas: [], police: [], provinces: [], names: {}, communes: [],
       city: '', commune: '', quartier: '', kind: '', from: '', to: '', only: '', q: '', shown: 50, sel: null, hCity: 'Kinshasa' };
@@ -571,6 +586,17 @@
       $('title').textContent = TABS[tab].title;
       history.replaceState(null, '', '#' + tab);
       render();
+      if (tab === 'track') trackViews();
+    }
+    // ---------- Parcours : la recherche, et la liste de toutes les consultations (police et administrateur) ----------
+    let openTrack;
+    async function trackViews() {
+      openTrack ??= mountTrack($('track'), trackViews);
+      const { data } = await db.from('track_views').select('viewer,viewer_role,target,target_phone,hours,at').order('at', { ascending: false }).limit(100);
+      const span = (h) => (!h ? 'tout le parcours' : h <= 24 ? `${h} heures` : `${Math.round(h / 24)} jours`);
+      $('track-views').innerHTML = data?.length
+        ? `<div class="rows">${data.map((v) => `<p><b>${esc(v.viewer ?? 'Compte supprimé')}</b> (${v.viewer_role === 'police' ? 'police' : 'administrateur'}) · ${esc(v.target ?? '')} ${phone(v.target_phone)} · ${span(v.hours)}<br><small class="muted">${dateFr(v.at)}</small></p>`).join('')}</div>`
+        : '<p class="empty">Personne n’a encore regardé de parcours.</p>';
     }
     /** Ouvre la liste des incidents avec un filtre déjà posé (clic sur une commune, une nature, un chiffre). */
     function openIncidents(set) { Object.assign(S, { only: '', kind: '', shown: 50, sel: null }, set); show('incidents'); window.scrollTo({ top: 0 }); }

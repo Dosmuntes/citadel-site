@@ -62,6 +62,7 @@
         <button type="button" data-tab="cases"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Incidents</span></button>
         <button type="button" data-tab="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Rapports</span></button>
         <button type="button" data-tab="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Agents</span></button>
+        <button type="button" data-tab="track"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></svg><span>Parcours</span></button>
         <button type="button" data-tab="org"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><span id="org-label">Provinces</span></button>
       </nav>
 
@@ -104,6 +105,12 @@
             <section class="box"><h2 id="hot-title">Communes les plus touchées</h2><div class="rows" id="hot"></div></section>
             <section class="box"><h2>Nature des incidents</h2><div class="rows" id="kinds"></div></section>
           </div>
+        </section>
+
+        <section class="box" data-panel="track">
+          <h2>Parcours d'un compte</h2>
+          <p class="sub">En cas d'enlèvement, de disparition ou de crime : le trajet du compte, son dernier point, et les autres comptes CITADEL passés près de lui.</p>
+          <div id="track"></div>
         </section>
 
         <section class="box" data-panel="cases">
@@ -177,6 +184,7 @@
     import { createAccount, db, nameAdmin, normalizePhone } from './db.js';
     import { countTo } from './anim.js';
     import COMMUNES from './communes.js';
+    import { mountTrack } from './parcours.js';
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const DAY = 86400000, OFFSET = 3600000; // les jours sont comptés à l'heure de Kinshasa (UTC+1)
@@ -230,7 +238,8 @@
       ? "L'administrateur de la province crée ensuite ses communes. S'il n'a pas encore de compte, CITADEL le crée et vous montre un mot de passe provisoire à lui donner."
       : "L'administrateur de la commune ajoute ensuite ses agents. S'il n'a pas encore de compte, CITADEL le crée et vous montre un mot de passe provisoire à lui donner.";
     $('a-add').hidden = role !== 'commune';
-    const TABS = role === 'commune' ? ['live', 'board', 'cases', 'reports', 'agents'] : ['live', 'board', 'cases', 'reports', 'agents', 'org'];
+    const TABS = role === 'commune' ? ['live', 'board', 'cases', 'reports', 'agents', 'track'] : ['live', 'board', 'cases', 'reports', 'agents', 'track', 'org'];
+    const openTrack = mountTrack($('track'));
 
     const centre = () => {
       if (role === 'commune') { const ring = COMMUNES.find((c) => c.n === my.commune.commune)?.p[0][0]; if (ring) return [[ring.reduce((t, p) => t + p[1], 0) / ring.length, ring.reduce((t, p) => t + p[0], 0) / ring.length], 13]; }
@@ -396,7 +405,7 @@
         <dl>
           ${row('Reçu', `${dateFr(k.created_at)} <span class="muted">(${ago(k.created_at)})</span>`)}
           ${row('Citoyen', esc(k.citizen))}
-          ${row('Téléphone', k.citizen_phone ? `<a href="tel:+${esc(k.citizen_phone)}">${phoneFr(k.citizen_phone)}</a>` : '')}
+          ${row('Téléphone', k.citizen_phone ? `<a href="tel:+${esc(k.citizen_phone)}">${phoneFr(k.citizen_phone)}</a> · <a href="#track" id="see-track">Voir son parcours</a>` : '')}
           ${row('Lieu', `${esc(place(k))} · <a href="https://www.openstreetmap.org/?mlat=${k.lat}&mlon=${k.lng}#map=17/${k.lat}/${k.lng}" target="_blank" rel="noopener">Voir sur la carte</a>`)}
           ${row('Message', k.message ? `« ${esc(k.message)} »` : '')}
           ${row('En sécurité', k.safe_at ? `Le citoyen l'a dit le ${dateFr(k.safe_at)}` : '')}
@@ -417,6 +426,7 @@
           <button class="btn btn-ghost" type="button" id="fiche-x">Fermer</button>
         </div>`;
       $('fiche-x').onclick = () => $('fiche').close();
+      if ($('see-track')) $('see-track').onclick = (e) => { e.preventDefault(); $('fiche').close(); show('track'); openTrack(k.citizen_phone); };
       if ($('assign')) $('assign').onsubmit = async (e) => {
         e.preventDefault();
         const ids = [...e.target.querySelectorAll('input:checked')].map((i) => i.value);
