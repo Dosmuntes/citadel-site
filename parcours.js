@@ -67,6 +67,7 @@ export function mountTrack(box, seen) {
     const last = data.last;
     out.innerHTML = `
       <h3>${esc(data.name)} · ${phoneFr(data.phone)}</h3>
+      ${(data.gone ?? []).map((g) => `<p class="trk-warn">Compte supprimé le ${when(g.at)} (${esc(g.name ?? 'sans nom')}) : son parcours est gardé et montré ici.</p>`).join('')}
       <p>${last ? `Dernier point : le ${when(last.at)} · <a href="https://www.openstreetmap.org/?mlat=${last.lat}&mlon=${last.lng}#map=17/${last.lat}/${last.lng}" target="_blank" rel="noopener">voir ce lieu</a>` : 'Aucune position connue.'}
         ${pts.length ? ` · ${pts.length} points sur la période` : ' · aucun déplacement enregistré sur la période'}</p>
       ${last || pts.length ? '<div class="trk-map" role="img" aria-label="Carte du parcours"></div>' : ''}
