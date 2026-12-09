@@ -161,7 +161,8 @@
     <p id="pop-where" class="muted"></p>
     <p>Cette personne a besoin d'aide. Prévenez l'équipe la plus proche ; elle voit dans l'application quand vous répondez « J’arrive, j’interviens ».</p>
     <div class="pop-actions">
-      <button class="btn btn-coral" type="button" id="pop-see">Voir sur la carte</button>
+      <button class="btn btn-coral" type="button" id="pop-come">J’arrive, j’interviens</button>
+      <button class="btn btn-ghost" type="button" id="pop-see">Voir sur la carte</button>
       <button class="btn btn-ghost" type="button" onclick="this.closest('dialog').close()">Fermer</button>
     </div>
   </dialog>
@@ -183,6 +184,13 @@
     const dateFr = (iso) => { const d = new Date(new Date(iso).getTime() + OFFSET); return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
     let company, map, layer, alerts = [], reports = [], points = [], names = {}, from = localDay(Date.now() - 29 * DAY), to = localDay();
     const seen = new Set(); // SOS déjà montrés en grand
+    const answered = new Set(); // SOS auxquels la société a déjà répondu « J'arrive »
+    /** La société répond : la personne en danger reçoit « Votre société arrive » sur son téléphone (déclencheur push_response). */
+    async function come(id) {
+      const { error } = await db.from('alert_responses').upsert({ alert_id: id });
+      if (error) return alert("La réponse n'est pas partie. Réessayez.");
+      answered.add(id); load();
+    }
 
     $('logout').onclick = async () => { await db.auth.signOut(); location.replace('./'); };
     const { data: s } = await db.auth.getSession();
@@ -213,6 +221,7 @@
       history.replaceState(null, '', '#' + tab);
       if (tab === 'map') map.invalidateSize(); // la carte était cachée : Leaflet doit remesurer
     }
+    $('sos-list').addEventListener('click', (e) => { const b = e.target.closest('[data-come]'); if (b) { b.disabled = true; come(b.dataset.come); } });
     $('side').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); });
     show(location.hash.slice(1));
 
@@ -220,6 +229,8 @@
     function alarm(x) {
       $('pop-who').textContent = `SOS de ${names[x.user_id] || 'votre agent'}${x.client_company_id === company.id ? ' (client)' : ''}`;
       $('pop-where').textContent = `${[x.quartier, x.commune].filter(Boolean).join(', ') || 'Position sur la carte'} · ${ago(x.created_at)}`;
+      $('pop-come').hidden = answered.has(x.id);
+      $('pop-come').onclick = () => { $('pop').close(); come(x.id); };
       $('pop-see').onclick = () => { $('pop').close(); show('map'); map.setView([x.lat, x.lng], 16); };
       if (!$('pop').open) $('pop').showModal();
       try { // trois bips courts
@@ -263,7 +274,7 @@
       const fresh = sos.find((x) => !seen.has(x.id));
       sos.forEach((x) => seen.add(x.id));
       if (fresh) alarm(fresh);
-      $('sos-list').innerHTML = sos.map((x) => `<div class="sosline"><b>SOS · ${esc(names[x.user_id] || '')}${x.client_company_id === company.id ? ' (client)' : ''}</b><br><small>${esc([x.quartier, x.commune].filter(Boolean).join(', '))} · ${ago(x.created_at)}. Répondez « J’arrive, j’interviens » dans l'application.</small></div>`).join('')
+      $('sos-list').innerHTML = sos.map((x) => `<div class="sosline"><b>SOS · ${esc(names[x.user_id] || '')}${x.client_company_id === company.id ? ' (client)' : ''}</b><br><small>${esc([x.quartier, x.commune].filter(Boolean).join(', '))} · ${ago(x.created_at)}. ${answered.has(x.id) ? '<span class="live-dot">Vous avez répondu : on arrive</span>' : `<button class="btn btn-coral" type="button" data-come="${x.id}">J’arrive, j’interviens</button>`}</small></div>`).join('')
         + active.filter((x) => x.away).map((x) => `<div class="awayline"><b>${esc(x.full_name)} a quitté son poste</b><br><small>${esc(x.workplace || '')} · position vue ${ago(x.at)}</small></div>`).join('');
       $('agents').innerHTML = agents.length ? agents.map((x) => {
         const on = active.includes(x);
