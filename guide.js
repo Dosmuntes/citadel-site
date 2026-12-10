@@ -1,10 +1,10 @@
 // « Comment utiliser CITADEL » : une vidéo faite des vrais écrans de l'application, dans les six langues.
 // On choisit d'abord la langue, puis les scènes défilent seules (pause, retour, suivant au clavier ou au doigt).
 (function () {
-  // img : capture de l'application (img/app-*.webp) ; sinon icon : écran dessiné (inscription, réglages, essai, fin).
+  // img : capture de l'application (img/app-*.webp) ; sinon icon : écran dessiné (inscription, réglages, fin).
   const SCENES = [
     { icon: 'compte' }, { img: 'sos' }, { img: 'compte' }, { img: 'recoit' }, { img: 'calme' }, { img: 'jarrive' }, { img: 'suivi' },
-    { img: 'chat' }, { img: 'groupe' }, { img: 'infos' }, { img: 'trajet' }, { icon: 'securite' }, { icon: 'essai' }, { icon: 'echos' }, { icon: 'profil' }, { icon: 'fin' },
+    { img: 'chat' }, { img: 'groupe' }, { img: 'infos' }, { img: 'trajet' }, { icon: 'securite' }, { icon: 'echos' }, { icon: 'profil' }, { icon: 'fin' },
   ];
   const NAMES = { fr: 'Français', ln: 'Lingála', sw: 'Kiswahili', lua: 'Tshiluba', kg: 'Kikongo', en: 'English' };
   // Pour chaque langue : ui = boutons du lecteur ; s = une phrase par scène ; list = les 5 réglages ; essai = les mots de l'écran d'essai.
@@ -24,7 +24,6 @@
         'Dans « Infos » : embouteillages, coupures de courant ou d’eau, routes inondées, signalés par les habitants.',
         '« Accompagne-moi » : votre famille suit votre trajet et sait que vous êtes bien arrivé. Si quelqu’un vous gêne en chemin, un faux appel vous aide à partir.',
         'Dans « Ma sécurité », faites les 5 réglages qui comptent le jour du danger.',
-        'Entraînez-vous avec le « Mode d’essai » : envoyez un SOS d’essai à un proche assis à côté de vous et regardez comment il vient vous aider. Personne d’autre n’est prévenu.',
         'Dans « Échos », racontez comment CITADEL vous a aidé, et proposez vos idées pour l’améliorer. Quand votre idée est ajoutée, vous êtes prévenu.',
         'Dans « Profil » : votre photo, la taille du texte, la couleur, votre mot de passe, et une adresse e-mail pour retrouver votre compte si vous oubliez le mot de passe.',
         'Vous savez tout. Installez CITADEL et faites de votre quartier une citadelle.',
@@ -48,7 +47,6 @@
         'Na « Sango » : mabulu na nzela, mwinda ya kokatama to mayi ya kokatama, banzela etondi mayi, bayebisami na bato ya quartier.',
         '« Kende na ngai » : libota na yo elandi mobembo na yo mpe eyebi ete okómi malamu. Soki moto moko azali kotungisa yo na nzela, telefone ya lokuta ekosalisa yo okende.',
         'Na « Bokengi na ngai », sala ba réglages 5 oyo ezali na ntina na mokolo ya likama.',
-        'Meka na « Mode ya komekola » : tinda SOS ya komekola na moko ya bandeko na yo afandi pembeni na yo mpe tala ndenge akoya kosalisa yo. Moto mosusu ayebisami te.',
         'Na « Mingongo », lobá ndenge CITADEL esalisaki yo, mpe pesá makanisi na yo mpo na kobongisa yango. Soki batii likanisi na yo, bakoyebisa yo.',
         'Na « Profil » : foto na yo, monene ya makomi, langi, mot de passe na yo, mpe adresse e-mail mpo na kozwa lisusu compte na yo soki obosani mot de passe.',
         'Oyebi nyonso. Tya CITADEL mpe sala ete quartier na yo ezala citadelle.',
@@ -72,7 +70,6 @@
         'Kwenye « Habari »: foleni, kukatika kwa umeme au maji, barabara zilizojaa maji, vinavyoripotiwa na wakazi.',
         '« Nisindikize »: familia yako inafuata safari yako na inajua umefika salama. Mtu akikusumbua njiani, simu bandia inakusaidia kuondoka.',
         'Kwenye « Usalama wangu », fanya mipangilio 5 muhimu siku ya hatari.',
-        'Jizoeze na « Hali ya mazoezi »: tuma SOS ya mazoezi kwa mpendwa aliye kando yako na uone jinsi anavyokuja kukusaidia. Hakuna mtu mwingine anayearifiwa.',
         'Katika « Mwangwi », simulia jinsi CITADEL ilivyokusaidia, na pendekeza mawazo yako ya kuiboresha. Wazo lako likiongezwa, utajulishwa.',
         'Katika « Wasifu » : picha yako, ukubwa wa maandishi, rangi, nenosiri lako, na barua pepe ya kurejesha akaunti yako ukisahau nenosiri.',
         'Sasa unajua yote. Sakinisha CITADEL na ufanye mtaa wako kuwa ngome.',
@@ -96,7 +93,6 @@
         'Mu « Ngumu » : tshitupa tshia bimotoka, kupita kua nsanga anyi mayi, njila mijule mayi, bidi bamanyisha kudi bena nsombelo.',
         '« Nfila » : bena muanda webe badi balonda luendu luebe ne bamanye ne wafika bimpe. Muntu yeye ukutatshisha mu njila, telefone wa dishima udi ukuambuluisha bua kumbuka.',
         'Mu « Bukubi buanyi », enza malongesha 5 adi a mushinga dituku dia njiwu.',
-        'Longa ne « Mode wa dilonga » : tuma SOS wa dilonga kudi muntu wa muanda udi ku luseke luebe, ne mone muudi uya kukuambuluisha. Muntu mukuabo kayi umanyishibua to.',
         'Mu « Mêyi », amba muvua CITADEL mukuambuluishe, ne fila meji ebe bua kuyilengeja. Padibu baela meji ebe, nebakumanyishe.',
         'Mu « Profil » : foto webe, bunene bua mafunda, langi, mot de passe webe, ne adresse e-mail bua kupeta kabidi compte webe paudi upua mot de passe muoyo.',
         'Udi umanye bionso. Teka CITADEL ne enza nsombelo webe citadelle.',
@@ -120,7 +116,6 @@
         'Na « Nsangu » : kiyeka na nzila, kukatuka ya kitangi to masa, nzila ya me tala masa, bantu ya kisika ke tuba yo.',
         '« Kwenda ti munu » : dikanda na nge ke landa nzila na nge mpi ke zaba nde nge me kuma ngemba. Kana muntu ke yangisa nge na nzila, telefone ya luvunu ke sadisa nge na kukatuka.',
         'Na « Lutaninu na munu », sala ba réglages 5 yina kele ya mfunu na kilumbu ya kigonsa.',
-        'Longa na « Mode ya kulonga » : tinda SOS ya kulonga na mosi ya bampangi na nge ke vandaka na ngenda na nge, mpi tala mutindu yandi ke kwisa kusadisa nge. Muntu ya nkaka ke zabisama ve.',
         'Na « Ndinga », tubila mutindu CITADEL sadisaka nge, mpi pesa mabanza na nge sambu na kutomisa yo. Kana bo me tula dibanza na nge, bo ta zabisa nge.',
         'Na « Profil » : foto na nge, nene ya masonuku, langi, mot de passe na nge, mpi adresse e-mail sambu na kuvutula compte na nge kana nge me vila mot de passe.',
         'Nge zaba yonso. Tula CITADEL mpi sala nde kisika na nge vanda citadelle.',
@@ -144,7 +139,6 @@
         'In “Info”: traffic jams, power or water cuts, flooded roads, reported by the residents.',
         '“Walk with me”: your family follows your trip and knows you arrived safely. If someone bothers you on the way, a fake call helps you leave.',
         'In “My safety”, set up the 5 settings that matter on the day of danger.',
-        'Practise with “Practice mode”: send a practice SOS to a loved one sitting next to you and watch how they come to help. Nobody else is alerted.',
         'In “Echoes”, tell how CITADEL helped you, and suggest your ideas to improve it. When your idea is added, you are told.',
         'In “Profile”: your photo, text size, colour, your password, and an email address to recover your account if you forget your password.',
         'You know it all. Install CITADEL and make your neighbourhood a citadel.',
@@ -177,7 +171,6 @@
     const t = txt(), f = T.fr;
     if (kind === 'compte') return `<div class="g-ecran"><svg class="g-logo" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" d="M47.3 19.1A20 20 0 1 0 47.3 44.9"/><circle cx="32" cy="32" r="6.5" fill="var(--rouge)"/></svg>${(t.essai || f.essai).signup.map((x) => `<span class="g-champ">${esc(x)}</span>`).join('')}<span class="g-bouton">✓</span></div>`;
     if (kind === 'securite') return `<div class="g-ecran"><b class="g-gros">5 / 5</b>${(t.list || f.list).map((x) => `<span class="g-ligne"><i>✓</i>${esc(x)}</span>`).join('')}</div>`;
-    if (kind === 'essai') return `<div class="g-ecran"><span class="g-badge">${esc((t.essai || f.essai).badge)}</span><span class="g-boule">SOS</span><span class="g-ligne vert"><i>➜</i>${esc((t.essai || f.essai).who)}</span></div>`;
     if (kind === 'echos') { const e = t.echos || f.echos; return `<div class="g-ecran"><b class="g-gros">${esc(e.title)}</b><span class="g-ligne"><i>✎</i>${esc(e.items[0])}</span><span class="g-ligne vert"><i>✓</i>${esc(e.items[1])}</span></div>`; }
     if (kind === 'profil') { const e = t.profil || f.profil; return `<div class="g-ecran"><b class="g-gros">${esc(e.title)}</b>${e.items.map((x) => `<span class="g-ligne"><i>›</i>${esc(x)}</span>`).join('')}</div>`; }
     return `<div class="g-ecran"><svg class="g-logo grand" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" d="M47.3 19.1A20 20 0 1 0 47.3 44.9"/><circle cx="32" cy="32" r="6.5" fill="var(--rouge)"/></svg><b class="g-gros">CITADEL</b></div>`;
@@ -209,7 +202,7 @@
     // La scène avance quand la voix a fini (+ une courte pause).
     au.pause();
     au.onloadedmetadata = () => { durs[lang + i] = au.duration * 1000 + 900; left = dur(i); run(); };
-    au.src = `audio/${lang}/${String(i + 1).padStart(2, '0')}.mp3?v=3`;
+    au.src = `audio/${lang}/${String(i + 1).padStart(2, '0')}.mp3?v=4`;
     au.currentTime = 0;
     if (playing) au.play().catch(() => {});
   }
@@ -321,4 +314,6 @@
     box.showModal();
     choose();
   }));
+  // L'application ouvre la page à l'adresse …/#video : la vidéo s'ouvre tout de suite.
+  if (location.hash === '#video') setTimeout(() => document.querySelector('[data-guide]').click());
 })();

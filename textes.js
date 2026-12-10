@@ -2,7 +2,7 @@
 window.TEXTES = {
   ln: {
     "guide.title": "Ndenge ya kosalela CITADEL, uta na A kino Z.",
-    "guide.sub": "Video mokuse na ba écrans ya solo ya application : kokela compte, kotinda SOS, kozwa likebisi, koya kosalisa, mpe komekola na likama te. Na monoko na yo.",
+    "guide.sub": "Video mokuse na ba écrans ya solo ya application : kokela compte, kotinda SOS, kozwa likebisi, koya kosalisa, mpe etuluku ya quartier. Na monoko na yo.",
     "guide.play": "Tala video",
     "guide.langs": "Na Lifalansé, lingála, kiswahili, tshiluba, kikongo mpe lingelesi.",
     "skip": "Kende na makambo",
@@ -253,7 +253,7 @@ window.TEXTES = {
   },
   sw: {
     "guide.title": "Jinsi ya kutumia CITADEL, kuanzia A hadi Z.",
-    "guide.sub": "Video fupi yenye skrini halisi za programu: kufungua akaunti, kutuma SOS, kupokea tahadhari, kuja kusaidia, na kujizoeza bila hatari. Kwa lugha yako.",
+    "guide.sub": "Video fupi yenye skrini halisi za programu: kufungua akaunti, kutuma SOS, kupokea tahadhari, kuja kusaidia, na kikundi cha mtaa. Kwa lugha yako.",
     "guide.play": "Tazama video",
     "guide.langs": "Kwa Kifaransa, Kilingala, Kiswahili, Kiluba, Kikongo na Kiingereza.",
     "skip": "Nenda kwenye maudhui",
@@ -547,7 +547,7 @@ window.TEXTES = {
     "faq.4.a": "Dimanyisha didi diya kuudi. Bena muanda kuebe badi badiangata misangu yonso, ne bantu badi pabuipi nebe pabu. Tshisumbu tshia ku nsombelo kuebe tshidi tshimanyishibua patshi anu paudi mu nsombelo : paudi kule, katshiena mua kulua.",
     "foot.rights": "Makokeshi onso makubibue.",
     "guide.title": "Muudi utuadija mudimu wa CITADEL, kuudi A too Z.",
-    "guide.sub": "Vidiyo mukese idi ne ba écrans bushuwa bia application : kuenza compte, kutuma SOS, kupeta dimanyisha, kuya kuambuluisha, ne kulonga kayi njiwu. Mu muakulu webe.",
+    "guide.sub": "Vidiyo mukese idi ne ba écrans bushuwa bia application : kuenza compte, kutuma SOS, kupeta dimanyisha, kuya kuambuluisha, ne tshisumbu tshia ku nsombelo. Mu muakulu webe.",
     "guide.play": "Mona vidiyo",
     "guide.langs": "Mu Tshifalanse, Lingala, Tshiswahili, Tshiluba, Tshikongo ne Tshingelesa.",
     "k.kuluna": "Bakuluna",
@@ -798,7 +798,7 @@ window.TEXTES = {
     "faq.4.a": "Kukebisa ke katuka na kisika nge kele. Dikanda na nge ke zwa yo ntangu yonso, mpi bantu yina kele pene-pene na nge mpi. Kimvuka ya kisika na nge, yo ke zabisama kaka kana nge kele na kisika yina : kana nge kele ntama, yo lenda kwisa ve.",
     "foot.rights": "Banswa yonso me bumbama.",
     "guide.title": "Mutindu ya kusadila CITADEL, kuvanda A tii Z.",
-    "guide.sub": "Vidio ya fioti ti ba écrans ya kyeleka ya application : kusala compte, kutinda SOS, kuzwa kukebisa, kukwisa kusadisa, mpi kulonga kukonda kigonsa. Na ndinga na nge.",
+    "guide.sub": "Vidio ya fioti ti ba écrans ya kyeleka ya application : kusala compte, kutinda SOS, kuzwa kukebisa, kukwisa kusadisa, mpi kimvuka ya kisika. Na ndinga na nge.",
     "guide.play": "Tala vidio",
     "guide.langs": "Na Kifalanse, kilingala, kiswahili, tshiluba, kikongo mpi kingelesi.",
     "k.kuluna": "Bakuluna",
@@ -1006,7 +1006,7 @@ window.TEXTES = {
   },
   en: {
     "guide.title": "How to use CITADEL, from A to Z.",
-    "guide.sub": "A short video with the real screens of the app: creating your account, sending an SOS, receiving an alert, coming to help, and practising safely. In your language.",
+    "guide.sub": "A short video with the real screens of the app: creating your account, sending an SOS, receiving an alert, coming to help, and your neighbourhood group. In your language.",
     "guide.play": "Watch the video",
     "guide.langs": "In French, Lingala, Swahili, Tshiluba, Kikongo and English.",
     "skip": "Skip to content",
