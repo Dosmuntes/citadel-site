@@ -162,7 +162,7 @@
         <div class="grid2" data-panel="houses">
           <section class="box">
             <h2 id="houses-title">Sociétés</h2>
-            <p class="sub">Chaque société ne voit que ses agents, pendant leur service ; jamais les habitants.</p>
+            <p class="sub">Chaque société ne voit que ses agents, pendant leur service ; jamais les habitants. Un hôtel voit aussi les clients qui ont dit « Oui ».</p>
             <div id="houses"></div>
           </section>
           <section class="box">
@@ -173,7 +173,7 @@
               <div class="seg" role="group" aria-label="Ville de la société" id="h-city"></div>
               <input id="h-admin" placeholder="Nom de son administrateur" aria-label="Nom de l'administrateur" autocomplete="off">
               <input id="h-phone" type="tel" placeholder="Numéro de l'administrateur, ex. 081 234 5678" aria-label="Numéro de l'administrateur" autocomplete="off">
-              <p class="sub" style="margin:0">S'il n'a pas encore de compte, CITADEL le crée et vous montre un mot de passe provisoire à lui donner. Il se connecte ensuite sur ce site (bouton « Connexion ») ou dans l'application, et crée lui-même les comptes de ses agents ou de ses chauffeurs.</p>
+              <p class="sub" style="margin:0">S'il n'a pas encore de compte, CITADEL le crée et vous montre un mot de passe provisoire à lui donner. Il se connecte ensuite sur ce site (bouton « Connexion ») ou dans l'application, et crée lui-même les comptes de ses agents, chauffeurs ou employés.</p>
               <p class="msg" id="h-msg" role="status"></p>
               <div class="cred" id="h-cred" hidden></div>
               <button class="btn btn-coral" type="submit" id="h-go">Créer la société</button>
@@ -517,9 +517,9 @@
       $('houses-title').textContent = `Sociétés (${S.houses.length})`;
       $('houses').innerHTML = S.houses.map((h) => {
         const a = byId[h.admin_id];
-        return `<div class="item"><div><b>${esc(h.name)}</b><small>${h.kind === 'transport' ? 'Transport' : 'Gardiennage'} · ${esc(h.city)} · ${h.kind === 'transport' ? plural(n[h.id] ?? 0, 'chauffeur', 'chauffeurs') : plural(n[h.id] ?? 0, 'agent', 'agents')}</small><small>Administrateur : ${a ? `${esc(a.full_name)}, ${esc(phone(a.phone))}` : 'aucun'}</small></div><span class="muted" style="font-size: calc(13px * var(--t, 1))">${dateFr(h.created_at, false)}</span></div>`;
+        return `<div class="item"><div><b>${esc(h.name)}</b><small>${{ transport: 'Transport', hotel: 'Hôtel' }[h.kind] ?? 'Gardiennage'} · ${esc(h.city)} · ${h.kind === 'transport' ? plural(n[h.id] ?? 0, 'chauffeur', 'chauffeurs') : h.kind === 'hotel' ? plural(n[h.id] ?? 0, 'employé', 'employés') : plural(n[h.id] ?? 0, 'agent', 'agents')}</small><small>Administrateur : ${a ? `${esc(a.full_name)}, ${esc(phone(a.phone))}` : 'aucun'}</small></div><span class="muted" style="font-size: calc(13px * var(--t, 1))">${dateFr(h.created_at, false)}</span></div>`;
       }).join('') || '<p class="empty">Aucune société pour le moment. Créez la première avec le formulaire.</p>';
-      $('h-kind').innerHTML = [['security', 'Gardiennage'], ['transport', 'Transport']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === S.hKind}">${l}</button>`).join('');
+      $('h-kind').innerHTML = [['security', 'Gardiennage'], ['transport', 'Transport'], ['hotel', 'Hôtel']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === S.hKind}">${l}</button>`).join('');
       $('h-city').innerHTML = ['Kinshasa', 'Lubumbashi'].map((c) => `<button type="button" data-v="${c}" aria-pressed="${c === S.hCity}">${c}</button>`).join('');
       chat?.setRooms(S.houses.filter((h) => h.admin_id && h.admin_id !== me).map((h) => ({ room: dmRoom(me, h.admin_id), title: h.name, sub: `Administrateur : ${byId[h.admin_id]?.full_name ?? '…'}` })));
     }
