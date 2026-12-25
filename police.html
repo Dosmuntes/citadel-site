@@ -38,6 +38,8 @@
     .agent b { font-size: calc(15px * var(--t, 1)); } .agent small { display: block; color: var(--muted); font-size: calc(13px * var(--t, 1)); }
     .x { border: 0; background: none; color: var(--faint); font-size: calc(18px * var(--t, 1)); cursor: pointer; }
     .form select { width: 100%; min-height: 44px; padding: 0 12px; border-radius: var(--r-m); border: 1px solid var(--line); background: var(--night); color: var(--text); font: 400 calc(15px * var(--t, 1)) Outfit, sans-serif; }
+    .note { border-left: 3px solid var(--coral); padding: 4px 0 4px 12px; margin-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .note p { margin: 0; font-size: calc(15px * var(--t, 1)); } .note time { color: var(--faint); font-size: calc(12px * var(--t, 1)); }
   </style>
 </head>
 <body>
@@ -61,6 +63,7 @@
         <button type="button" data-tab="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M6 20V10M12 20V4M18 20v-7"/></svg><span>Tableau de bord</span></button>
         <button type="button" data-tab="cases"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Incidents</span></button>
         <button type="button" data-tab="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Rapports</span></button>
+        <button type="button" data-tab="tips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Signalements anonymes</span><span class="count" id="c-tips" hidden></span></button>
         <button type="button" data-tab="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Agents</span></button>
         <button type="button" data-tab="track"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></svg><span>Parcours</span></button>
         <button type="button" data-tab="org"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><span id="org-label">Provinces</span></button>
@@ -131,6 +134,12 @@
             <thead><tr><th>Dossier</th><th>Date du rapport</th><th>Commune</th><th>Nature</th><th>Agent</th><th class="hide-sm"></th></tr></thead>
             <tbody id="reports"></tbody>
           </table>
+        </section>
+
+        <section class="box" data-panel="tips">
+          <h2 id="tips-title">Signalements anonymes</h2>
+          <p class="sub">Des habitants montrent un lieu sans donner leur nom : CITADEL ne le connaît pas. Un signalement n'est pas une preuve. Vérifiez sur place avant d'agir contre quelqu'un.</p>
+          <div id="tips"></div>
         </section>
 
         <div class="box" data-panel="agents">
@@ -211,9 +220,9 @@
       `<button class="row" type="button" ${attrs}><span class="name">${esc(label)}${small ? `<small>${esc(small)}</small>` : ''}</span><span class="bars"><span style="width:${pct(n, total)}%;${n ? 'min-width:4px' : ''}"></span></span><span class="n">${n}</span><span class="n pc">${pct(n, total)} %</span></button>`;
     function toast(text) { $('toast').textContent = text; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 6000); }
 
-    const S = { presents: {}, tab: '', prov: '', com: '', kind: '', status: '', from: localDay(Date.now() - 29 * DAY), to: localDay(), cases: [], assigns: [], agents: [], provinces: [], communes: [], all: [], names: {}, open: null };
+    const S = { presents: {}, tab: '', prov: '', com: '', kind: '', status: '', from: localDay(Date.now() - 29 * DAY), to: localDay(), cases: [], assigns: [], tips: [], agents: [], provinces: [], communes: [], all: [], names: {}, open: null };
     const seen = new Set();
-    let my, role, map, layer, three, threeKey = '';
+    let my, role, map, layer, three, threeKey = '', tipPin;
 
     $('logout').onclick = async () => { await db.auth.signOut(); location.replace('connexion.html'); };
     const { data: s } = await db.auth.getSession();
@@ -238,7 +247,7 @@
       ? "L'administrateur de la province crée ensuite ses communes. S'il n'a pas encore de compte, CITADEL le crée et vous montre un mot de passe provisoire à lui donner."
       : "L'administrateur de la commune ajoute ensuite ses agents. S'il n'a pas encore de compte, CITADEL le crée et vous montre un mot de passe provisoire à lui donner.";
     $('a-add').hidden = role !== 'commune';
-    const TABS = role === 'commune' ? ['live', 'board', 'cases', 'reports', 'agents', 'track'] : ['live', 'board', 'cases', 'reports', 'agents', 'track', 'org'];
+    const TABS = role === 'commune' ? ['live', 'board', 'cases', 'reports', 'tips', 'agents', 'track'] : ['live', 'board', 'cases', 'reports', 'tips', 'agents', 'track', 'org'];
     const openTrack = mountTrack($('track'));
 
     const centre = () => {
@@ -255,7 +264,7 @@
     const soon = () => { clearTimeout(timer); timer = setTimeout(load, 300); }; // plusieurs changements d'un coup : un seul rechargement
     async function load() {
       const since = new Date(dayStart(S.from)).toISOString();
-      const [c, open, a, ag, pp, pc, all] = await Promise.all([
+      const [c, open, a, ag, pp, pc, all, tp] = await Promise.all([
         db.from('police_cases').select('*').gte('created_at', since).order('created_at', { ascending: false }).limit(5000),
         db.from('police_cases').select('*').neq('status', 'regle').limit(500),
         db.from('police_assignments').select('*').order('assigned_at', { ascending: false }).limit(5000),
@@ -263,9 +272,10 @@
         db.from('police_provinces').select('*').order('name'),
         db.from('police_communes').select('*').order('commune'),
         S.all.length ? { data: S.all } : db.from('communes').select('name, city, province').order('name'),
+        db.rpc('police_tips'),
       ]);
       S.cases = [...new Map([...(c.data ?? []), ...(open.data ?? [])].map((x) => [x.id, x])).values()].sort((x, y) => y.created_at.localeCompare(x.created_at));
-      S.assigns = a.data ?? []; S.agents = ag.data ?? []; S.provinces = pp.data ?? []; S.communes = pc.data ?? []; S.all = all.data ?? [];
+      S.assigns = a.data ?? []; S.agents = ag.data ?? []; S.provinces = pp.data ?? []; S.communes = pc.data ?? []; S.all = all.data ?? []; S.tips = tp.data ?? [];
       const ids = [...S.provinces, ...S.communes].map((x) => x.admin_id).filter((id) => id && !S.names[id]);
       if (ids.length) (await db.from('profiles').select('id, full_name').in('id', ids)).data?.forEach((x) => { S.names[x.id] = x.full_name; });
       render();
@@ -347,6 +357,15 @@
       $('reports-sub').textContent = role === 'super' ? 'Vous voyez ici les rapports que les provinces vous ont fait remonter.' : role === 'province' ? 'Les rapports de vos communes arrivent ici tout seuls. Ouvrez-en un pour le faire remonter au super administrateur.' : "Les rapports de vos agents arrivent ici dès qu'ils touchent « Mission terminée ». La province les reçoit aussi.";
       $('reports').innerHTML = reps.slice(0, 300).map((r) => { const k = byId[r.case_id]; return `<tr data-id="${k.id}" tabindex="0"><td class="num">${esc(k.number)}</td><td class="num">${dateFr(r.done_at)}</td><td>${esc(k.commune)}</td><td>${esc(KINDS[k.kind] ?? KINDS.autre)}</td><td>${esc(r.agent_name)}</td><td class="hide-sm">${k.escalated_at && role !== 'super' ? '<span class="tag good">Remonté</span>' : ''}</td></tr>`; }).join('')
         || '<tr><td colspan="6" class="empty">Aucun rapport sur cette période.</td></tr>';
+
+      // Signalements anonymes : le jour seulement, jamais l'heure ni l'auteur.
+      const tips = S.tips.filter((x) => (!S.prov || x.province === S.prov) && (!S.com || x.commune === S.com));
+      const todo = tips.filter((x) => !x.checked).length;
+      $('c-tips').hidden = !todo; $('c-tips').textContent = todo;
+      $('tips-title').textContent = plural(tips.length, 'signalement anonyme', 'signalements anonymes');
+      const tipsHtml = tips.map((x) => `<div class="note"><div><p><b>${esc(x.commune)}</b> · ${dayFr(x.day)}${x.same > 1 ? ` · <b>${x.same} signalements au même endroit</b>` : ''}${x.checked ? ' · <span class="muted">Vérifié</span>' : ''}</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.note)}</p>
+        <p style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="btn btn-ghost" type="button" data-see="${x.id}">Voir le lieu</button>${x.has_photo ? `<button class="btn btn-ghost" type="button" data-photo="${x.id}">Voir la photo</button>` : ''}${canAct ? `<button class="btn btn-ghost" type="button" data-check="${x.id}">${x.checked ? 'Remettre à vérifier' : 'Marquer vérifié'}</button>` : ''}</p></div></div>`).join('') || '<p class="empty">Aucun signalement pour le moment.</p>';
+      if ($('tips').dataset.html !== tipsHtml) { $('tips').innerHTML = tipsHtml; $('tips').dataset.html = tipsHtml; } // une photo ouverte reste ouverte tant que rien ne change
 
       // Agents
       $('agents-title').textContent = `${plural(agents.length, 'agent', 'agents')}${S.com ? ' à ' + S.com : ''}`;
@@ -467,6 +486,30 @@
     $('kinds').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) { S.kind = S.kind === b.dataset.k ? '' : b.dataset.k; render(); } });
     const openRow = (e) => { const tr = e.target.closest('tr[data-id]'); if (tr && (e.type === 'click' || e.key === 'Enter')) fiche(tr.dataset.id); };
     for (const id of ['cases', 'reports']) { $(id).addEventListener('click', openRow); $(id).addEventListener('keydown', openRow); }
+
+    // ---------- Signalements anonymes ----------
+    $('tips').onclick = async (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const x = S.tips.find((y) => y.id === (b.dataset.see ?? b.dataset.photo ?? b.dataset.check));
+      if (!x) return;
+      if (b.dataset.see) {
+        show('live');
+        tipPin?.remove();
+        tipPin = L.marker([x.lat, x.lng], { icon: L.divIcon({ className: '', html: '<div class="pin" style="width:18px;height:18px;background:#EDE6D8"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).bindTooltip('Lieu signalé', { direction: 'top', permanent: true }).addTo(map);
+        map.setView([x.lat, x.lng], 17);
+        window.scrollTo({ top: 0 });
+      } else if (b.dataset.photo) {
+        b.disabled = true;
+        const { data } = await db.rpc('police_tip_photo', { t: x.id });
+        if (!data) { b.disabled = false; return toast("La photo ne s'ouvre pas. Réessayez."); }
+        const img = new Image(); img.src = 'data:image/jpeg;base64,' + data; img.alt = 'Photo du lieu signalé'; img.style.cssText = 'max-width:100%;max-height:420px;border-radius:4px;margin-top:8px';
+        b.closest('.note').firstElementChild.append(img); b.remove();
+      } else {
+        const { data } = await db.rpc('police_tip_check', { t: x.id, done: !x.checked });
+        if (!data) return toast("Pas enregistré. Réessayez.");
+        load();
+      }
+    };
 
     // ---------- Agents (administrateur de commune) ----------
     $('agents').onclick = async (e) => {
