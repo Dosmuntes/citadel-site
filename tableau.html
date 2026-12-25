@@ -53,7 +53,7 @@
         <button type="button" data-tab="hours"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Heures dangereuses</span></button>
         <button type="button" data-tab="monthly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Rapport du mois</span></button>
         <button type="button" data-tab="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Utilisateurs</span></button>
-        <button type="button" data-tab="houses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><span>Sociétés de sécurité</span></button>
+        <button type="button" data-tab="houses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><span>Sociétés</span></button>
         <button type="button" data-tab="police"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5Z"/><path d="m12 8 1.2 2.5 2.8.4-2 2 .5 2.8L12 14.4l-2.5 1.3.5-2.8-2-2 2.8-.4Z"/></svg><span>Police</span></button>
         <button type="button" data-tab="track"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></svg><span>Parcours</span></button>
         <button type="button" data-tab="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Messages</span><span class="count" id="c-msg" hidden></span></button>
@@ -166,13 +166,14 @@
             <div id="houses"></div>
           </section>
           <section class="box">
-            <h2>Créer une société de sécurité</h2>
+            <h2>Créer une société</h2>
             <form class="form" id="h-form" novalidate style="margin-top:0">
+              <div class="seg" role="group" aria-label="Métier de la société" id="h-kind"></div>
               <input id="h-name" placeholder="Nom de la société, ex. Gardiennage Kivu" aria-label="Nom de la société" autocomplete="off">
               <div class="seg" role="group" aria-label="Ville de la société" id="h-city"></div>
               <input id="h-admin" placeholder="Nom de son administrateur" aria-label="Nom de l'administrateur" autocomplete="off">
               <input id="h-phone" type="tel" placeholder="Numéro de l'administrateur, ex. 081 234 5678" aria-label="Numéro de l'administrateur" autocomplete="off">
-              <p class="sub" style="margin:0">S'il n'a pas encore de compte, CITADEL le crée et vous montre un mot de passe provisoire à lui donner. Il se connecte ensuite sur ce site (bouton « Connexion ») ou dans l'application, et crée lui-même les comptes de ses agents.</p>
+              <p class="sub" style="margin:0">S'il n'a pas encore de compte, CITADEL le crée et vous montre un mot de passe provisoire à lui donner. Il se connecte ensuite sur ce site (bouton « Connexion ») ou dans l'application, et crée lui-même les comptes de ses agents ou de ses chauffeurs.</p>
               <p class="msg" id="h-msg" role="status"></p>
               <div class="cred" id="h-cred" hidden></div>
               <button class="btn btn-coral" type="submit" id="h-go">Créer la société</button>
@@ -251,7 +252,7 @@
       hours: { title: 'Heures dangereuses', f: ['place', 'dates'] },
       monthly: { title: 'Rapport du mois', f: [] },
       users: { title: 'Utilisateurs', f: ['place', 'dates'] },
-      houses: { title: 'Sociétés de sécurité', f: [] },
+      houses: { title: 'Sociétés', f: [] },
       police: { title: 'Police', f: [] },
       messages: { title: 'Messages', f: [] },
       ratings: { title: 'Avis', f: [] },
@@ -259,7 +260,7 @@
       track: { title: 'Parcours', f: [] },
     };
     const S = { tab: 'situation', presents: {}, users: [], alerts: [], responses: [], warnings: [], houses: [], agents: [], ratings: [], ideas: [], police: [], provinces: [], names: {}, communes: [],
-      city: '', commune: '', quartier: '', kind: '', from: '', to: '', only: '', q: '', shown: 50, sel: null, hCity: 'Kinshasa' };
+      city: '', commune: '', quartier: '', kind: '', from: '', to: '', only: '', q: '', shown: 50, sel: null, hCity: 'Kinshasa', hKind: 'security' };
     let chat, me;
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -302,7 +303,7 @@
         db.rpc('admin_users'),
         db.from('communes').select('name, city').order('name'),
         db.from('warnings').select('*').gte('day', localDay()).order('day').order('probability', { ascending: false }),
-        db.from('companies').select('id, name, city, admin_id, created_at').order('created_at', { ascending: false }),
+        db.from('companies').select('id, name, city, admin_id, created_at, kind').order('created_at', { ascending: false }),
         db.from('company_agents').select('company_id'),
         db.from('app_ratings').select('user_id, stars, comment, updated_at').order('updated_at', { ascending: false }).limit(500),
         db.from('ideas').select('id, user_id, body, status, created_at').order('created_at', { ascending: false }).limit(500),
@@ -455,7 +456,7 @@
           <div><b>${esc(wait)}</b>avant la première réponse « J’arrive », en moyenne</div>
           <div><b>${r.doubtful}</b>fausses alertes</div>
           <div><b>${r.users}</b>inscrits, dont ${r.new_users} ce mois</div>
-          <div><b>${r.companies}</b>sociétés de sécurité, ${r.agents} agents, ${r.clients} clients</div>
+          <div><b>${r.companies}</b>sociétés, ${r.agents} agents et chauffeurs, ${r.clients} clients</div>
         </div>
         <h3>Incidents par commune</h3>
         ${r.communes.filter((c) => c.n).length ? `<table><thead><tr><th>Commune</th><th>Ville</th><th>Ce mois</th><th>Mois d’avant</th></tr></thead><tbody>${r.communes.filter((c) => c.n || c.prev).map((c) => `<tr><td>${esc(c.commune)}</td><td>${esc(c.city ?? '')}</td><td class="num">${c.n}</td><td class="num">${c.prev}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">Aucun incident ce mois.</p>'}
@@ -516,8 +517,9 @@
       $('houses-title').textContent = `Sociétés (${S.houses.length})`;
       $('houses').innerHTML = S.houses.map((h) => {
         const a = byId[h.admin_id];
-        return `<div class="item"><div><b>${esc(h.name)}</b><small>${esc(h.city)} · ${plural(n[h.id] ?? 0, 'agent', 'agents')}</small><small>Administrateur : ${a ? `${esc(a.full_name)}, ${esc(phone(a.phone))}` : 'aucun'}</small></div><span class="muted" style="font-size: calc(13px * var(--t, 1))">${dateFr(h.created_at, false)}</span></div>`;
+        return `<div class="item"><div><b>${esc(h.name)}</b><small>${h.kind === 'transport' ? 'Transport' : 'Gardiennage'} · ${esc(h.city)} · ${h.kind === 'transport' ? plural(n[h.id] ?? 0, 'chauffeur', 'chauffeurs') : plural(n[h.id] ?? 0, 'agent', 'agents')}</small><small>Administrateur : ${a ? `${esc(a.full_name)}, ${esc(phone(a.phone))}` : 'aucun'}</small></div><span class="muted" style="font-size: calc(13px * var(--t, 1))">${dateFr(h.created_at, false)}</span></div>`;
       }).join('') || '<p class="empty">Aucune société pour le moment. Créez la première avec le formulaire.</p>';
+      $('h-kind').innerHTML = [['security', 'Gardiennage'], ['transport', 'Transport']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === S.hKind}">${l}</button>`).join('');
       $('h-city').innerHTML = ['Kinshasa', 'Lubumbashi'].map((c) => `<button type="button" data-v="${c}" aria-pressed="${c === S.hCity}">${c}</button>`).join('');
       chat?.setRooms(S.houses.filter((h) => h.admin_id && h.admin_id !== me).map((h) => ({ room: dmRoom(me, h.admin_id), title: h.name, sub: `Administrateur : ${byId[h.admin_id]?.full_name ?? '…'}` })));
     }
@@ -631,6 +633,7 @@
     $('recompute').addEventListener('click', async (e) => { e.target.disabled = true; await db.rpc('compute_warnings'); await loadAll(); e.target.disabled = false; });
     $('q').addEventListener('input', (e) => { S.q = e.target.value; render(); });
     $('logout').addEventListener('click', async () => { await db.auth.signOut(); location.replace('connexion.html'); });
+    $('h-kind').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.hKind = b.dataset.v; renderHouses(); } });
     $('h-city').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.hCity = b.dataset.v; renderHouses(); } });
 
     $('h-form').addEventListener('submit', async (e) => {
@@ -641,7 +644,7 @@
       if (!p) return say('Numéro congolais attendu, par exemple 081 234 5678.');
       $('h-go').disabled = true; $('h-cred').hidden = true; say('');
       try {
-        let { data, error } = await db.rpc('create_company', { n: name, c: S.hCity, admin_phone: p });
+        let { data, error } = await db.rpc('create_company', { n: name, c: S.hCity, admin_phone: p, k: S.hKind });
         if (!error && data !== 'ok') {
           // Pas encore de compte à ce numéro : on le crée avec un mot de passe provisoire, puis on recommence.
           if (admin.length < 2) throw new Error("Ce numéro n'a pas encore de compte : écrivez aussi le nom de l'administrateur.");
@@ -650,7 +653,7 @@
             $('h-cred').hidden = false;
             $('h-cred').innerHTML = `Identifiants de ${esc(admin)}, à lui donner :<br><b>Numéro : ${esc(phone(p))}<br>Mot de passe provisoire : ${esc(password)}</b><br><small>Il se connecte avec, puis choisit son propre mot de passe.</small>`;
           }
-          ({ data, error } = await db.rpc('create_company', { n: name, c: S.hCity, admin_phone: p }));
+          ({ data, error } = await db.rpc('create_company', { n: name, c: S.hCity, admin_phone: p, k: S.hKind }));
         }
         if (error) throw new Error('Une erreur est survenue. Réessayez.');
         if (data !== 'ok') throw new Error("Le compte de l'administrateur n'a pas pu être créé. Réessayez dans quelques minutes.");

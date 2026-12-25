@@ -41,7 +41,7 @@
   <main class="wrap wide dash" aria-busy="true" id="app">
     <div class="denied" id="denied" hidden>
       <h1>Accès réservé</h1>
-      <p>Cette page est réservée à l'administrateur d'une maison de sécurité.</p>
+      <p>Cette page est réservée à l'administrateur d'une société.</p>
       <a class="btn btn-ghost" href="./">Retour à l'accueil</a>
     </div>
 
@@ -69,6 +69,12 @@
           <div class="legend"><span><i style="background:#56C596"></i>agent en service</span><span><i style="background:#E3A64A"></i>hors de son poste</span><span><i style="background:var(--coral)"></i>SOS</span></div>
           <div id="sos-list"></div>
           <div id="map" role="img" aria-label="Carte des agents"></div>
+        </div>
+<div class="box" data-panel="map" id="rides-box">
+          <h2>Véhicules en route</h2>
+          <div id="rides"></div>
+          <p style="margin:16px 0 0"><label for="stop">Durée d’arrêt acceptée :</label> <span class="pick"><select id="stop" style="width:auto"><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></span> <span id="stop-msg" class="muted" role="status"></span></p>
+          <p class="sub" style="margin:6px 0 0">Au-delà, CITADEL demande au chauffeur « Tout va bien ? ». Sans réponse en 2 minutes, vous êtes prévenu.</p>
         </div>
 <div class="box" data-panel="agents">
           <h2>Agents</h2>
@@ -180,9 +186,12 @@
     // Les jours sont comptés à l'heure de Kinshasa (UTC+1).
     const localDay = (t = Date.now()) => new Date(t + OFFSET).toISOString().slice(0, 10);
     const dayStart = (ymd) => Date.parse(ymd + 'T00:00:00Z') - OFFSET;
+    // Société de transport : on dit « chauffeur » partout où la page dit « agent ».
+    const words = (s) => (company?.kind !== 'transport' ? s : s.replace(/de l['’]agent/g, 'du chauffeur').replace(/([Ll])['’]agent/g, '$1e chauffeur').replace(/agent/g, 'chauffeur').replace(/Agent/g, 'Chauffeur')
+      .replace(/chauffeurs et clients/g, 'chauffeurs').replace('Lieu de travail, ex. Banque X, avenue Lumumba', 'Véhicule, ex. Bus 12').replace('Lieu de travail', 'Véhicule').replace('Carte de la ville', 'Carte des véhicules').replace('en service', 'en route').replace('hors de son poste', 'arrêté ou sans nouvelles'));
     const p2 = (n) => String(n).padStart(2, '0');
     const dateFr = (iso) => { const d = new Date(new Date(iso).getTime() + OFFSET); return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
-    let company, map, layer, alerts = [], reports = [], points = [], names = {}, from = localDay(Date.now() - 29 * DAY), to = localDay();
+    let company, map, layer, alerts = [], reports = [], points = [], names = {}, fitted = false, from = localDay(Date.now() - 29 * DAY), to = localDay();
     const seen = new Set(); // SOS déjà montrés en grand
     const answered = new Set(); // SOS auxquels la société a déjà répondu « J'arrive »
     /** La société répond : la personne en danger reçoit « Votre société arrive » sur son téléphone (déclencheur push_response). */
@@ -199,6 +208,20 @@
     company = (mine || []).find((c) => c.role === 'admin');
     $('app').setAttribute('aria-busy', 'false');
     if (!company) { $('denied').hidden = false; throw new Error('pas administrateur'); }
+    const road = company.kind === 'transport';
+    if (road) {
+      document.querySelectorAll('[data-tab="clients"], [data-tab="rounds"]').forEach((b) => { b.hidden = true; });
+      const walk = document.createTreeWalker($('board'), NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) walk.currentNode.data = words(walk.currentNode.data);
+      document.querySelectorAll('#board [placeholder], #board [aria-label]').forEach((el) => ['placeholder', 'aria-label'].forEach((k) => el.hasAttribute(k) && el.setAttribute(k, words(el.getAttribute(k)))));
+      $('rides-box').hidden = false;
+      $('stop').value = company.stop_min;
+      $('stop').onchange = async () => {
+        const { error } = await db.rpc('set_stop_minutes', { c: company.id, m: Number($('stop').value) });
+        $('stop-msg').textContent = error ? 'Pas enregistré. Réessayez.' : 'Enregistré.';
+        if (error) $('stop').value = company.stop_min; else company.stop_min = Number($('stop').value);
+      };
+    }
     $('board').hidden = false;
     const me = s.session.user.id;
     const { data: bosses } = await db.rpc('citadel_admin');
@@ -206,7 +229,7 @@
     if (boss) names[boss.id] = boss.full_name;
     const chat = mountChat($('chat'), me, () => names, (n) => { $('c-msg').hidden = !n; $('c-msg').textContent = n; });
     $('name').textContent = '' + company.name;
-    $('sub').textContent = `Vos agents à ${company.city}, en direct. Seuls vos agents apparaissent ici.`;
+    $('sub').textContent = road ? 'Vos véhicules, en direct. Un chauffeur n’apparaît sur la carte que pendant son trajet.' : `Vos agents à ${company.city}, en direct. Seuls vos agents apparaissent ici.`;
     map = L.map('map', { zoomControl: true }).setView(CENTER[company.city] || CENTER.Kinshasa, 12);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
     layer = L.layerGroup().addTo(map);
@@ -215,8 +238,8 @@
     $('f-from').onchange = setDates; $('f-to').onchange = setDates;
 
     function show(tab) {
-      if (!['map', 'agents', 'clients', 'rounds', 'reports', 'messages', 'notices'].includes(tab)) tab = 'map';
-      document.querySelectorAll('[data-panel]').forEach((el) => { el.hidden = el.dataset.panel !== tab; });
+      if (!['map', 'agents', ...(road ? [] : ['clients', 'rounds']), 'reports', 'messages', 'notices'].includes(tab)) tab = 'map';
+      document.querySelectorAll('[data-panel]').forEach((el) => { el.hidden = el.dataset.panel !== tab || (el.id === 'rides-box' && !road); });
       document.querySelectorAll('#side button').forEach((b) => (b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
       history.replaceState(null, '', '#' + tab);
       if (tab === 'map') map.invalidateSize(); // la carte était cachée : Leaflet doit remesurer
@@ -227,7 +250,7 @@
 
     /** Un SOS d'agent s'affiche en grand, avec un son, où que soit l'administrateur dans le tableau de bord. */
     function alarm(x) {
-      $('pop-who').textContent = `SOS de ${names[x.user_id] || 'votre agent'}${x.client_company_id === company.id ? ' (client)' : ''}`;
+      $('pop-who').textContent = `SOS de ${names[x.user_id] || words('votre agent')}${x.client_company_id === company.id ? ' (client)' : ''}`;
       $('pop-where').textContent = `${[x.quartier, x.commune].filter(Boolean).join(', ') || 'Position sur la carte'} · ${ago(x.created_at)}`;
       $('pop-come').hidden = answered.has(x.id);
       $('pop-come').onclick = () => { $('pop').close(); come(x.id); };
@@ -241,7 +264,7 @@
 
     async function load() {
       const since = new Date(Math.min(dayStart(from), Date.now() - DAY)).toISOString();
-      const [a, al, n, cl, cp, sc, iv] = await Promise.all([
+      const [a, al, n, cl, cp, sc, iv, tr] = await Promise.all([
         db.rpc('company_agents_live', { c: company.id }),
         db.from('alerts').select('*').or(`company_id.eq.${company.id},client_company_id.eq.${company.id}`).gt('created_at', since).order('created_at', { ascending: false }).limit(2000),
         db.from('company_notices').select('id,body,created_at').eq('company_id', company.id).order('created_at', { ascending: false }).limit(20),
@@ -249,8 +272,9 @@
         db.from('checkpoints').select('id,name').eq('company_id', company.id).order('name'),
         db.from('checkpoint_scans').select('id,checkpoint_id,user_id,at').order('at', { ascending: false }).limit(200),
         db.from('interventions').select('*').eq('company_id', company.id).gt('created_at', since).order('created_at', { ascending: false }).limit(200),
+        road ? db.rpc('company_trips', { c: company.id }) : { data: [] },
       ]);
-      const agents = a.data || [];
+      const agents = a.data || [], rides = tr.data || [];
       alerts = al.data || [];
       reports = iv.data || [];
       for (const x of agents) if (x.user_id) names[x.user_id] = x.full_name;
@@ -265,34 +289,41 @@
       const now = Date.now();
       const active = agents.filter((x) => x.on_duty && x.lat != null && now - new Date(x.at) < 15 * 60000);
       const sos = alerts.filter((x) => x.status === 'active' && now - new Date(x.created_at) < 6 * 3600000);
-      $('k-agents').textContent = agents.length; $('k-active').textContent = active.length; $('k-sos').textContent = sos.length;
+      $('k-agents').textContent = agents.length; $('k-active').textContent = road ? rides.length : active.length; $('k-sos').textContent = sos.length;
       layer.clearLayers();
       const pin = (lat, lng, cls, label, size) => L.marker([lat, lng], { icon: L.divIcon({ className: '', html: `<div class="pin ${cls}" style="width:${size}px;height:${size}px"></div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }) })
         .bindTooltip(label, { direction: 'top', permanent: cls === 'red' }).addTo(layer);
-      active.forEach((x) => pin(x.lat, x.lng, x.away ? 'amber' : 'green', (x.away ? '' : '') + x.full_name, 16));
+      if (road) rides.filter((x) => x.lat != null).forEach((x) => pin(x.lat, x.lng, x.state === 'road' ? 'green' : 'amber', [x.full_name, x.workplace].filter(Boolean).map(esc).join(' · '), 16));
+      else active.forEach((x) => pin(x.lat, x.lng, x.away ? 'amber' : 'green', (x.away ? '' : '') + x.full_name, 16));
       sos.forEach((x) => pin(x.lat, x.lng, 'red', 'SOS · ' + (names[x.user_id] || '') + (x.client_company_id === company.id ? ' (client)' : ''), 24));
+      if (road && !fitted && rides.some((x) => x.lat != null)) { fitted = true; map.fitBounds(rides.filter((x) => x.lat != null).map((x) => [x.lat, x.lng]), { padding: [50, 50], maxZoom: 14 }); } // un bus peut être loin de la ville
       const fresh = sos.find((x) => !seen.has(x.id));
       sos.forEach((x) => seen.add(x.id));
       if (fresh) alarm(fresh);
       $('sos-list').innerHTML = sos.map((x) => `<div class="sosline"><b>SOS · ${esc(names[x.user_id] || '')}${x.client_company_id === company.id ? ' (client)' : ''}</b><br><small>${esc([x.quartier, x.commune].filter(Boolean).join(', '))} · ${ago(x.created_at)}. ${answered.has(x.id) ? '<span class="live-dot">Vous avez répondu : on arrive</span>' : `<button class="btn btn-coral" type="button" data-come="${x.id}">J’arrive, j’interviens</button>`}</small></div>`).join('')
-        + active.filter((x) => x.away).map((x) => `<div class="awayline"><b>${esc(x.full_name)} a quitté son poste</b><br><small>${esc(x.workplace || '')} · position vue ${ago(x.at)}</small></div>`).join('');
+        + (road ? [] : active).filter((x) => x.away).map((x) => `<div class="awayline"><b>${esc(x.full_name)} a quitté son poste</b><br><small>${esc(x.workplace || '')} · position vue ${ago(x.at)}</small></div>`).join('');
+      const STATE = { asked: 'Arrêté : CITADEL lui demande si tout va bien', noanswer: 'Arrêté et sans réponse : appelez-le', quiet: 'Plus de position : téléphone éteint ou pas de réseau' };
+      if (road) $('rides').innerHTML = rides.length ? rides.map((x) => {
+        const tel = agents.find((g) => g.user_id === x.user_id)?.phone;
+        return `<div class="agent"><div><b>${[x.full_name, x.workplace].filter(Boolean).map(esc).join(' · ')}</b><small>Vers ${esc(x.destination)} · parti ${ago(x.since)}</small><small>${x.at ? 'Position vue ' + ago(x.at) : 'Position pas encore reçue'}</small>${STATE[x.state] ? `<small style="color:#E3A64A">${STATE[x.state]}</small>` : ''}</div>${tel ? `<a class="btn btn-ghost" href="tel:+${tel}">Appeler</a>` : ''}</div>`;
+      }).join('') : '<p class="empty">Aucun véhicule en route. Un trajet apparaît ici dès que le chauffeur touche « Je prends la route ».</p>';
       $('agents').innerHTML = agents.length ? agents.map((x) => {
         const on = active.includes(x);
-        const st = !x.user_id ? 'Pas encore inscrit dans CITADEL' : x.on_duty ? (x.at ? 'En service · position vue ' + ago(x.at) : 'En service') : 'Hors service';
+        const st = !x.user_id ? 'Pas encore inscrit dans CITADEL' : road ? (rides.some((r) => r.user_id === x.user_id) ? 'En route' : 'Pas en route') : x.on_duty ? (x.at ? 'En service · position vue ' + ago(x.at) : 'En service') : 'Hors service';
         const post = x.post_lat == null ? '' : `<small>${on && x.away ? 'Loin de son poste (plus de 500 m)' : 'Poste épinglé'}</small>`;
         return `<div class="agent"><div><b>${on ? (x.away ? '' : '') : ''}${esc(x.full_name)}</b><small>${esc([x.workplace, '+' + x.phone].filter(Boolean).join(' · '))}</small><small>${st}</small>${post}</div><button class="x" data-phone="${x.phone}" aria-label="Retirer ${esc(x.full_name)}">✕</button></div>`;
-      }).join('') : '<p class="empty">Aucun agent. Ajoutez le premier ci-dessous.</p>';
+      }).join('') : words('<p class="empty">Aucun agent. Ajoutez le premier ci-dessous.</p>');
       $('notices').innerHTML = (n.data || []).map((x) => `<div class="note"><div><p>${esc(x.body)}</p><time>${ago(x.created_at)}</time></div><button class="x" data-notice="${x.id}" aria-label="Supprimer">✕</button></div>`).join('');
       report();
       chat.setRooms([
-        { room: 'company:' + company.id, title: 'Toute la société', sub: 'Discussion avec tous vos agents' },
+        { room: 'company:' + company.id, title: 'Toute la société', sub: words('Discussion avec tous vos agents') },
         ...(boss ? [{ room: dmRoom(me, boss.id), title: 'CITADEL', sub: 'Super administrateur' }] : []),
-        ...agents.filter((x) => x.user_id && x.user_id !== me).map((x) => ({ room: dmRoom(me, x.user_id), title: x.full_name, sub: x.workplace || 'Agent' })),
+        ...agents.filter((x) => x.user_id && x.user_id !== me).map((x) => ({ room: dmRoom(me, x.user_id), title: x.full_name, sub: x.workplace || words('Agent') })),
       ]);
     }
     function report() {
       const list = alerts.filter((x) => { const t = new Date(x.created_at).getTime(); return t >= dayStart(from) && t < dayStart(to) + DAY; });
-      $('total').textContent = `${list.length} SOS de vos agents et clients ${from === to ? 'le ' + from.split('-').reverse().join('/') : 'du ' + from.split('-').reverse().join('/') + ' au ' + to.split('-').reverse().join('/')}`;
+      $('total').textContent = `${list.length} ${words('SOS de vos agents et clients')} ${from === to ? 'le ' + from.split('-').reverse().join('/') : 'du ' + from.split('-').reverse().join('/') + ' au ' + to.split('-').reverse().join('/')}`;
       $('inc').innerHTML = list.slice(0, 200).map((x) => `<tr><td class="num">${dateFr(x.created_at)}</td><td>${esc(names[x.user_id] || '…')}${x.client_company_id === company.id ? ' <small class="muted">(client)</small>' : ''}</td><td>${esc([x.quartier, x.commune].filter(Boolean).join(', ') || '?')}</td><td class="hide-sm">${x.status === 'active' ? '<span class="live-dot">En cours</span>' : '<span class="muted">Terminé</span>'}</td></tr>`).join('')
         || '<tr><td colspan="4" class="empty">Aucun SOS sur cette période.</td></tr>';
       interventions(new Set(list.map((x) => x.id)));
@@ -305,7 +336,7 @@
     // Rapports d'intervention des agents sur la période ; la photo s'ouvre par un lien temporaire.
     function interventions(ids) {
       const rows = reports.filter((r) => ids.has(r.alert_id));
-      $('interventions').innerHTML = rows.length ? rows.map((r) => `<div class="note"><div><p><b>${esc(names[r.agent_id] || 'Agent')}</b> · ${dateFr(r.created_at)}</p><p><b>Constat :</b> ${esc(r.found)}</p><p><b>Action :</b> ${esc(r.done)}</p><p><b>Résultat :</b> ${esc(r.result)}</p>${r.photo_path ? `<p><button class="btn btn-ghost" type="button" data-photo="${esc(r.photo_path)}">Voir la photo</button></p>` : ''}</div></div>`).join('') : '<p class="empty">Aucun rapport sur cette période. L’agent l’écrit dans l’application, sur la fiche de l’alerte.</p>';
+      $('interventions').innerHTML = rows.length ? rows.map((r) => `<div class="note"><div><p><b>${esc(names[r.agent_id] || words('Agent'))}</b> · ${dateFr(r.created_at)}</p><p><b>Constat :</b> ${esc(r.found)}</p><p><b>Action :</b> ${esc(r.done)}</p><p><b>Résultat :</b> ${esc(r.result)}</p>${r.photo_path ? `<p><button class="btn btn-ghost" type="button" data-photo="${esc(r.photo_path)}">Voir la photo</button></p>` : ''}</div></div>`).join('') : words('<p class="empty">Aucun rapport sur cette période. L’agent l’écrit dans l’application, sur la fiche de l’alerte.</p>');
     }
     $('interventions').onclick = async (e) => {
       const b = e.target.closest('[data-photo]'); if (!b) return;
@@ -359,14 +390,14 @@
     $('add').onsubmit = async (e) => {
       e.preventDefault();
       const name = $('a-name').value.trim(), phone = normalizePhone($('a-phone').value), work = $('a-work').value.trim();
-      if (name.length < 2) return ($('a-msg').textContent = "Écrivez le nom de l'agent.");
+      if (name.length < 2) return ($('a-msg').textContent = words("Écrivez le nom de l'agent."));
       if (!phone) return ($('a-msg').textContent = 'Numéro congolais attendu, par exemple 081 234 5678.');
       $('a-cred').hidden = true;
       const { error } = await db.from('company_agents').insert({ company_id: company.id, phone, full_name: name, workplace: work || null });
-      if (error) return ($('a-msg').textContent = /duplicate|unique/i.test(error.message) ? "Ce numéro est déjà agent d'une société." : 'Une erreur est survenue. Réessayez.');
+      if (error) return ($('a-msg').textContent = /duplicate|unique/i.test(error.message) ? "Ce numéro travaille déjà pour une société." : 'Une erreur est survenue. Réessayez.');
       try {
         const password = await createAccount(phone, name, company.city === 'Lubumbashi' ? 'Lubumbashi' : 'Gombe');
-        $('a-msg').textContent = password ? "Compte de l'agent créé." : 'Agent ajouté. Il avait déjà un compte : il se connecte avec son propre mot de passe.';
+        $('a-msg').textContent = password ? words("Compte de l'agent créé.") : words('Agent ajouté. Il avait déjà un compte : il se connecte avec son propre mot de passe.');
         if (password) {
           $('a-cred').hidden = false;
           $('a-cred').innerHTML = `Identifiants de ${esc(name)}, à lui donner :<br><b>Numéro : +${phone}<br>Mot de passe provisoire : ${password}</b><br><small>Il ouvre CITADEL, touche « J'ai déjà un compte », puis choisit son propre mot de passe.</small>`;
