@@ -517,9 +517,9 @@
       $('houses-title').textContent = `Sociétés (${S.houses.length})`;
       $('houses').innerHTML = S.houses.map((h) => {
         const a = byId[h.admin_id];
-        return `<div class="item"><div><b>${esc(h.name)}</b><small>${{ transport: 'Transport', hotel: 'Hôtel' }[h.kind] ?? 'Gardiennage'} · ${esc(h.city)} · ${h.kind === 'transport' ? plural(n[h.id] ?? 0, 'chauffeur', 'chauffeurs') : h.kind === 'hotel' ? plural(n[h.id] ?? 0, 'employé', 'employés') : plural(n[h.id] ?? 0, 'agent', 'agents')}</small><small>Administrateur : ${a ? `${esc(a.full_name)}, ${esc(phone(a.phone))}` : 'aucun'}</small></div><span class="muted" style="font-size: calc(13px * var(--t, 1))">${dateFr(h.created_at, false)}</span></div>`;
+        return `<div class="item"><div><b>${esc(h.name)}</b><small>${{ transport: 'Transport', hotel: 'Hôtel', business: 'Entreprise' }[h.kind] ?? 'Gardiennage'} · ${esc(h.city)} · ${h.kind === 'transport' ? plural(n[h.id] ?? 0, 'chauffeur', 'chauffeurs') : ['hotel', 'business'].includes(h.kind) ? plural(n[h.id] ?? 0, 'employé', 'employés') : plural(n[h.id] ?? 0, 'agent', 'agents')}</small><small>Administrateur : ${a ? `${esc(a.full_name)}, ${esc(phone(a.phone))}` : 'aucun'}</small></div><span class="muted" style="font-size: calc(13px * var(--t, 1))">${dateFr(h.created_at, false)}</span></div>`;
       }).join('') || '<p class="empty">Aucune société pour le moment. Créez la première avec le formulaire.</p>';
-      $('h-kind').innerHTML = [['security', 'Gardiennage'], ['transport', 'Transport'], ['hotel', 'Hôtel']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === S.hKind}">${l}</button>`).join('');
+      $('h-kind').innerHTML = [['security', 'Gardiennage'], ['transport', 'Transport'], ['hotel', 'Hôtel'], ['business', 'Entreprise']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === S.hKind}">${l}</button>`).join('');
       $('h-city').innerHTML = ['Kinshasa', 'Lubumbashi'].map((c) => `<button type="button" data-v="${c}" aria-pressed="${c === S.hCity}">${c}</button>`).join('');
       chat?.setRooms(S.houses.filter((h) => h.admin_id && h.admin_id !== me).map((h) => ({ room: dmRoom(me, h.admin_id), title: h.name, sub: `Administrateur : ${byId[h.admin_id]?.full_name ?? '…'}` })));
     }

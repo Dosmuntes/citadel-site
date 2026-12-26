@@ -28,6 +28,20 @@
     .x { border: 0; background: none; color: var(--faint); font-size: calc(18px * var(--t, 1)); cursor: pointer; }
     .note { border-left: 3px solid var(--coral); padding: 4px 0 4px 12px; margin-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
     .note p { margin: 0; font-size: calc(15px * var(--t, 1)); } .note time { color: var(--faint); font-size: calc(12px * var(--t, 1)); }
+    .print-only { display: none; }
+    @media print {
+      @page { margin: 16mm; }
+      html, body, body * { background: none !important; color: #111 !important; box-shadow: none !important; text-shadow: none !important; }
+      .print-only { display: block; font-size: 20pt; margin: 0 0 12pt; }
+      .dash, .pane, .box { display: block !important; padding: 0 !important; border: 0 !important; margin: 0 0 14pt !important; max-width: none !important; }
+      [hidden] { display: none !important; }
+      .grid2 { display: block !important; }
+      .hide-sm { display: table-cell !important; }
+      body > :not(#app), body::before, body::after, .side, .dash-head, .kpis, .filters, dialog, #interv-box:has(.empty) { display: none !important; }
+      tr, .kind { break-inside: avoid; }
+      .kind .track { background: #ddd !important; } .kind .track span { background: #A50D26 !important; }
+      .kind .track, .kind .track span { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
     .sosline { padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--coral); background: rgba(200, 16, 46, .1); margin-bottom: 10px; }
   </style>
 </head>
@@ -69,19 +83,19 @@
 <div class="pane" data-panel="guests">
           <section class="box" id="alarm-box">
             <div id="alarm-off">
-              <h2>Prévenir tous les clients</h2>
-              <p class="sub" style="margin:0 0 10px">En cas d'incendie ou de troubles. Chacun répond « Je suis en sécurité » ou « J'ai besoin d'aide ». Cela ne remplace pas l'alarme de l'hôtel.</p>
+              <h2 id="al-title">Prévenir tous les clients</h2>
+              <p class="sub" id="al-sub" style="margin:0 0 10px">En cas d'incendie ou de troubles. Chacun répond « Je suis en sécurité » ou « J'ai besoin d'aide ». Cela ne remplace pas l'alarme de l'hôtel.</p>
               <div class="seg" role="group" aria-label="Nature de l'alerte" id="al-kind"><button type="button" data-v="feu" aria-pressed="false">Incendie</button><button type="button" data-v="troubles" aria-pressed="false">Troubles dehors</button></div>
               <form class="form" id="al-go" hidden>
                 <input id="al-note" placeholder="Consigne, ex. Sortez par l'escalier du fond" aria-label="Consigne pour les clients" autocomplete="off" maxlength="200">
                 <button class="btn btn-coral" type="submit" id="al-send">Prévenir maintenant</button>
               </form>
             </div>
-            <div id="alarm-on" hidden></div>
+            <div id="alarm-on" class="wrap-rows" hidden></div>
             <p class="msg" id="al-msg" role="status"></p>
           </section>
           <section class="box">
-            <h2>Clients de l'hôtel</h2>
+            <h2 id="guests-title">Clients de l'hôtel</h2>
             <div id="guests" class="wrap-rows"></div>
             <form class="form" id="g-add" novalidate>
               <strong>Ajouter un client</strong>
@@ -97,7 +111,7 @@
         </div>
 <div class="box" data-panel="map">
           <h2>Carte de la ville</h2>
-          <div class="legend"><span><i style="background:#56C596"></i>agent en service</span><span><i style="background:#E3A64A"></i>hors de son poste</span><span><i style="background:var(--coral)"></i>SOS</span></div>
+          <div class="legend"><span id="legend-on"><i style="background:#56C596"></i>agent en service</span><span><i style="background:#E3A64A"></i>hors de son poste</span><span><i style="background:var(--coral)"></i>SOS</span></div>
           <div id="sos-list"></div>
           <div id="map" role="img" aria-label="Carte des agents"></div>
         </div>
@@ -154,8 +168,11 @@
           </section>
         </div>
 <div class="pane" data-panel="reports">
+          <h2 class="print-only" id="print-title"></h2>
           <form class="filters box" onsubmit="return false">
             <span class="pick"><label for="f-from">Du</label> <input type="date" id="f-from"> <label for="f-to">au</label> <input type="date" id="f-to"></span>
+            <span class="pick"><label for="f-month">ou le mois de</label> <select id="f-month" style="width:auto"></select></span>
+            <button class="btn btn-ghost" type="button" id="print">Imprimer ou enregistrer en PDF</button>
           </form>
           <div class="grid2">
             <section class="box">
@@ -168,9 +185,13 @@
             <section class="box">
               <h2>Lieux les plus touchés</h2>
               <div class="kinds" id="places"></div>
+              <h2 style="margin-top:24px">Heures les plus touchées</h2>
+              <div class="kinds" id="hours"></div>
+              <h2 style="margin-top:24px">Temps de réaction</h2>
+              <p id="reaction" style="margin:0"></p>
             </section>
           </div>
-          <section class="box">
+          <section class="box" id="interv-box">
             <h2>Rapports d'intervention</h2>
             <div id="interventions"></div>
           </section>
@@ -213,12 +234,15 @@
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const ago = (iso) => { const s = (Date.now() - new Date(iso)) / 1000; return s < 60 ? 'à l’instant' : s < 3600 ? `il y a ${Math.floor(s / 60)} min` : s < 86400 ? `il y a ${Math.floor(s / 3600)} h` : `il y a ${Math.floor(s / 86400)} j`; };
     const CENTER = { Kinshasa: [-4.33, 15.31], Lubumbashi: [-11.66, 27.48] };
-    const DAY = 86400000, OFFSET = 3600000;
-    // Les jours sont comptés à l'heure de Kinshasa (UTC+1).
+    const DAY = 86400000;
+    let OFFSET = 3600000; // heure de Kinshasa (UTC+1) ; une société de Lubumbashi compte à la sienne (UTC+2)
     const localDay = (t = Date.now()) => new Date(t + OFFSET).toISOString().slice(0, 10);
     const dayStart = (ymd) => Date.parse(ymd + 'T00:00:00Z') - OFFSET;
     // Société de transport : on dit « chauffeur » partout où la page dit « agent » ; hôtel : « employé ».
-    const words = (s) => (company?.kind === 'hotel' ? s.replace(/agent/g, 'employé').replace(/Agent/g, 'Employé').replace('ex. Banque X, avenue Lumumba', 'ex. Gardien de nuit').replace('Lieu de travail', 'Travail').replace('toute la société', "tout l'hôtel").replace('Toute la société', "Tout l'hôtel").replace('Entrée principale, Banque X', 'Entrée principale') : company?.kind !== 'transport' ? s : s.replace(/de l['’]agent/g, 'du chauffeur').replace(/([Ll])['’]agent/g, '$1e chauffeur').replace(/agent/g, 'chauffeur').replace(/Agent/g, 'Chauffeur')
+    const words = (s) => (company?.kind === 'business' ? s.replace(/agents et clients/g, 'employés').replace(/agent/g, 'employé').replace(/Agent/g, 'Employé').replace('Lieu de travail, ex. Banque X, avenue Lumumba', 'Poste, ex. Commercial').replace('Lieu de travail', 'Poste')
+      .replace('toute la société', "toute l'entreprise").replace('Toute la société', "Toute l'entreprise").replace('de la société', "de l'entreprise").replace('en service', 'en mission').replace('hors de son poste', "besoin d'aide ou sans réponse")
+      .replace(/CITADEL crée le compte de l'employé.*/, "S'il n'a pas de compte, CITADEL le crée et vous montre un mot de passe provisoire à lui donner. Son téléphone lui demande s'il travaille bien chez vous.")
+      : company?.kind === 'hotel' ? s.replace(/agent/g, 'employé').replace(/Agent/g, 'Employé').replace('ex. Banque X, avenue Lumumba', 'ex. Gardien de nuit').replace('Lieu de travail', 'Travail').replace('toute la société', "tout l'hôtel").replace('Toute la société', "Tout l'hôtel").replace('Entrée principale, Banque X', 'Entrée principale') : company?.kind !== 'transport' ? s : s.replace(/de l['’]agent/g, 'du chauffeur').replace(/([Ll])['’]agent/g, '$1e chauffeur').replace(/agent/g, 'chauffeur').replace(/Agent/g, 'Chauffeur')
       .replace(/chauffeurs et clients/g, 'chauffeurs').replace('Lieu de travail, ex. Banque X, avenue Lumumba', 'Véhicule, ex. Bus 12').replace('Lieu de travail', 'Véhicule').replace('Carte de la ville', 'Carte des véhicules').replace('en service', 'en route').replace('hors de son poste', 'arrêté ou sans nouvelles'));
     const p2 = (n) => String(n).padStart(2, '0');
     const dateFr = (iso) => { const d = new Date(new Date(iso).getTime() + OFFSET); return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
@@ -239,14 +263,27 @@
     company = (mine || []).find((c) => c.role === 'admin');
     $('app').setAttribute('aria-busy', 'false');
     if (!company) { $('denied').hidden = false; throw new Error('pas administrateur'); }
-    const road = company.kind === 'transport', hotel = company.kind === 'hotel';
+    if (company.city === 'Lubumbashi') OFFSET = 7200000;
+    const road = company.kind === 'transport', hotel = company.kind === 'hotel', firm = company.kind === 'business';
     if (hotel) {
       document.title = 'Mon hôtel : CITADEL';
       document.querySelector('[data-tab="clients"]').hidden = true;
       document.querySelector('[data-tab="guests"]').hidden = false;
     }
+    if (firm) {
+      document.title = 'Mon entreprise : CITADEL';
+      document.querySelectorAll('[data-tab="clients"], [data-tab="rounds"], [data-tab="notices"]').forEach((b) => { b.hidden = true; });
+      const tab = document.querySelector('[data-tab="guests"]');
+      tab.hidden = false; tab.querySelector('span').textContent = 'Alerte et missions';
+      tab.querySelector('svg').innerHTML = '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>';
+      $('al-title').textContent = 'Prévenir tous les employés';
+      $('al-sub').textContent = "En cas de troubles ou d'incendie. Chacun répond « Je suis en sécurité » ou « J'ai besoin d'aide ». Sans réseau, un employé ne reçoit rien : appelez ceux qui ne répondent pas.";
+      $('al-kind').querySelector('[data-v="troubles"]').textContent = 'Troubles en ville';
+      $('al-note').placeholder = "Consigne, ex. Restez chez vous aujourd'hui"; $('al-note').setAttribute('aria-label', 'Consigne pour les employés');
+      $('guests-title').textContent = 'Employés en mission'; $('g-add').hidden = true; $('legend-on').hidden = true; $('interv-box').hidden = true;
+    }
     if (road) document.querySelectorAll('[data-tab="clients"], [data-tab="rounds"]').forEach((b) => { b.hidden = true; });
-    if (road || hotel) {
+    if (road || hotel || firm) {
       const walk = document.createTreeWalker($('board'), NodeFilter.SHOW_TEXT);
       while (walk.nextNode()) walk.currentNode.data = words(walk.currentNode.data);
       document.querySelectorAll('#board [placeholder], #board [aria-label]').forEach((el) => ['placeholder', 'aria-label'].forEach((k) => el.hasAttribute(k) && el.setAttribute(k, words(el.getAttribute(k)))));
@@ -267,16 +304,26 @@
     if (boss) names[boss.id] = boss.full_name;
     const chat = mountChat($('chat'), me, () => names, (n) => { $('c-msg').hidden = !n; $('c-msg').textContent = n; });
     $('name').textContent = '' + company.name;
-    $('sub').textContent = road ? 'Vos véhicules, en direct. Un chauffeur n’apparaît sur la carte que pendant son trajet.' : hotel ? `Votre hôtel à ${company.city}, en direct.` : `Vos agents à ${company.city}, en direct. Seuls vos agents apparaissent ici.`;
+    $('sub').textContent = road ? 'Vos véhicules, en direct. Un chauffeur n’apparaît sur la carte que pendant son trajet.' : hotel ? `Votre hôtel à ${company.city}, en direct.` : firm ? `Votre entreprise à ${company.city}. La position d'un employé n'apparaît que s'il lance un SOS, demande de l'aide ou ne répond plus en mission.` : `Vos agents à ${company.city}, en direct. Seuls vos agents apparaissent ici.`;
     map = L.map('map', { zoomControl: true }).setView(CENTER[company.city] || CENTER.Kinshasa, 12);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
     layer = L.layerGroup().addTo(map);
     $('f-from').value = from; $('f-to').value = to; $('f-from').max = $('f-to').max = localDay();
     const setDates = () => { from = $('f-from').value || from; to = $('f-to').value || to; if (from > to) [from, to] = [to, from]; $('f-from').value = from; $('f-to').value = to; load(); };
-    $('f-from').onchange = setDates; $('f-to').onchange = setDates;
+    $('f-from').onchange = $('f-to').onchange = () => { $('f-month').value = ''; setDates(); };
+    // Rapport du mois : les 12 derniers mois, puis « Imprimer » (le navigateur propose aussi d'enregistrer en PDF).
+    const monthName = (ym) => new Date(ym + '-15T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const months = Array.from({ length: 12 }, (_, i) => { const [y, m] = localDay().split('-').map(Number); return new Date(Date.UTC(y, m - 1 - i, 1)).toISOString().slice(0, 7); });
+    $('f-month').innerHTML = '<option value="">choisir</option>' + months.map((m) => `<option value="${m}">${monthName(m)}</option>`).join('');
+    $('f-month').onchange = () => {
+      const [y, m] = $('f-month').value.split('-').map(Number); if (!y) return;
+      const last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+      $('f-from').value = $('f-month').value + '-01'; $('f-to').value = last > localDay() ? localDay() : last; setDates();
+    };
+    $('print').onclick = () => print();
 
     function show(tab) {
-      if (![...(hotel ? ['guests'] : []), 'map', 'agents', ...(road ? [] : hotel ? ['rounds'] : ['clients', 'rounds']), 'reports', 'messages', 'notices'].includes(tab)) tab = hotel ? 'guests' : 'map';
+      if (![...(hotel || firm ? ['guests'] : []), 'map', 'agents', ...(road || firm ? [] : hotel ? ['rounds'] : ['clients', 'rounds']), 'reports', 'messages', ...(firm ? [] : ['notices'])].includes(tab)) tab = hotel || firm ? 'guests' : 'map';
       document.querySelectorAll('[data-panel]').forEach((el) => { el.hidden = el.dataset.panel !== tab || (el.id === 'rides-box' && !road); });
       document.querySelectorAll('#side button').forEach((b) => (b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
       history.replaceState(null, '', '#' + tab);
@@ -307,8 +354,8 @@
     async function load() {
       const since = new Date(Math.min(dayStart(from), Date.now() - DAY)).toISOString();
       const [a, al, n, cl, cp, sc, iv, tr] = await Promise.all([
-        db.rpc('company_agents_live', { c: company.id }),
-        db.from('alerts').select('*').or(`company_id.eq.${company.id},client_company_id.eq.${company.id},hotel_id.eq.${company.id}`).gt('created_at', since).order('created_at', { ascending: false }).limit(2000),
+        firm ? { data: [] } : db.rpc('company_agents_live', { c: company.id }),
+        db.from('alerts').select('*, alert_responses(user_id, created_at)').or(`company_id.eq.${company.id},client_company_id.eq.${company.id},hotel_id.eq.${company.id}`).gt('created_at', since).order('created_at', { ascending: false }).limit(2000),
         db.from('company_notices').select('id,body,created_at').eq('company_id', company.id).order('created_at', { ascending: false }).limit(20),
         db.from('company_clients').select('phone,full_name,address').eq('company_id', company.id).order('full_name'),
         db.from('checkpoints').select('id,name').eq('company_id', company.id).order('name'),
@@ -316,8 +363,8 @@
         db.from('interventions').select('*').eq('company_id', company.id).gt('created_at', since).order('created_at', { ascending: false }).limit(200),
         road ? db.rpc('company_trips', { c: company.id }) : { data: [] },
       ]);
-      if (hotel) await loadDesk();
-      const agents = a.data || [], rides = tr.data || [];
+      if (hotel || firm) await loadDesk();
+      const agents = firm ? desk.staff : a.data || [], rides = tr.data || [];
       alerts = al.data || [];
       reports = iv.data || [];
       for (const x of agents) if (x.user_id) names[x.user_id] = x.full_name;
@@ -332,13 +379,14 @@
       const now = Date.now();
       const active = agents.filter((x) => x.on_duty && x.lat != null && now - new Date(x.at) < 15 * 60000);
       const sos = alerts.filter((x) => x.status === 'active' && now - new Date(x.created_at) < 6 * 3600000);
-      $('k-agents').textContent = agents.length; $('k-active').textContent = road ? rides.length : active.length; $('k-sos').textContent = sos.length;
+      $('k-agents').textContent = agents.length; $('k-active').textContent = road ? rides.length : firm ? desk.stays.filter((g) => g.out).length : active.length; $('k-sos').textContent = sos.length;
       layer.clearLayers();
       const pin = (lat, lng, cls, label, size) => L.marker([lat, lng], { icon: L.divIcon({ className: '', html: `<div class="pin ${cls}" style="width:${size}px;height:${size}px"></div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }) })
         .bindTooltip(label, { direction: 'top', permanent: cls === 'red' }).addTo(layer);
       if (road) rides.filter((x) => x.lat != null).forEach((x) => pin(x.lat, x.lng, x.state === 'road' ? 'green' : 'amber', [x.full_name, x.workplace].filter(Boolean).map(esc).join(' · '), 16));
       else active.forEach((x) => pin(x.lat, x.lng, x.away ? 'amber' : 'green', (x.away ? '' : '') + x.full_name, 16));
       if (hotel) desk.stays.filter((g) => g.out?.lat != null).forEach((g) => pin(g.out.lat, g.out.lng, 'amber', guest(g) + ' · sans réponse', 20));
+      if (firm) desk.stays.filter((g) => g.lat != null).forEach((g) => pin(g.lat, g.lng, 'amber', guest(g) + (g.safe === false ? " · a besoin d'aide" : ' · sans réponse'), 20));
       sos.forEach((x) => pin(x.lat, x.lng, 'red', 'SOS · ' + (names[x.user_id] || '') + (isClient(x) ? ' (client)' : ''), 24));
       if (road && !fitted && rides.some((x) => x.lat != null)) { fitted = true; map.fitBounds(rides.filter((x) => x.lat != null).map((x) => [x.lat, x.lng]), { padding: [50, 50], maxZoom: 14 }); } // un bus peut être loin de la ville
       const fresh = sos.find((x) => !seen.has(x.id));
@@ -353,14 +401,14 @@
       }).join('') : '<p class="empty">Aucun véhicule en route. Un trajet apparaît ici dès que le chauffeur touche « Je prends la route ».</p>';
       $('agents').innerHTML = agents.length ? agents.map((x) => {
         const on = active.includes(x);
-        const st = !x.user_id ? 'Pas encore inscrit dans CITADEL' : road ? (rides.some((r) => r.user_id === x.user_id) ? 'En route' : 'Pas en route') : x.on_duty ? (x.at ? 'En service · position vue ' + ago(x.at) : 'En service') : 'Hors service';
+        const st = firm ? stateOf(x) : !x.user_id ? 'Pas encore inscrit dans CITADEL' : road ? (rides.some((r) => r.user_id === x.user_id) ? 'En route' : 'Pas en route') : x.on_duty ? (x.at ? 'En service · position vue ' + ago(x.at) : 'En service') : 'Hors service';
         const post = x.post_lat == null ? '' : `<small>${on && x.away ? 'Loin de son poste (plus de 500 m)' : 'Poste épinglé'}</small>`;
         return `<div class="agent"><div><b>${on ? (x.away ? '' : '') : ''}${esc(x.full_name)}</b><small>${esc([x.workplace, '+' + x.phone].filter(Boolean).join(' · '))}</small><small>${st}</small>${post}</div><button class="x" data-phone="${x.phone}" aria-label="Retirer ${esc(x.full_name)}">✕</button></div>`;
       }).join('') : words('<p class="empty">Aucun agent. Ajoutez le premier ci-dessous.</p>');
       $('notices').innerHTML = (n.data || []).map((x) => `<div class="note"><div><p>${esc(x.body)}</p><time>${ago(x.created_at)}</time></div><button class="x" data-notice="${x.id}" aria-label="Supprimer">✕</button></div>`).join('');
       report();
       chat.setRooms([
-        { room: 'company:' + company.id, title: 'Toute la société', sub: words('Discussion avec tous vos agents') },
+        { room: 'company:' + company.id, title: words('Toute la société'), sub: words('Discussion avec tous vos agents') },
         ...(boss ? [{ room: dmRoom(me, boss.id), title: 'CITADEL', sub: 'Super administrateur' }] : []),
         ...agents.filter((x) => x.user_id && x.user_id !== me).map((x) => ({ room: dmRoom(me, x.user_id), title: x.full_name, sub: x.workplace || words('Agent') })),
       ]);
@@ -374,6 +422,15 @@
       const by = {};
       list.forEach((x) => { const k = [x.quartier, x.commune].filter(Boolean).join(', ') || '?'; by[k] = (by[k] || 0) + 1; });
       const rows = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const bars = (list) => { const n = list.reduce((a, [, v]) => a + v, 0); return list.map(([k, v]) => `<div class="kind"><span>${esc(k)}</span><span class="n">${v}</span><div class="track"><span style="width:${Math.round(v / n * 100)}%"></span></div></div>`).join(''); };
+      const slot = [['Nuit, de 0 h à 6 h', 0], ['Matin, de 6 h à 12 h', 0], ['Après-midi, de 12 h à 18 h', 0], ['Soir, de 18 h à minuit', 0]];
+      list.forEach((x) => { slot[Math.floor(new Date(new Date(x.created_at).getTime() + OFFSET).getUTCHours() / 6)][1]++; });
+      $('hours').innerHTML = list.length ? bars(slot) : '<p class="empty">Aucun SOS sur la période.</p>';
+      // Première réponse d'une autre personne que l'auteur. La médiane : un seul SOS oublié ne fausse pas tout.
+      const waits = list.map((x) => Math.min(...(x.alert_responses || []).filter((r) => r.user_id !== x.user_id).map((r) => new Date(r.created_at) - new Date(x.created_at)))).filter(Number.isFinite).sort((a, b) => a - b);
+      const mid = waits.length ? (waits[(waits.length - 1) >> 1] + waits[waits.length >> 1]) / 2 : 0, none = list.length - waits.length;
+      $('reaction').textContent = !list.length ? 'Aucun SOS sur la période.' : (waits.length ? `Une fois sur deux, quelqu'un répond « J'arrive » en ${mid < 60000 ? "moins d'une minute" : Math.round(mid / 60000) + ' min ou moins'}. ` : '') + (none ? `${none} SOS sans aucune réponse.` : 'Tous les SOS ont reçu une réponse.');
+      $('print-title').textContent = `${company.name} : rapport de sécurité, ${$('f-month').value ? monthName($('f-month').value) : `du ${from.split('-').reverse().join('/')} au ${to.split('-').reverse().join('/')}`}`;
       $('places').innerHTML = rows.length ? rows.map(([k, v]) => `<div class="kind"><span>${esc(k)}</span><span class="n">${v}</span><div class="track"><span style="width:${Math.round(v / list.length * 100)}%"></span></div></div>`).join('') : '<p class="empty">Aucun SOS sur la période.</p>';
     }
 
@@ -461,28 +518,33 @@
     };
 
     // ---------- Hôtel : clients, sorties sans réponse, alerte générale ----------
-    let desk = { alarm: null, stays: [] }, alKind = '', drawn = '';
+    let desk = { alarm: null, stays: [], staff: [] }, alKind = '', drawn = '';
     const told = new Set(); // sorties sans réponse et demandes d'aide déjà signalées par un son
     const dayFr = (ymd) => ymd.split('-').reverse().join('/');
-    const guest = (g) => `Chambre ${esc(g.room)} · ${esc(g.name)}`;
+    const guest = (g) => (firm ? [g.name, g.room].filter(Boolean).map(esc).join(' · ') : `Chambre ${esc(g.room)} · ${esc(g.name)}`);
+    const stateOf = (g) => (g.out ? (g.out.noanswer ? 'En mission, sans réponse : appelez' : `En mission, parti(e) ${ago(g.out.since)}`) : { yes: "Relié à l'entreprise", asked: 'En attente de son « Oui »', no: 'Pas encore inscrit dans CITADEL' }[g.state]);
+    // Les employés prennent la forme des clients d'un hôtel : le même écran sert aux deux.
+    const asDesk = (d) => { const staff = d.staff.map((x) => ({ ...x, id: x.phone, room: x.work, full_name: x.name, workplace: x.work, out: x.since && { since: x.since, noanswer: x.noanswer, lat: x.lat, lng: x.lng, at: x.at } })); return { alarm: d.alarm, stays: staff, staff }; };
     const tel = (g) => (g.phone ? `<a class="btn btn-ghost" href="tel:+${g.phone}">Appeler</a>` : '');
     async function loadDesk() {
-      const { data, error } = await db.rpc('hotel_board', { c: company.id });
+      const { data, error } = await db.rpc(firm ? 'staff_board' : 'hotel_board', { c: company.id });
       if (error) return;
-      desk = data;
+      desk = firm ? asDesk(data) : data;
       const linked = desk.stays.filter((g) => g.state === 'yes'), al = desk.alarm;
       const urgent = [...linked.filter((g) => g.out?.noanswer).map((g) => g.id + g.out.since), ...linked.filter((g) => g.safe === false).map((g) => g.id + al?.id)];
       if (urgent.some((k) => !told.has(k))) { beep(); show('guests'); }
       urgent.forEach((k) => told.add(k));
       $('c-guests').hidden = !urgent.length; $('c-guests').textContent = urgent.length;
       $('alarm-off').hidden = !!al; $('alarm-on').hidden = !al;
-      $('al-send').textContent = `Prévenir maintenant (${linked.length} ${linked.length > 1 ? 'clients reliés' : 'client relié'})`;
-      const group = (title, color, list) => (list.length ? `<h3 style="color:${color};margin:16px 0 0;font-size:calc(16px * var(--t, 1))">${title} : ${list.length}</h3>${list.map((g) => `<div class="agent"><div><b>${guest(g)}</b></div>${g.safe ? '' : tel(g)}</div>`).join('')}` : '');
-      const html = al ? `<h2>${al.kind === 'feu' ? "Incendie dans l'hôtel" : "Troubles près de l'hôtel"}</h2><p class="sub" style="margin:0">Clients prévenus à ${dateFr(al.at).slice(11)}.${al.note ? ' ' + esc(al.note) : ''}</p>
+      $('al-send').textContent = `Prévenir maintenant (${linked.length} ${firm ? (linked.length > 1 ? 'employés reliés' : 'employé relié') : linked.length > 1 ? 'clients reliés' : 'client relié'})`;
+      const group = (title, color, list) => (list.length ? `<h3 style="color:${color};margin:16px 0 0;font-size:calc(16px * var(--t, 1))">${title} : ${list.length}</h3>${list.map((g) => `<div class="agent"><div><b>${guest(g)}</b></div><span>${firm && g.safe === false && g.lat != null ? `<button class="btn btn-ghost" type="button" data-see="${g.id}">Voir où</button> ` : ''}${g.safe ? '' : tel(g)}</span></div>`).join('')}` : '');
+      const html = al ? `<h2>${firm ? (al.kind === 'feu' ? 'Incendie au travail' : 'Troubles en ville') : al.kind === 'feu' ? "Incendie dans l'hôtel" : "Troubles près de l'hôtel"}</h2><p class="sub" style="margin:0">${firm ? 'Employés' : 'Clients'} prévenus à ${dateFr(al.at).slice(11)}.${al.note ? ' ' + esc(al.note) : ''}</p>
         ${group("Ont besoin d'aide", '#FF6B7E', linked.filter((g) => g.safe === false))}${group('Pas encore de réponse', '#E3A64A', linked.filter((g) => g.safe == null))}
-        ${group('Non reliés : allez vérifier', '#E3A64A', desk.stays.filter((g) => g.state !== 'yes'))}${group('En sécurité', '#56C596', linked.filter((g) => g.safe))}
+        ${group(firm ? 'Pas encore reliés, à appeler' : 'Non reliés : allez vérifier', '#E3A64A', desk.stays.filter((g) => g.state !== 'yes'))}${group('En sécurité', '#56C596', linked.filter((g) => g.safe))}
         <p style="margin:16px 0 0"><button class="btn btn-ghost" type="button" id="al-end">L'alerte est terminée</button></p>` : '';
-      const rows = desk.stays.map((g) => {
+      const see = (g) => (g.lat == null ? '' : `<button class="btn btn-ghost" type="button" data-see="${g.id}">Voir où</button>`);
+      const rows = firm ? desk.stays.filter((g) => g.out).sort((x, y) => y.noanswer - x.noanswer).map((g) => `<div class="agent"><div><b>${guest(g)}</b><small style="color:${g.noanswer ? '#E3A64A' : '#56C596'}">${stateOf(g)}</small>${g.noanswer ? `<small>${g.lat == null ? 'Position pas encore reçue' : 'Position vue ' + ago(g.at)}</small>` : ''}</div>${g.noanswer ? `<span>${see(g)} ${tel(g)}</span>` : ''}</div>`).join('') || '<p class="empty">Personne en mission. Un employé apparaît ici dès qu\'il touche « Je pars en mission ».</p>'
+        : desk.stays.map((g) => {
         const o = g.out, warn = o?.noanswer || g.state !== 'yes';
         const state = o ? (o.noanswer ? 'Sorti(e), sans réponse : appelez' : `En sortie, parti(e) ${ago(o.since)}`) : { yes: "Relié à l'hôtel", asked: 'En attente de son « Oui »', no: "Non relié à l'hôtel" }[g.state];
         return `<div class="agent"><div><b>${guest(g)}</b><small>${[g.phone && '+' + g.phone, 'départ le ' + dayFr(g.leave_on)].filter(Boolean).join(' · ')}</small><small style="color:${warn ? '#E3A64A' : '#56C596'}">${state}</small>${o?.noanswer ? `<small>${o.lat == null ? 'Position pas encore reçue' : 'Position vue ' + ago(o.at)}</small>` : ''}</div>
@@ -491,18 +553,19 @@
       if (html + rows !== drawn) { $('alarm-on').innerHTML = html; $('guests').innerHTML = rows; drawn = html + rows; } // un bouton en attente de confirmation n'est pas redessiné pour rien
       return desk;
     }
-    if (hotel) {
+    if (hotel || firm) {
       const act = async (fn, args) => { const { data, error } = await db.rpc(fn, args); await loadDesk(); return error ? null : data || 'ok'; }; // une fonction sans résultat renvoie du vide
       const ADDED = { ok: 'La question est sur son téléphone. Il a 15 minutes pour dire « Oui ».', introuvable: "Client ajouté, mais aucun compte CITADEL avec ce numéro. Proposez-lui d'installer l'application, puis cliquez « Poser la question ».", sans: "Client ajouté sans numéro : en cas d'alerte, il faudra aller vérifier sa chambre.", deja: 'Ce numéro est déjà sur la liste.' };
       const FAIL = 'Une erreur est survenue. Réessayez.';
       const pick = (v) => { alKind = v; $('al-kind').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v)); $('al-go').hidden = !v; };
       $('al-kind').onclick = (e) => { const b = e.target.closest('button'); if (b) pick(b.dataset.v === alKind ? '' : b.dataset.v); };
-      $('al-go').onsubmit = async (e) => { e.preventDefault(); $('al-send').disabled = true; const r = await act('hotel_alarm', { c: company.id, k: alKind, msg: $('al-note').value }); $('al-send').disabled = false; $('al-msg').textContent = r ? '' : "L'alerte n'est pas partie. Réessayez."; if (r) { $('al-note').value = ''; pick(''); } };
-      $('alarm-on').onclick = async (e) => { if (e.target.closest('#al-end')) $('al-msg').textContent = (await act('hotel_alarm_end', { c: company.id })) ? '' : FAIL; };
+      $('al-go').onsubmit = async (e) => { e.preventDefault(); $('al-send').disabled = true; const r = await act(firm ? 'staff_alarm' : 'hotel_alarm', { c: company.id, k: alKind, msg: $('al-note').value }); $('al-send').disabled = false; $('al-msg').textContent = r ? '' : "L'alerte n'est pas partie. Réessayez."; if (r) { $('al-note').value = ''; pick(''); } };
+      const seeOn = (id) => { const g = desk.stays.find((x) => x.id === id), o = firm ? g : g?.out; if (o?.lat != null) { show('map'); map.setView([o.lat, o.lng], 16); } };
+      $('alarm-on').onclick = async (e) => { const b = e.target.closest('[data-see]'); if (b) return seeOn(b.dataset.see); if (e.target.closest('#al-end')) $('al-msg').textContent = (await act(firm ? 'staff_alarm_end' : 'hotel_alarm_end', { c: company.id })) ? '' : FAIL; };
       $('guests').onclick = async (e) => {
         const b = e.target.closest('button'); if (!b) return;
         const { see, ask, more, end } = b.dataset;
-        if (see) { const o = desk.stays.find((g) => g.id === see)?.out; if (!o) return; show('map'); map.setView([o.lat, o.lng], 16); return; }
+        if (see) return seeOn(see);
         if (end && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Confirmer le départ'; b.className = 'btn btn-coral'; return; }
         b.disabled = true;
         const r = await act(ask ? 'hotel_ask' : more ? 'hotel_extend' : 'stay_end', { s: ask ?? more ?? end });
@@ -521,7 +584,7 @@
         say(r ? ADDED[r] : FAIL);
         if (r && r !== 'deja') $('g-add').reset();
       };
-      db.channel('user:' + me, { config: { private: true } }).on('broadcast', { event: 'hotel' }, load).subscribe();
+      db.channel('user:' + me, { config: { private: true } }).on('broadcast', { event: firm ? 'staff' : 'hotel' }, load).subscribe();
       setInterval(() => desk.alarm && loadDesk(), 5000); // pendant une alerte, les réponses arrivent vite
     }
 
